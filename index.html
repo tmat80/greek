@@ -456,6 +456,30 @@ ul.tips{margin:6px 0;padding-left:20px}ul.tips li{margin:3px 0}
 .dl small.dtip{font-weight:400;font-size:.76rem;color:var(--muted);text-transform:none;letter-spacing:0}
 .drow.dnext{outline:2px dashed var(--blue);outline-offset:2px}
 .dcheck{margin-top:12px;min-height:54px;font-size:1rem}.dcheck:disabled{opacity:.6;background:var(--card2);color:var(--muted);border-color:var(--line)}
+/* hold · retry · homework · look-up · stars · resume · week */
+#nx{position:relative;overflow:hidden}#nx .nxfill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.28);animation:nxfill linear forwards;pointer-events:none}
+@keyframes nxfill{to{width:100%}}
+.holdtip{margin:6px 0 0;font-size:.8rem}
+.scx{margin-top:10px}.scx-i{border-top:1px solid var(--line);padding:8px 0}.scx-m{font-weight:600;margin-bottom:4px}.scx-l{font-size:.93rem}
+.hwcard{background:var(--softblue);border:1px solid var(--line);border-radius:16px;padding:14px;margin:6px 0 12px}
+.hwk{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}.hwt{font-size:1.15rem;font-weight:700;margin:4px 0}
+.hwban,.resb{display:flex;gap:10px;align-items:center;text-align:left;width:100%;margin:10px 0 0;padding:10px 12px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
+.hwban small,.resb small{display:block;color:var(--muted);font-weight:400;margin-top:2px}.hwban .cbi,.resb .cbi{font-size:1.4rem}
+.resume{display:flex;gap:6px;align-items:stretch;margin-top:10px}.resume .resb{margin:0;flex:1}.resx{min-width:44px;border-radius:14px}
+.lkbox{margin:0 0 12px}.lkbox input{width:100%;min-height:48px;font-size:1rem;border-radius:14px;padding:0 14px;border:1px solid var(--line);background:var(--card2);color:var(--ink)}
+#lkr{display:grid;gap:6px;margin-top:6px}.lki{display:flex;gap:10px;align-items:baseline;text-align:left;padding:10px 12px;border-radius:12px;background:var(--card2);min-height:48px}
+.lki .gk{font-size:1.2rem}.lki small{color:var(--muted);flex:1}
+.wcard .wc-gk{font-size:2rem}.wcard .wc-gl{font-size:1.1rem;font-weight:600;margin:4px 0}
+.starb{border-radius:16px;min-height:40px;padding:4px 12px;font-size:.9rem;background:var(--card2);margin:6px 0}.starb.on{background:var(--hl)}
+.starb.mini{position:absolute;top:8px;right:8px;z-index:3;min-height:40px;min-width:40px;padding:0;margin:0;font-size:1.2rem;border-radius:20px}
+.fcard{position:relative}
+.week{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:10px 12px 4px;margin-top:10px}
+.wk-bars{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:80px}
+.wk-c{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+.wk-b{width:70%;border-radius:5px 5px 2px 2px}.wk-c span{font-size:.72rem;color:var(--muted)}.wk-c span.today{color:var(--ink);font-weight:700}
+.wk-goal{position:absolute;left:0;right:0;border-top:1.5px dashed var(--line)}
+select{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);padding:0 10px;font-size:.95rem;width:100%}
+@media (prefers-reduced-motion:reduce){*:not(.tbar i):not(.nxfill){animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 /* ===== Version B ===== */
 .modal{z-index:80!important}
 body.has-tabs{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
@@ -974,6 +998,7 @@ function showFb(root,ok,longHtml,shortHtml=''){
   const fb=root.querySelector('.fb');
   fb.className='fb show '+(ok?'ok':'bad');
   fb.innerHTML=`<div class="fb-title">${ok?'✓ Correct!':'✗ Not quite'}</div>`+(SES.mode==='learn'?longHtml:(ok?'':shortHtml));
+  if(SES)SES.lastLong=longHtml;
 }
 
 /* ================= GAME 1: WHO'S DOING IT? (verbs) ================= */
@@ -1455,7 +1480,7 @@ function genVocab(force){
       root.querySelectorAll('.choice').forEach(x=>{x.disabled=true;if(!ok&&opts[+x.dataset.i]===w)x.classList.add('missed')});
       b.classList.add(ok?'ok':'bad');
       const line=`<p><span class="gk">${w.g}</span> — ${esc(w.gl)}</p>`;
-      showFb(root,ok,line,line);
+      showFb(root,ok,line+starBtn(w),line+starBtn(w));
       api.finish(ok?1:0,1,ok?null:`${w.g} = ${w.gl}`,{okDelay:TEACHER.autoNextSeconds*1000,badDelay:SES.mode==='learn'?2000:1500});
     });
   }};
@@ -1740,8 +1765,8 @@ function flashDeck(kind){
 function flashcards(opt,deckIn){
   clearTimers();stopSprint();removeDock();
   SES={game:'flash',mode:ST.mode,opt,i:0,total:0,pts:0,poss:0,misses:[],t0:Date.now(),usedF:new Set(),usedW:[]};
-  const deck=deckIn||(opt.kind==='review'?reviewDeck():flashDeck(opt.kind));
-  const kindName={review:'Today’s review',noun:'Nouns',verb:'Verbs',prep:'Prepositions',adj:'Adjectives',other:'Little words',all:'All words'}[opt.kind];
+  const deck=deckIn||(opt.kind==='review'?reviewDeck():opt.kind==='starred'?shuffle(starredWords()):flashDeck(opt.kind));
+  const kindName={starred:'⭐ Starred words',review:'Today’s review',noun:'Nouns',verb:'Verbs',prep:'Prepositions',adj:'Adjectives',other:'Little words',all:'All words'}[opt.kind];
   const F={queue:deck.slice(),known:0,total:deck.length,miss:{}};
   const back=w=>{
     let info='';
@@ -1761,7 +1786,7 @@ function flashcards(opt,deckIn){
       <div class="bar fcbar"><i style="width:${Math.round(100*F.known/F.total)}%;background:var(--green)"></i></div>
       <div class="fctop"><span class="sub">${opt.kind==='review'?'due words first':chapterLabel()+' · most common first'}</span>
         <label class="qtoggle"><input type="checkbox" id="qk" ${quick?'checked':''}> ⚡ Quick mode</label></div>
-      <div class="fcard" id="fc"><div class="fcin">
+      <div class="fcard" id="fc"><button class="starb mini ${isStar(w)?'on':''}" data-star="${esc(w.lex+'|'+w.g)}" aria-label="Star this word">${isStar(w)?'⭐':'☆'}</button><div class="fcin">
         <div class="face front"><div class="gk fc-gk">${w.g}</div><div class="sub">${quick?'Not sure? Tap the card to see the meaning':'Tap to turn over'}</div></div>
         <div class="face back">${back(w)}</div></div></div>
       ${quick
@@ -3336,7 +3361,7 @@ const TAG2M={};MISTAKES.forEach(m=>m.tags.forEach(t=>TAG2M[t]=m));
 /* ---- answer history (this device): every answer, plus a tag for a recognised slip ---- */
 const HIST=(()=>{try{const h=JSON.parse(localStorage.getItem('gk-hist'));return Array.isArray(h)?h:[]}catch(e){return []}})();
 const saveHist=()=>{if(HIST.length>600)HIST.splice(0,HIST.length-600);save('gk-hist',HIST)};
-const histAnswer=(k,ok)=>{HIST.push({t:Date.now(),k,ok:ok?1:0});saveHist();countDay();if(k.startsWith('Vocab · ')){const w=VBYG[k.slice(8)];if(w)srsUpdate(w,ok)}};
+const histAnswer=(k,ok)=>{HIST.push({t:Date.now(),k,ok:ok?1:0});saveHist();countDay(ok);if(k.startsWith('Vocab · ')){const w=VBYG[k.slice(8)];if(w)srsUpdate(w,ok)}};
 const DAY=864e5,WINDOW=21*DAY;
 const tagCount=tag=>HIST.filter(e=>e.g===tag&&Date.now()-e.t<WINDOW).length;
 // a game calls this when a wrong answer shows a known pattern; in Learn mode the coach speaks up from the 3rd time
@@ -3429,8 +3454,9 @@ function streak(){
   while((D[dayKey(t)]||0)>=goal()){n++;t-=DAY}
   return n;
 }
-function countDay(){
+function countDay(ok){
   ST.days=ST.days||{};const k=dayKey();ST.days[k]=(ST.days[k]||0)+1;
+  ST.daysOk=ST.daysOk||{};if(ok)ST.daysOk[k]=(ST.daysOk[k]||0)+1;for(const d of Object.keys(ST.daysOk))if(!(d in ST.days))delete ST.daysOk[d];
   const keys=Object.keys(ST.days).sort();while(keys.length>90)delete ST.days[keys.shift()];
   save('gk-settings',ST);
   if(ST.days[k]===goal())toast(`🎯 Daily goal reached!${streak()>1?` 🔥 ${streak()}-day streak`:''}`);
@@ -3515,6 +3541,147 @@ function installHtml(){
 async function installApp(){if(!installEvt)return;installEvt.prompt();await installEvt.userChoice;installEvt=null;home()}
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 window.addEventListener('appinstalled',()=>{toast('📲 Installed! Find “Greek Games” on your home screen.');if(!SES)home()});
+
+/* ================= USABILITY: hold, retry, homework, look-up, stars, resume, week ================= */
+// ---- 1. auto-advance you can stop: the Next button fills; tap the card to stay ----
+function autoGo(ms,quick){
+  const nx=$('#nx');if(!nx){later(next,ms);return}
+  nx.classList.add('filling');nx.insertAdjacentHTML('beforeend',`<i class="nxfill" style="animation-duration:${ms}ms"></i>`);
+  const t=setTimeout(next,ms);TIMERS.push(t);
+  if(quick)return;
+  $('#foot').insertAdjacentHTML('beforeend','<p class="sub center holdtip">Tap the card to stay on this answer</p>');
+  const q=$('#q');
+  const hold=e=>{if(!$('#nx'))return;clearTimeout(t);nx.classList.remove('filling');nx.querySelector('.nxfill')?.remove();
+    const h=$('.holdtip');if(h)h.textContent='Staying here — press Next when you are ready';q.removeEventListener('pointerdown',hold,true)};
+  q.addEventListener('pointerdown',hold,true);
+}
+
+// ---- 2. retry the questions just missed ----
+function retryMistakes(list){start('retry',{forceLearn:1,list:list.map(m=>m.q)})}
+
+// ---- 3. homework links (made in the teacher menu, opened by students) ----
+const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
+const hwLabel=h=>{const G=GAMES[h.g];const chs=h.c==='all'?'all chapters':'Ch '+[].concat(h.c).join(', ');
+  return `${G?G.icon+' '+G.title:h.g}${h.ol?' · '+h.ol:''} · ${chs} · ${h.m==='test'?'Test':'Learn'}${h.n?` · ${h.n} questions`:''}`};
+function readHomework(){
+  try{const q=new URLSearchParams(location.search);if(!q.has('hw'))return;
+    const h=b64d(q.get('hw'));if(!h||!GAMES[h.g])return;
+    ST.hw=h;save('gk-settings',ST);
+    q.delete('hw');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
+    ST.hwOpen=1;
+  }catch(e){}
+}
+function homeworkScreen(){
+  hideTabbar();const h=ST.hw;delete ST.hwOpen;
+  app.innerHTML=`<div class="topbar"><button class="link back" id="back" aria-label="Back">←</button><div class="ttl">📝 Homework</div><div></div></div>
+    <div class="hwcard"><div class="hwk">From your teacher</div><div class="hwt">${hwLabel(h)}</div>
+      <p class="sub">${h.m==='test'?'No hints, and a score card at the end — share it with your teacher.':'Learn mode: hints and explanations.'} Your own chapter choice comes back afterwards.</p></div>
+    ${h.m==='test'?(!ST.name.trim()?`<div class="namerow"><label class="lbl" for="name">Your name</label><input type="text" id="name" maxlength="40" placeholder="for the score card" value="" autocomplete="name"></div>`:`<p class="sub asname">Playing as <b>${esc(ST.name)}</b></p>`):''}
+    <div class="msg" id="hwmsg" style="display:none"></div>
+    <button class="btn primary wide startb" id="hwgo">▶ Start the homework</button>
+    <button class="btn ghost wide" id="hwlater" style="margin-top:8px">Not now</button>`;
+  if($('#name'))$('#name').oninput=e=>{ST.name=e.target.value;save('gk-settings',ST)};
+  $('#back').onclick=$('#hwlater').onclick=home;
+  $('#hwgo').onclick=()=>{if(h.m==='test'&&!ST.name.trim()){$('#hwmsg').style.display='';$('#hwmsg').textContent='Please type your name first — it goes on your score card.';$('#name').focus();return}
+    startHomework()};
+}
+function startHomework(){
+  const h=ST.hw;ST.hwPrevChs=ST.chs;ST.chs=h.c;ST.mode=h.m;save('gk-settings',ST);
+  start(h.g,Object.assign({},h.o||{},{hw:1,hwN:h.n||undefined,forceTest:h.m==='test'?1:undefined,forceLearn:h.m==='learn'?1:undefined}));
+}
+function restoreHwChs(){if(ST.hwPrevChs!==undefined){ST.chs=ST.hwPrevChs;delete ST.hwPrevChs;save('gk-settings',ST)}}
+function homeworkBuilder(box){
+  const ids=Object.keys(GAMES).filter(id=>GAMES[id].gen&&!['retry','practise'].includes(id)||['flash','rain'].includes(id)).filter(id=>!['flash','rain','sound'].includes(id));
+  const st={g:ids.includes('verbs')?'verbs':ids[0],c:ST.chs==='all'?'all':[...ST.chs],m:'test',n:10,oi:-1};
+  const draw=()=>{
+    const G=GAMES[st.g],prevChs=ST.chs;ST.chs=st.c;const ch=G.choices?G.choices().filter(c=>!c.opt.sprint):null;ST.chs=prevChs;
+    if(ch&&(st.oi<0||st.oi>=ch.length))st.oi=0;if(!ch)st.oi=-1;
+    box.innerHTML=`<label class="lbl">Game</label><select id="hwg">${ids.map(id=>`<option value="${id}" ${id===st.g?'selected':''}>${GAMES[id].icon} ${GAMES[id].title}</option>`).join('')}</select>
+      ${ch?`<label class="lbl">Version</label><select id="hwo">${ch.map((c,i)=>`<option value="${i}" ${i===st.oi?'selected':''}>${c.label.replace(/<[^>]+>/g,'')}</option>`).join('')}</select>`:''}
+      <label class="lbl">Chapters</label><div class="chips" id="hwc">${CHAPTERS.map(c=>`<button data-v="${c}" class="${st.c==='all'||st.c.includes(c)?'on':''}">${c}</button>`).join('')}<button data-v="all" class="allch ${st.c==='all'?'on':''}">All</button></div>
+      <label class="lbl">Mode and length</label><div class="row2"><div class="seg sm" id="hwm"><button data-v="test" class="${st.m==='test'?'on':''}">📝 Test</button><button data-v="learn" class="${st.m==='learn'?'on':''}">📖 Learn</button></div>
+        <select id="hwn">${[5,8,10,12,15,20].map(n=>`<option ${n===st.n?'selected':''}>${n}</option>`).join('')}</select></div>
+      <button class="btn primary wide" id="hwlink" style="margin-top:10px">🔗 Copy the homework link</button><p class="sub" id="hwmsg2"></p>`;
+    box.querySelector('#hwg').onchange=e=>{st.g=e.target.value;st.oi=-1;draw()};
+    if(box.querySelector('#hwo'))box.querySelector('#hwo').onchange=e=>{st.oi=+e.target.value};
+    box.querySelector('#hwn').onchange=e=>{st.n=+e.target.value};
+    box.querySelectorAll('#hwm button').forEach(b=>b.onclick=()=>{st.m=b.dataset.v;draw()});
+    box.querySelectorAll('#hwc button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;if(v==='all')st.c='all';else{const c=+v;let L=st.c==='all'?[]:[...st.c];L=L.includes(c)?L.filter(x=>x!==c):[...L,c];st.c=!L.length?[c]:L.length===CHAPTERS.length?'all':L}draw()});
+    box.querySelector('#hwlink').onclick=async()=>{
+      const h={g:st.g,c:st.c,m:st.m,n:st.m==='test'?st.n:null};if(ch){h.o=ch[st.oi].opt;h.ol=ch[st.oi].label.replace(/<[^>]+>/g,'')}
+      const url=`${location.protocol==='file:'?location.href.split('?')[0]:location.origin+location.pathname}?hw=${b64e(h)}`;
+      const msg=box.querySelector('#hwmsg2'),txt=`Greek homework: ${hwLabel(h).replace(/^\S+ /,'')}`;
+      try{if(navigator.share&&/Mobi|Android|iPhone/i.test(navigator.userAgent)){await navigator.share({title:'Greek homework',text:txt,url});msg.textContent='Shared ✓';return}
+        await navigator.clipboard.writeText(txt+'\n'+url);msg.innerHTML='Copied ✓ — paste it into WhatsApp. Students tap it and go straight into this homework.'}
+      catch(e){msg.innerHTML=`Copy this link:<br><input type="text" value="${esc(url)}" readonly onclick="this.select()">`}
+    };
+  };
+  draw();
+}
+
+// ---- 4. look up a word: Greek, Latin letters (logos, theos) or English ----
+const TL={α:'a',β:'b',γ:'g',δ:'d',ε:'e',ζ:'z',η:'e',θ:'th',ι:'i',κ:'k',λ:'l',μ:'m',ν:'n',ξ:'x',ο:'o',π:'p',ρ:'r',σ:'s',ς:'s',τ:'t',υ:'u',φ:'ph',χ:'ch',ψ:'ps',ω:'o'};
+function translit(w){const d=w.normalize('NFD');let out='',rough=d.includes('\u0314');
+  for(const ch of d.replace(/[\u0300-\u036f]/g,'').toLowerCase())out+=TL[ch]??(/[a-z]/.test(ch)?ch:'');
+  out=out.replace(/gg/g,'ng').replace(/gk/g,'nk').replace(/gx/g,'nx').replace(/gch/g,'nch');
+  return {k:(rough?'h':'')+out,k2:out}}
+const normLatin=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ch/g,'§').replace(/c/g,'k').replace(/§/g,'ch').replace(/y/g,'u').replace(/f/g,'ph').replace(/w/g,'o').replace(/j/g,'i').replace(/q/g,'k').replace(/[^a-z]/g,'');
+let LKIDX=null;
+function lookup(qs){
+  qs=qs.trim();if(!qs)return [];
+  if(!LKIDX)LKIDX=VOCAB.map(w=>{const t=translit(w.lex);return {w,k:t.k,k2:t.k2,b:bare(w.lex.normalize('NFC')).toLowerCase(),g:(w.gl||'').toLowerCase()}});
+  const greek=/[\u0370-\u03ff\u1f00-\u1fff]/.test(qs);
+  const bn=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const R=[];
+  for(const e of LKIDX){let sc=0;
+    if(greek){const q=bn(qs),b=bn(e.w.lex);sc=b===q?100:b.startsWith(q)?80:b.includes(q)?40:0}
+    else{const q=normLatin(qs);if(!q)continue;
+      sc=(e.k===q||e.k2===q)?100:(e.k.startsWith(q)||e.k2.startsWith(q))?80:(q.length>=3&&(e.k.includes(q)||e.k2.includes(q)))?40:0;
+      const ql=qs.toLowerCase();if(!sc&&ql.length>=3&&e.g.split(/[^a-z’']+/).some(x=>x.startsWith(ql)))sc=30}
+    if(sc)R.push([sc+(FREQ[e.w.lex]||0)/10000,e.w])}
+  R.sort((a,b)=>b[0]-a[0]);
+  const seen=new Set();return R.map(r=>r[1]).filter(w=>{const k=w.g+'|'+w.gl;if(seen.has(k))return false;seen.add(k);return true}).slice(0,8);
+}
+function wordCard(w){
+  openHint(`<div class="wcard"><div class="gk wc-gk">${w.g}</div><div class="wc-gl">${esc(w.gl)}</div>
+    <p class="sub">Chapter ${w.ch}${FREQ[w.lex]?` · used ${FREQ[w.lex].toLocaleString('en-IN')}× in the NT`:''}${w.noun?` · ${GEN[w.noun.g]}`:''}${w.info?' · '+w.info:''}</p>
+    ${starBtn(w,true)}${wordParadigm(w)||''}</div>`);
+}
+
+// ---- 5. ⭐ star hard words ----
+const starred=()=>ST.starW||{};
+const isStar=w=>!!starred()[w.lex+'|'+w.g];
+const starBtn=(w,big)=>`<button class="starb ${big?'big':''} ${isStar(w)?'on':''}" data-star="${esc(w.lex+'|'+w.g)}" aria-label="Star this word">${isStar(w)?'⭐ Starred':'☆ Star this word'}</button>`;
+const starredWords=()=>VOCAB.filter(isStar);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-star]');if(!b)return;e.stopPropagation();e.preventDefault();
+  ST.starW=ST.starW||{};const k=b.dataset.star;if(ST.starW[k])delete ST.starW[k];else ST.starW[k]=1;save('gk-settings',ST);
+  const on=!!ST.starW[k];document.querySelectorAll(`[data-star="${CSS.escape(k)}"]`).forEach(x=>{x.classList.toggle('on',on);x.textContent=x.classList.contains('mini')?(on?'⭐':'☆'):(on?'⭐ Starred':'☆ Star this word')})},true);
+document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-star]'))e.stopPropagation()},true);
+
+// ---- 6. pick up where you left off ----
+function saveResume(){
+  if(!SES||!SES.total||SES.sprint||['retry','rain'].includes(SES.game)||SES.opt.list)return;
+  ST.resume={g:SES.game,opt:SES.opt,mode:SES.mode,i:SES.i,total:SES.total,pts:SES.pts,poss:SES.poss,misses:SES.misses.slice(0,30),t:Date.now()};save('gk-settings',ST);
+}
+const clearResume=()=>{if(ST.resume){delete ST.resume;save('gk-settings',ST)}};
+const resumeOk=()=>ST.resume&&GAMES[ST.resume.g]&&Date.now()-ST.resume.t<12*36e5;
+function doResume(){
+  const r=ST.resume;ST.mode=r.mode;
+  start(r.g,Object.assign({},r.opt,{forceTest:r.mode==='test'?1:undefined}));
+  if(!SES)return;
+  Object.assign(SES,{i:r.i,pts:r.pts,poss:r.poss,misses:r.misses||[]});if($('#prog'))$('#prog').textContent=progText();saveResume();
+}
+
+// ---- 7. this week (Me tab) ----
+function weekStrip(){
+  const D=ST.days||{},K=ST.daysOk||{},days=[...Array(7)].map((_,i)=>{const t=Date.now()-(6-i)*DAY;return {k:dayKey(t),d:'SMTWTFS'[new Date(t).getDay()]}});
+  const max=Math.max(goal(),...days.map(x=>D[x.k]||0)),tot=days.reduce((s,x)=>s+(D[x.k]||0),0),ok=days.reduce((s,x)=>s+(K[x.k]||0),0);
+  return `<div class="week"><div class="wk-bars">${days.map((x,i)=>{const n=D[x.k]||0,h=Math.round(56*n/max),acc=n?(K[x.k]||0)/n:0;
+    return `<div class="wk-c"><div class="wk-b" style="height:${Math.max(n?4:0,h)}px;background:${!n?'transparent':acc>=0.8?'var(--green)':acc>=0.6?'var(--gold)':'var(--terra)'}" title="${n} answers"></div><span class="${i===6?'today':''}">${x.d}</span></div>`}).join('')}
+    <div class="wk-goal" style="bottom:${Math.round(56*goal()/max)+18}px"></div></div>
+    <p class="sub center">${tot?`This week: <b>${tot}</b> answers · <b>${Math.round(100*ok/tot)}%</b> right`:'No answers this week yet'}</p></div>`;
+}
 
 /* ================= HELP (the ? button on every page) ================= */
 const HELP={
@@ -3647,6 +3814,7 @@ const GAMES={
         {label:`🌶️ ⏱ ${TEACHER.sprintSeconds}-second spicy sprint`,sub:'Real forms, against the clock.',opt:{sprint:TEACHER.sprintSeconds,spicy:true}}]}},
   flash:{title:'Flashcards',icon:'🃏',desc:'Memorise vocabulary · most common words first',run:flashcards,
     choices:()=>[(()=>{const d=dueWords().length,n=reviewDeck().length;return {label:`📅 Today’s review${d?` — ${d} due`:''}`,sub:d?`${d} word${d>1?'s':''} to review, plus new words · words come back after 1, 3, 7, 16 days`:'New words, most common first · each word comes back just before you forget it',opt:{kind:'review'}}})(),
+      ...(starredWords().length?[{label:`⭐ My starred words (${starredWords().length})`,sub:'The words you starred as hard',opt:{kind:'starred'}}]:[]),
       {label:'Nouns',sub:'With article and gender on the back',opt:{kind:'noun'}},{label:'Verbs',sub:'Including contract and compound verbs',opt:{kind:'verb'}},
       ...(flashDeck('adj').length?[{label:'Adjectives',sub:'Chapter 5 · ἀγαθος, ἁγιος, πολυς, μεγας…',opt:{kind:'adj'}}]:[]),
       ...(flashDeck('prep').length?[{label:'Prepositions',sub:'Each preposition with each case',opt:{kind:'prep'}}]:[]),
@@ -3693,6 +3861,7 @@ const GAMES={
   moodspot:{title:'Mood Spotter',icon:'🔍',ch:7,desc:'Chapter 7 · indicative, imperative, infinitive or participle? Present or aorist?',gen:genMoodSpot},
   whileafter:{title:'While or After?',icon:'⏱️',ch:7,desc:'Chapter 7 · participles: “while …” (present) or “after …” (aorist)',gen:genWhileAfter},
   negq:{title:'οὐ or μη?',icon:'🚫',ch:7,desc:'Chapter 7 · the right negative for the mood',gen:genNeg},
+  retry:{title:'Retry my mistakes',icon:'🔁',desc:'The questions you just missed, with explanations',gen:()=>SES.opt.list[0]},
   practise:{title:'Practise now',icon:'▶️',desc:'10 questions picked for you, with explanations',gen:genPractise},
   mixed:{title:'Mixed Test',icon:'🏆',desc:'Practise now as a test: the same mix picked for you, but 15 questions, no hints, and a score card',gen:genPractise}
 };
@@ -3753,7 +3922,7 @@ const tileB=x=>{const g=itemInfo(x),hub=x.startsWith('hub:');const n=hub?HUBS[x.
 
 /* ---- remembered games (one-tap “jump back in”) ---- */
 function rememberGame(game,opt,mode){
-  if(game==='practise')return;
+  if(game==='practise'||game==='retry'||(opt&&opt.hw))return;
   const L=(ST.recent||[]).filter(r=>r.g!==game);L.unshift({g:game,opt:opt||{},mode});ST.recent=L.slice(0,3);save('gk-settings',ST);
 }
 
@@ -3781,6 +3950,8 @@ function practisePlan(){
   // 4. vocabulary that is due for review
   const due=dueWords();
   if(due.length){L.push([()=>genVocab(pick(due.slice(0,12))),Math.min(6,2+Math.ceil(due.length/5))]);why.push(`📅 ${due.length} word${due.length>1?'s':''} due for review`)}
+  const st=starredWords().filter(w=>chUpTo(w.ch));
+  if(st.length){L.push([()=>genVocab(pick(st)),3]);why.push(`⭐ ${st.length} starred word${st.length>1?'s':''}`)}
   // 5. always: words and the core endings
   L.push([genVocab,3],[genVerb,2],[genSorter,2],[genArticle,1]);
   if(hasCh(3))L.push([genSentence,2]);
@@ -3823,7 +3994,9 @@ const hideTabbar=()=>{document.querySelectorAll('.tabbar').forEach(t=>t.remove()
 
 /* ---- HOME (one tab at a time) ---- */
 function home(){
+  if(SES){clearResume();if(SES.opt&&SES.opt.hw)restoreHwChs()}
   clearTimers();stopSprint();removeDock();SES=null;
+  if(ST.hwOpen&&ST.hw)return homeworkScreen();
   ST.tab=ST.tab||'practise';
   const head=(title)=>`<header class="hb"><div><div class="hb-gk">Biblical Greek 1</div><h1>${title}</h1></div><div class="hb-r">${chChip()}${helpBtn('home')}</div></header>`;
   let body='';
@@ -3833,6 +4006,8 @@ function home(){
     body=head('Greek Paradigm Games')+`
       <button class="pnow" id="pnow"><span class="pn-t">▶ Practise now</span><span class="pn-s">10 questions picked for you · with explanations</span>
         <span class="pn-why">${P.why.slice(0,3).map(w=>`<i>${esc(w)}</i>`).join('')}</span></button>
+      ${ST.hw?`<button class="hwban" id="hwban"><span class="cbi">📝</span><span><b>Homework from your teacher</b><small>${esc(hwLabel(ST.hw))}</small></span><span class="chevr">›</span></button>`:''}
+      ${resumeOk()?`<div class="resume"><button class="resb" id="resb"><span class="cbi">⏯</span><span><b>Pick up where you left off</b><small>${esc(GAMES[ST.resume.g].title)} · question ${ST.resume.i} of ${ST.resume.total} · ${ST.resume.mode==='test'?'Test':'Learn'}</small></span></button><button class="resx" id="resx" aria-label="Discard">✕</button></div>`:''}
       ${gameOn('mixed')?`<button class="link astest" data-go="mixed">📝 Or take it as a test — 15 questions, score card</button>`:''}
       ${goalRing()}
       ${coachBanner()}
@@ -3844,7 +4019,8 @@ function home(){
     body=head('Games')+GROUPS_B.map(G=>{const L=G.items.filter(itemOn);return L.length?`<div class="ngrp">${G.t}</div><div class="tilesb">${L.map(tileB).join('')}</div>`:''}).join('');
   }else if(ST.tab==='study'){
     const L=notesOn(),chs=uniq(L.map(n=>n.ch));
-    body=head('Study')+`<div class="studyc"><button data-go="chart"><span>📋</span><b>Paradigm chart</b><small>Every table in one place · printable</small></button>
+    body=head('Study')+`<div class="lkbox"><input type="search" id="lk" placeholder="Look up a word: logos, λογος or “word”" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="lkr"></div></div>
+      <div class="studyc"><button data-go="chart"><span>📋</span><b>Paradigm chart</b><small>Every table in one place · printable</small></button>
       <button data-go="mist"><span>⚠️</span><b>Common mistakes</b><small>And your coach’s plan</small></button></div>
       <div class="ngrp">📚 Revision notes</div>${chs.map(c=>`<div class="nsub">Chapter ${c}</div><div class="nlist">${L.filter(n=>n.ch===c).map(n=>`<button class="nitem" data-note="${n.id}"><span>${n.icon}</span><span><b>${n.title}</b></span></button>`).join('')}</div>`).join('')}`;
   }else{
@@ -3857,8 +4033,9 @@ function home(){
       ${P.length?`<button class="tileb" data-go="mist"><span class="ic">🧭</span><span class="tt"><b>My coach</b><small>${P.length} pattern${P.length>1?'s':''} to work on · top: ${esc(P[0].m.t)}</small></span><span class="chevr">›</span></button>`
         :`<button class="tileb" data-go="mist"><span class="ic">🧭</span><span class="tt"><b>My coach</b><small>No repeated slips lately${answered<15?' (needs ~15 answers)':''}</small></span><span class="chevr">›</span></button>`}
       <button class="tileb" id="weakBtn"><span class="ic">📊</span><span class="tt"><b>My weak spots</b><small>Every kind of question, weakest first</small></span><span class="chevr">›</span></button>
-      <button class="tileb" data-go="flash"><span class="ic">📅</span><span class="tt"><b>My words</b><small>${learnedCount()} learned · ${dueWords().length} due today · ${newWords().length} still new</small></span><span class="chevr">›</span></button>
+      <button class="tileb" data-go="flash"><span class="ic">📅</span><span class="tt"><b>My words</b><small>${learnedCount()} learned · ${dueWords().length} due today · ${newWords().length} still new${starredWords().length?` · ⭐ ${starredWords().length} starred`:''}</small></span><span class="chevr">›</span></button>
       ${goalRing()}
+      ${weekStrip()}
       <div class="ngrp">Settings</div>
       <section class="panel setp">
         <label class="lbl">Theme</label><div class="seg sm" data-set="theme">${[['auto','Auto'],['light','☀️ Light'],['dark','🌙 Dark']].map(([v,l])=>`<button data-v="${v}" class="${(ST.theme||'auto')===v?'on':''}">${l}</button>`).join('')}</div>
@@ -3874,6 +4051,9 @@ function home(){
   // wiring
   if($('#chChip'))$('#chChip').onclick=chapterSheet;
   if($('#pnow'))$('#pnow').onclick=()=>start('practise',{forceLearn:1});
+  if($('#hwban'))$('#hwban').onclick=homeworkScreen;
+  if($('#resb'))$('#resb').onclick=doResume;
+  if($('#resx'))$('#resx').onclick=()=>{clearResume();home()};
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;
     g==='notes'?openNotes():g==='chart'?openChart():g==='mist'?openMistakes():g==='pnow'?start('practise',{forceLearn:1}):launch(g)});
   app.querySelectorAll('.recb').forEach(b=>b.onclick=()=>{const r=ST.recent[+b.dataset.r];ST.mode=r.mode;save('gk-settings',ST);start(r.g,r.opt)});
@@ -3884,6 +4064,8 @@ function home(){
       if(v==='all')ST.chs='all';else{const c=+v;let L=ST.chs==='all'?[]:[...ST.chs];L=L.includes(c)?L.filter(x=>x!==c):[...L,c];ST.chs=!L.length?[c]:(L.length===CHAPTERS.length?'all':L)}
       save('gk-settings',ST);home()})}
   if($('#weakBtn'))$('#weakBtn').onclick=weak;
+  if($('#lk')){const run=()=>{const L=lookup($('#lk').value);$('#lkr').innerHTML=!$('#lk').value.trim()?'':L.length?L.map((w,i)=>`<button class="lki" data-i="${i}"><span class="gk">${w.g}</span><small>${esc(w.gl)}</small>${isStar(w)?'<span>⭐</span>':''}</button>`).join(''):'<p class="sub">No match. Try fewer letters, or the English.</p>';
+      $('#lkr').querySelectorAll('.lki').forEach(b=>b.onclick=()=>wordCard(L[+b.dataset.i]))};$('#lk').oninput=run}
   app.querySelectorAll('[data-set]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=g.dataset.set;ST[k]=k==='goal'?+b.dataset.v:b.dataset.v;save('gk-settings',ST);applySettings();const y=scrollY;home();window.scrollTo(0,y)}));
   if($('#inst'))$('#inst').onclick=installApp;
   if($('#secret'))$('#secret').onclick=teacherMenu;
@@ -3962,7 +4144,10 @@ function teacherMenu(){
         <input type="checkbox" data-g="${id}" ${teacherOn(id)?'checked':''}></label>`}).join('')}</div>
       <button class="btn primary wide" id="tlink">🔗 Copy link with these settings</button>
       <p class="sub" id="tmsg"></p>
-      <button class="btn ghost wide" id="treset" ${changed.length?'':'disabled'}>Reset to the file’s defaults</button></div>`;
+      <button class="btn ghost wide" id="treset" ${changed.length?'':'disabled'}>Reset to the file’s defaults</button>
+      <h3 style="margin-top:18px">📝 Homework link</h3><p class="sub">Choose a game, chapters and length. Students who tap the link go straight into it, then share their score card with you.</p>
+      <div id="hwb" class="panel"></div></div>`;
+    homeworkBuilder(o.querySelector('#hwb'));
     o.querySelectorAll('.trow input').forEach(i=>i.onchange=()=>{ST.gamesOn=ST.gamesOn||{};ST.gamesOn[i.dataset.g]=i.checked;
       if(ST.gamesOn[i.dataset.g]===(TEACHER.games[i.dataset.g]!==false))delete ST.gamesOn[i.dataset.g];save('gk-settings',ST);draw()});
     o.querySelector('#treset').onclick=()=>{ST.gamesOn={};save('gk-settings',ST);draw()};
@@ -3995,7 +4180,7 @@ function start(game,opt){
   const G=GAMES[game];
   rememberGame(game,opt,mode);hideTabbar();
   clearTimers();stopSprint();
-  const total=opt.forceLearn?10:opt.sprint?0:(mode==='test'?(TEACHER.testLength[game]||10):0);
+  const total=opt.list?opt.list.length:opt.hwN?opt.hwN:opt.forceLearn?10:opt.sprint?0:(mode==='test'?(TEACHER.testLength[game]||10):0);
   SES={game,opt,mode,i:0,total,pts:0,poss:0,misses:[],t0:Date.now(),usedF:new Set(),usedW:[],sprint:opt.sprint||0};
   if(SES.sprint){
     SES.deadline=Date.now()+SES.sprint*1000;
@@ -4030,7 +4215,8 @@ function next(){
   if(SES.sprint&&Date.now()>=SES.deadline){stopSprint();return scoreCard()}
   if(SES.total&&SES.i>=SES.total)return scoreCard();
   SES.i++;
-  play(fresh(GAMES[SES.game].gen));
+  saveResume();
+  play(SES.opt.list?SES.opt.list[SES.i-1]:fresh(GAMES[SES.game].gen));
 }
 function progText(){
   if(SES.sprint)return `⏱ ${Math.max(0,Math.ceil((SES.deadline-Date.now())/1000))}s · ✓ ${SES.pts}`;
@@ -4054,14 +4240,17 @@ function play(q){
       if(finished)return;finished=true;
       SES.pts+=p;SES.poss+=poss;
       if(miss)SES.misses.push(...[].concat(miss));
+      if(poss>0&&p<poss&&!SES.sprint){SES.missQ=SES.missQ||[];SES.missQ.push({q,long:SES.lastLong||'',miss:[].concat(miss||[]).join('; ')})}
+      SES.lastLong='';
       if(!q.noAuto&&q.key)record(q.key,p===poss);
       $('#prog').textContent=progText();
       const last=SES.total&&SES.i>=SES.total;
       $('#foot').innerHTML=`<button class="btn primary wide" id="nx">${last?'See my score card →':'Next →'}</button>`;
       $('#nx').onclick=next;
       const okD=o.okDelay??TEACHER.autoNextSeconds*1000;
-      if(!o.manual&&poss>0&&p===poss&&(autoOn()||o.always))later(next,okD);
-      else if(o.badDelay!=null)later(next,o.badDelay);
+      const quick=!!SES.sprint||SES.game==='gender';
+      if(!o.manual&&poss>0&&p===poss&&(autoOn()||o.always))autoGo(quick?okD:Math.max(okD,SES.mode==='learn'?1300:700),quick);
+      else if(o.badDelay!=null)autoGo(quick?o.badDelay:Math.max(o.badDelay,SES.mode==='learn'?4500:3000),quick);
       else setTimeout(()=>$('#nx')&&$('#nx').scrollIntoView({behavior:'smooth',block:'nearest'}),50);
     }
   };
@@ -4073,7 +4262,8 @@ function play(q){
 }
 
 function scoreCard(){
-  clearTimers();stopSprint();removeDock();
+  clearTimers();stopSprint();removeDock();clearResume();
+  const wasHw=SES.opt&&SES.opt.hw;if(wasHw){restoreHwChs();delete ST.hw;save('gk-settings',ST)}
   const G=GAMES[SES.game],pct=SES.poss?Math.round(100*SES.pts/SES.poss):0;
   const secs=Math.round((Date.now()-SES.t0)/1000),tm=`${Math.floor(secs/60)}m ${secs%60}s`;
   const msg=SES.game==='rain'?(SES.arcade.level>=6?'Unstoppable! ⚡':SES.arcade.level>=3?'Great reflexes 👍':'Keep practising — you will get faster 💪'):SES.sprint?(SES.pts>=20?'Lightning fast! ⚡':SES.pts>=12?'Great speed 👍':'Keep practising to get faster 💪')
@@ -4082,7 +4272,7 @@ function scoreCard(){
   const miss=SES.misses.slice(0,12);
   const name=ST.name.trim()||'Practice round';
   app.innerHTML=`<div class="scorecard">
-    <div class="sc-head">Biblical Greek 1 · ${SES.mode==='test'?'Score Card':'Practice (Learn mode)'}</div>
+    <div class="sc-head">Biblical Greek 1 · ${wasHw?'Homework · ':''}${SES.mode==='test'?'Score Card':'Practice (Learn mode)'}</div>
     <div class="sc-name">${esc(name)}</div>
     <div class="sc-game">${G.icon} ${G.title}${SES.opt&&SES.opt.spicy?' 🌶️ spicy':''}${SES.sprint?` · ${SES.sprint}-second sprint`:''} · ${chapterLabel()}</div>
     ${SES.arcade&&SES.game==='rain'?`<div class="sc-score">${SES.pts}</div><div class="sc-pct">correct · reached level ${SES.arcade.level}</div><div class="sub">${SES.arcade.kind} · best streak ${SES.arcade.streak} · ${pct}% accuracy${SES.arcade.newBest?' · 🏆 new personal best!':''}</div>`
@@ -4092,13 +4282,17 @@ function scoreCard(){
     <div class="sc-meta">${when}${SES.sprint?'':` · Time: ${tm}`}</div>
     ${miss.length?`<div class="sc-miss"><b>To review:</b><ul class="gk">${miss.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>${SES.misses.length>miss.length?`<span class="sub">…and ${SES.misses.length-miss.length} more</span>`:''}</div>`:''}
   </div>
+  ${(SES.missQ||[]).length&&SES.game!=='rain'?`<button class="btn primary wide" id="retry">🔁 Retry my mistakes (${SES.missQ.length})</button>
+    <details class="mist scx"><summary><b>See why — the explanations</b></summary>${SES.missQ.map(m=>`<div class="scx-i"><div class="gk scx-m">✗ ${esc(m.miss)}</div><div class="scx-l">${m.long||''}</div></div>`).join('')}</details>`:''}
   <button class="btn primary wide" id="share">📤 Share score card</button>
   <p class="center sub" id="sharemsg">${SES.mode==='test'?'Send it to your teacher — or take a screenshot.':''}</p>
   <div class="row2" style="margin-top:4px"><button class="btn" id="again">Try again</button><button class="btn" id="hm">Home</button></div>
   <footer class="copy">© Thomas Mathew</footer>`;
-  const g=SES.game,o=SES.opt;
+  const g=SES.game,o=SES.opt,mq=SES.missQ||[];
   $('#again').onclick=()=>start(g,o);$('#hm').onclick=home;
-  const card={head:`Biblical Greek 1 · ${SES.mode==='test'?'Score Card':'Practice (Learn mode)'}`,name,
+  if($('#retry'))$('#retry').onclick=()=>retryMistakes(mq);
+  if(g==='retry')$('#again').style.display='none';
+  const card={head:`Biblical Greek 1 · ${wasHw?'Homework · ':''}${SES.mode==='test'?'Score Card':'Practice (Learn mode)'}`,name,
     game:`${G.title}${SES.opt&&SES.opt.spicy?' (spicy)':''}${SES.sprint?` · ${SES.sprint}-second sprint`:''} · ${chapterLabel()}`,
     score:SES.sprint||SES.game==='rain'?String(SES.pts):`${SES.pts} / ${SES.poss}`,
     sub:SES.game==='rain'?`correct · level ${SES.arcade.level} · ${pct}% accuracy`:SES.sprint?`correct in ${SES.sprint} seconds · ${pct}% accuracy`:`${pct}%`,
@@ -4177,6 +4371,7 @@ function weak(){
 }
 
 applySettings();
+readHomework();
 home();
 </script>
 </body>
