@@ -480,6 +480,11 @@ ul.tips{margin:6px 0;padding-left:20px}ul.tips li{margin:3px 0}
 .wk-goal{position:absolute;left:0;right:0;border-top:1.5px dashed var(--line)}
 select{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);padding:0 10px;font-size:.95rem;width:100%}
 @media (prefers-reduced-motion:reduce){*:not(.tbar i):not(.nxfill){animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.sc-code{margin-top:12px;background:var(--softblue);border-radius:12px;padding:8px 10px;text-align:center}
+.sc-code span{display:block;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.sc-code b{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace;font-size:1.15rem;letter-spacing:.06em}
+.ckres{border-radius:12px;padding:10px 12px;margin-top:8px;font-size:.92rem;line-height:1.5}.ckres.ok{background:var(--green2)}.ckres.bad{background:var(--red2)}
+.copytxt{display:block;margin:2px auto 8px;font-size:.9rem}
 /* ===== Version B ===== */
 .modal{z-index:80!important}
 body.has-tabs{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
@@ -3675,12 +3680,67 @@ function doResume(){
 
 // ---- 7. this week (Me tab) ----
 function weekStrip(){
-  const D=ST.days||{},K=ST.daysOk||{},days=[...Array(7)].map((_,i)=>{const t=Date.now()-(6-i)*DAY;return {k:dayKey(t),d:'SMTWTFS'[new Date(t).getDay()]}});
-  const max=Math.max(goal(),...days.map(x=>D[x.k]||0)),tot=days.reduce((s,x)=>s+(D[x.k]||0),0),ok=days.reduce((s,x)=>s+(K[x.k]||0),0);
-  return `<div class="week"><div class="wk-bars">${days.map((x,i)=>{const n=D[x.k]||0,h=Math.round(56*n/max),acc=n?(K[x.k]||0)/n:0;
-    return `<div class="wk-c"><div class="wk-b" style="height:${Math.max(n?4:0,h)}px;background:${!n?'transparent':acc>=0.8?'var(--green)':acc>=0.6?'var(--gold)':'var(--terra)'}" title="${n} answers"></div><span class="${i===6?'today':''}">${x.d}</span></div>`}).join('')}
+  // answers per day from the day counts; how many were right from the answer history (which records right/wrong for every answer)
+  const D=ST.days||{},days=[...Array(7)].map((_,i)=>{const t=Date.now()-(6-i)*DAY;return {k:dayKey(t),d:'SMTWTFS'[new Date(t).getDay()],n:0,r:0,h:0}});
+  const by=Object.fromEntries(days.map(x=>[x.k,x]));
+  for(const e of HIST){if(!e.k)continue;const x=by[dayKey(e.t)];if(x){x.h++;if(e.ok)x.r++}}
+  days.forEach(x=>x.n=Math.max(D[x.k]||0,x.h));
+  const max=Math.max(goal(),...days.map(x=>x.n)),tot=days.reduce((s,x)=>s+x.n,0),H=days.reduce((s,x)=>s+x.h,0),R=days.reduce((s,x)=>s+x.r,0);
+  return `<div class="week"><div class="wk-bars">${days.map((x,i)=>{const h=Math.round(56*x.n/max),acc=x.h?x.r/x.h:null;
+    return `<div class="wk-c"><div class="wk-b" style="height:${Math.max(x.n?4:0,h)}px;background:${!x.n?'transparent':acc===null?'var(--track)':acc>=0.8?'var(--green)':acc>=0.6?'var(--gold)':'var(--terra)'}" title="${x.n} answers${acc!==null?`, ${Math.round(100*acc)}% right`:''}"></div><span class="${i===6?'today':''}">${x.d}</span></div>`}).join('')}
     <div class="wk-goal" style="bottom:${Math.round(56*goal()/max)+18}px"></div></div>
-    <p class="sub center">${tot?`This week: <b>${tot}</b> answers · <b>${Math.round(100*ok/tot)}%</b> right`:'No answers this week yet'}</p></div>`;
+    <p class="sub center">${tot?`This week: <b>${tot}</b> answer${tot===1?'':'s'}${H?` · <b>${Math.round(100*R/H)}%</b> right`:''}`:'No answers this week yet'}</p></div>`;
+}
+
+/* ================= SCORE CARD CHECK CODE =================
+   Every score card carries a 16-character code (Crockford base-32: no I, L, O, U).
+   80 bits = 60 bits of result (XOR-scrambled with a key-derived mask) + a 20-bit signature:
+     game index (6) · test? (1) · homework? (1) · points (10) · possible (10) · minutes since 1 Jan 2026 UTC (22) · chapter mask, ch 2–11 (10)
+     signature = FNV-1a-32( CARD_KEY | normalised name | result bits in base 36 ) & 0xFFFFF
+   The teacher menu decodes it (“Check a score card”); a changed score, date or name no longer matches.
+   This is a deterrent, not cryptography: the key is in this file. Change CARD_KEY to make old codes invalid.
+   CARD_GAMES order must only ever be added to at the end, so old codes keep decoding. */
+const CARD_KEY='gk1-tm-8c41e2b7';
+const CARD_GAMES=['verbs','sorter','dials','vocab','gender','partner','paradigm','flash','sound','rain','preps','sentence','chain','subjobj','why',
+  'agree','attrpred','adjnoun','tense','tmean','tmachine','moodspot','whileafter','negq','practise','mixed','retry'];
+const B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ',CARD_T0=Date.UTC(2026,0,1);
+// the result bits are scrambled (XOR with a key-derived mask) so codes look random and their structure is not obvious
+// the mask depends on the signature, so any change to the result changes the whole code
+const CARD_MASK=mac=>((BigInt(fnv32(CARD_KEY+'#a'+mac))<<28n)|BigInt(fnv32(CARD_KEY+'#b'+mac)>>>4))&((1n<<60n)-1n);
+function fnv32(str){let h=0x811c9dc5;for(const b of new TextEncoder().encode(str)){h^=b;h=Math.imul(h,0x01000193)>>>0}return h>>>0}
+const normName=n=>String(n||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9\u0370-\u03ff]/g,'');
+const chMask=chs=>{let m=0;for(const c of (chs==='all'?CHAPTERS:[].concat(chs)))if(c>=2&&c<=11)m|=1<<(c-2);return m};
+function makeCheckCode(r){
+  let x=0n;const put=(v,b)=>{x=(x<<BigInt(b))|BigInt(Math.max(0,Math.min(Math.round(v)||0,2**b-1)))};
+  const gi=CARD_GAMES.indexOf(r.game);
+  put(gi<0?63:gi,6);put(r.mode==='test'?1:0,1);put(r.hw?1:0,1);put(r.pts,10);put(r.poss,10);put(Math.floor((r.t-CARD_T0)/6e4),22);put(r.mask,10);
+  const mac=fnv32(CARD_KEY+'|'+normName(r.name)+'|'+x.toString(36))&0xFFFFF;
+  x=((x^CARD_MASK(mac))<<20n)|BigInt(mac);
+  let s='';for(let i=0;i<16;i++){s=B32[Number(x&31n)]+s;x>>=5n}
+  return s.match(/.{4}/g).join('-');
+}
+function readCheckCode(code,name){
+  const c=String(code||'').toUpperCase().replace(/[\s\-–—·.]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1').replace(/U/g,'V');
+  if(c.length!==16||[...c].some(ch=>!B32.includes(ch)))return {ok:false,why:'A check code has 16 letters and numbers.'};
+  let x=0n;for(const ch of c)x=(x<<5n)|BigInt(B32.indexOf(ch));
+  const mac=Number(x&0xFFFFFn);let p=(x>>20n)^CARD_MASK(mac);
+  if((fnv32(CARD_KEY+'|'+normName(name)+'|'+p.toString(36))&0xFFFFF)!==mac)return {ok:false,why:'This code does not match this name — the card was changed, or something was mistyped.'};
+  const get=b=>{const v=Number(p&((1n<<BigInt(b))-1n));p>>=BigInt(b);return v};
+  const mask=get(10),min=get(22),poss=get(10),pts=get(10),hw=get(1),test=get(1),gi=get(6);
+  const chs=[...Array(10)].map((_,i)=>i+2).filter(c=>mask&(1<<(c-2)));
+  return {ok:true,game:CARD_GAMES[gi]||'?',mode:test?'test':'learn',hw:!!hw,pts,poss,t:CARD_T0+min*6e4,chs};
+}
+function checkCardUI(box){
+  box.innerHTML=`<div class="namerow"><label class="lbl" for="ckn">Name on the card</label><input type="text" id="ckn" autocomplete="off"></div>
+    <div class="namerow"><label class="lbl" for="ckc">Check code</label><input type="text" id="ckc" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+    <div id="ckr"></div>`;
+  const run=()=>{const r=readCheckCode(box.querySelector('#ckc').value,box.querySelector('#ckn').value),out=box.querySelector('#ckr');
+    if(!box.querySelector('#ckc').value.trim()){out.innerHTML='';return}
+    if(!r.ok){out.innerHTML=`<div class="ckres bad">✗ ${r.why}</div>`;return}
+    const G=GAMES[r.game],when=new Date(r.t).toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
+    out.innerHTML=`<div class="ckres ok">✓ Genuine. Compare with the picture:<br><b>${esc(box.querySelector('#ckn').value)}</b> · ${G?G.icon+' '+G.title:r.game} · ${r.chs.length===CHAPTERS.length?'All chapters':'Ch '+r.chs.join(', ')}<br>
+      ${r.hw?'Homework · ':''}${r.mode==='test'?'Test':'Learn mode'} · <b>${r.pts} / ${r.poss}</b>${r.poss?` (${Math.round(100*r.pts/r.poss)}%)`:''}<br>${when}</div>`};
+  box.querySelectorAll('input').forEach(i=>i.oninput=run);
 }
 
 /* ================= HELP (the ? button on every page) ================= */
@@ -4146,8 +4206,10 @@ function teacherMenu(){
       <p class="sub" id="tmsg"></p>
       <button class="btn ghost wide" id="treset" ${changed.length?'':'disabled'}>Reset to the file’s defaults</button>
       <h3 style="margin-top:18px">📝 Homework link</h3><p class="sub">Choose a game, chapters and length. Students who tap the link go straight into it, then share their score card with you.</p>
-      <div id="hwb" class="panel"></div></div>`;
-    homeworkBuilder(o.querySelector('#hwb'));
+      <div id="hwb" class="panel"></div>
+      <h3 style="margin-top:18px">✅ Check a score card</h3><p class="sub">Type the student’s name and the check code from their picture.</p>
+      <div id="ckb" class="panel"></div></div>`;
+    homeworkBuilder(o.querySelector('#hwb'));checkCardUI(o.querySelector('#ckb'));
     o.querySelectorAll('.trow input').forEach(i=>i.onchange=()=>{ST.gamesOn=ST.gamesOn||{};ST.gamesOn[i.dataset.g]=i.checked;
       if(ST.gamesOn[i.dataset.g]===(TEACHER.games[i.dataset.g]!==false))delete ST.gamesOn[i.dataset.g];save('gk-settings',ST);draw()});
     o.querySelector('#treset').onclick=()=>{ST.gamesOn={};save('gk-settings',ST);draw()};
@@ -4268,7 +4330,9 @@ function scoreCard(){
   const secs=Math.round((Date.now()-SES.t0)/1000),tm=`${Math.floor(secs/60)}m ${secs%60}s`;
   const msg=SES.game==='rain'?(SES.arcade.level>=6?'Unstoppable! ⚡':SES.arcade.level>=3?'Great reflexes 👍':'Keep practising — you will get faster 💪'):SES.sprint?(SES.pts>=20?'Lightning fast! ⚡':SES.pts>=12?'Great speed 👍':'Keep practising to get faster 💪')
     :pct>=90?'Excellent! 🌟':pct>=70?'Good work 👍':pct>=50?'Getting there — keep practising':'Practise in Learn mode, then try again 💪';
-  const when=new Date().toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
+  const tEnd=Date.now();
+  const code=makeCheckCode({game:SES.game,mode:SES.mode,hw:!!(SES.opt&&SES.opt.hw),pts:SES.pts,poss:SES.poss,t:tEnd,mask:chMask(ST.chs),name:ST.name.trim()||'Practice round'});
+  const when=new Date(tEnd).toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
   const miss=SES.misses.slice(0,12);
   const name=ST.name.trim()||'Practice round';
   app.innerHTML=`<div class="scorecard">
@@ -4280,12 +4344,14 @@ function scoreCard(){
       :`<div class="sc-score">${SES.pts} / ${SES.poss}</div><div class="sc-pct">${pct}%</div>`}
     <div class="sc-msg">${msg}</div>
     <div class="sc-meta">${when}${SES.sprint?'':` · Time: ${tm}`}</div>
+    <div class="sc-code"><span>Check code</span><b>${code}</b></div>
     ${miss.length?`<div class="sc-miss"><b>To review:</b><ul class="gk">${miss.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>${SES.misses.length>miss.length?`<span class="sub">…and ${SES.misses.length-miss.length} more</span>`:''}</div>`:''}
   </div>
   ${(SES.missQ||[]).length&&SES.game!=='rain'?`<button class="btn primary wide" id="retry">🔁 Retry my mistakes (${SES.missQ.length})</button>
     <details class="mist scx"><summary><b>See why — the explanations</b></summary>${SES.missQ.map(m=>`<div class="scx-i"><div class="gk scx-m">✗ ${esc(m.miss)}</div><div class="scx-l">${m.long||''}</div></div>`).join('')}</details>`:''}
   <button class="btn primary wide" id="share">📤 Share score card</button>
   <p class="center sub" id="sharemsg">${SES.mode==='test'?'Send it to your teacher — or take a screenshot.':''}</p>
+  <button class="link copytxt" id="copytxt">📋 Copy the result as text</button>
   <div class="row2" style="margin-top:4px"><button class="btn" id="again">Try again</button><button class="btn" id="hm">Home</button></div>
   <footer class="copy">© Thomas Mathew</footer>`;
   const g=SES.game,o=SES.opt,mq=SES.missQ||[];
@@ -4296,8 +4362,11 @@ function scoreCard(){
     game:`${G.title}${SES.opt&&SES.opt.spicy?' (spicy)':''}${SES.sprint?` · ${SES.sprint}-second sprint`:''} · ${chapterLabel()}`,
     score:SES.sprint||SES.game==='rain'?String(SES.pts):`${SES.pts} / ${SES.poss}`,
     sub:SES.game==='rain'?`correct · level ${SES.arcade.level} · ${pct}% accuracy`:SES.sprint?`correct in ${SES.sprint} seconds · ${pct}% accuracy`:`${pct}%`,
-    msg,meta:`${when}${SES.sprint?'':` · Time: ${tm}`}`,miss:SES.misses.slice(0,10),more:Math.max(0,SES.misses.length-10)};
+    msg,meta:`${when}${SES.sprint?'':` · Time: ${tm}`}`,miss:SES.misses.slice(0,10),more:Math.max(0,SES.misses.length-10),code};
   $('#share').onclick=()=>shareCard(card);
+  $('#copytxt').onclick=async()=>{const t=cardText(card);
+    try{await navigator.clipboard.writeText(t);$('#sharemsg').textContent='Copied ✓ — paste it into WhatsApp.'}
+    catch(e){$('#sharemsg').innerHTML=`<textarea readonly rows="5" style="width:100%">${esc(t)}</textarea>`}};
   window.scrollTo(0,0);
 }
 
@@ -4308,7 +4377,7 @@ function cardCanvas(c){
   const GKF='"Gentium Book Plus","Gentium Plus","Noto Serif",serif',UI='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
   const wrap=(t,font,maxW)=>{x.font=font;const out=[];let line='';for(const w of t.split(' ')){const tt=line?line+' '+w:w;if(x.measureText(tt).width>maxW&&line){out.push(line);line=w}else line=tt}if(line)out.push(line);return out};
   const missLines=c.miss.flatMap(m=>wrap('• '+m,`34px ${GKF}`,W-2*P-40));
-  const H=820+(c.miss.length?110+missLines.length*48+(c.more?50:0):0)+90;
+  const H=820+(c.miss.length?110+missLines.length*48+(c.more?50:0):0)+90+(c.code?150:0);
   cv.width=W;cv.height=H;
   x.fillStyle='#f4eee2';x.fillRect(0,0,W,H);
   const r=36,bx=30,by=30,bw=W-60,bh=H-120;
@@ -4328,9 +4397,18 @@ function cardCanvas(c){
     x.font=`34px ${GKF}`;for(const l of missLines){y+=48;x.fillText(l,P+20,y)}
     if(c.more){y+=50;x.fillStyle='#7a6a58';x.font=`30px ${UI}`;x.fillText(`…and ${c.more} more`,P+20,y)}
   }
+  if(c.code){
+    const cy=H-120-150+20;   // inside the white card, above its bottom edge
+    x.fillStyle='#eef3fa';x.beginPath();x.roundRect?x.roundRect(P,cy,W-2*P,110,18):x.rect(P,cy,W-2*P,110);x.fill();
+    x.textAlign='center';x.fillStyle='#5a6b7d';x.font=`600 24px ${UI}`;x.fillText('CHECK CODE',W/2,cy+34);
+    x.fillStyle='#14324f';x.font=`700 46px ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace`;
+    if('letterSpacing' in x)x.letterSpacing='3px';x.fillText(c.code,W/2,cy+88);if('letterSpacing' in x)x.letterSpacing='0px';
+  }
   x.textAlign='center';x.fillStyle='#7a6a58';x.font=`28px ${UI}`;x.fillText('© Thomas Mathew',W/2,H-40);
   return cv;
 }
+// the result as plain text (sent with the picture, or copied on its own) — includes the check code
+const cardText=c=>`${c.head}\n${c.name} — ${c.game}\nScore: ${c.score} (${c.sub})\n${c.meta}\nCheck code: ${c.code}`;
 async function shareCard(c){
   const msgEl=$('#sharemsg'),btn=$('#share');
   try{
@@ -4340,7 +4418,7 @@ async function shareCard(c){
     const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
     const fname=`Score card ${c.name.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'student'}.png`;
     const file=new File([blob],fname,{type:'image/png'});
-    const text=`${c.name} — ${c.game}: ${c.score} (${c.sub})`;
+    const text=cardText(c);
     if(navigator.canShare&&navigator.canShare({files:[file]})){
       await navigator.share({files:[file],title:'Greek score card',text});
       msgEl.textContent='Shared ✓';
