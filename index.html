@@ -485,6 +485,7 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
 .sc-code b{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace;font-size:1.15rem;letter-spacing:.06em}
 .ckres{border-radius:12px;padding:10px 12px;margin-top:8px;font-size:.92rem;line-height:1.5}.ckres.ok{background:var(--green2)}.ckres.bad{background:var(--red2)}
 .copytxt{display:block;margin:2px auto 8px;font-size:.9rem}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em}
 /* ===== Version B ===== */
 .modal{z-index:80!important}
 body.has-tabs{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
@@ -3693,6 +3694,7 @@ function weekStrip(){
 }
 
 /* ================= SCORE CARD CHECK CODE =================
+   New cards use version 2 (20 characters, adds a random device number — see makeCheckCode2). Version 1 below still decodes.
    Every score card carries a 16-character code (Crockford base-32: no I, L, O, U).
    80 bits = 60 bits of result (XOR-scrambled with a key-derived mask) + a 20-bit signature:
      game index (6) · test? (1) · homework? (1) · points (10) · possible (10) · minutes since 1 Jan 2026 UTC (22) · chapter mask, ch 2–11 (10)
@@ -3719,9 +3721,58 @@ function makeCheckCode(r){
   let s='';for(let i=0;i<16;i++){s=B32[Number(x&31n)]+s;x>>=5n}
   return s.match(/.{4}/g).join('-');
 }
-function readCheckCode(code,name){
+/* Version 2 (20 characters, 100 bits): result (60) + device (20), scrambled, + signature (20).
+   The device number is random, made once per browser and kept on the phone (not personal data).
+   16-character codes are version 1 and still decode. */
+function deviceId(){
+  try{let d=+localStorage.getItem('gk-dev');if(!(d>0&&d<2**20)){const a=new Uint32Array(1);crypto.getRandomValues(a);d=(a[0]%(2**20-1))+1;localStorage.setItem('gk-dev',String(d))}return d}
+  catch(e){return 0}
+}
+const devStr=d=>{let s='';for(let i=0;i<4;i++){s=B32[d&31]+s;d>>=5}return s};
+const CARD_MASK2=mac=>((BigInt(fnv32(CARD_KEY+'#c'+mac))<<48n)|(BigInt(fnv32(CARD_KEY+'#d'+mac))<<16n)|BigInt(fnv32(CARD_KEY+'#e'+mac)>>>16))&((1n<<80n)-1n);
+function makeCheckCode2(r){
+  let x=0n;const put=(v,b)=>{x=(x<<BigInt(b))|BigInt(Math.max(0,Math.min(Math.round(v)||0,2**b-1)))};
+  const gi=CARD_GAMES.indexOf(r.game);
+  put(gi<0?63:gi,6);put(r.mode==='test'?1:0,1);put(r.hw?1:0,1);put(r.pts,10);put(r.poss,10);put(Math.floor((r.t-CARD_T0)/6e4),22);put(r.mask,10);
+  put(r.dev??deviceId(),20);
+  const mac=fnv32(CARD_KEY+'|v2|'+normName(r.name)+'|'+x.toString(36))&0xFFFFF;
+  x=((x^CARD_MASK2(mac))<<20n)|BigInt(mac);
+  let s='';for(let i=0;i<20;i++){s=B32[Number(x&31n)]+s;x>>=5n}
+  return s.match(/.{4}/g).join('-');
+}
+/* Version 3 (current, 20 characters): like v2, but the minutes are stored modulo 2^21 (about 4 years;
+   the checker picks the matching date nearest to today) and one bit says whether the card came from the installed app. */
+const appInstalled=()=>{try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true}catch(e){return false}};
+function makeCheckCode3(r){
+  let x=0n;const put=(v,b)=>{x=(x<<BigInt(b))|BigInt(Math.max(0,Math.min(Math.round(v)||0,2**b-1)))};
+  const gi=CARD_GAMES.indexOf(r.game);
+  put(gi<0?63:gi,6);put(r.mode==='test'?1:0,1);put(r.hw?1:0,1);put(r.pts,10);put(r.poss,10);
+  put(Math.floor((r.t-CARD_T0)/6e4)%(2**21),21);put((r.inst??appInstalled())?1:0,1);put(r.mask,10);
+  put(r.dev??deviceId(),20);
+  const mac=fnv32(CARD_KEY+'|v3|'+normName(r.name)+'|'+x.toString(36))&0xFFFFF;
+  x=((x^CARD_MASK2(mac))<<20n)|BigInt(mac);
+  let s='';for(let i=0;i<20;i++){s=B32[Number(x&31n)]+s;x>>=5n}
+  return s.match(/.{4}/g).join('-');
+}
+function readCheckCode(code,name,now){
+  const c0=String(code||'').toUpperCase().replace(/[\s\-–—·.]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1').replace(/U/g,'V');
+  if(c0.length!==20)return readCheckCode1(code,name);
+  if([...c0].some(ch=>!B32.includes(ch)))return {ok:false,why:'A check code has only letters and numbers.'};
+  let x=0n;for(const ch of c0)x=(x<<5n)|BigInt(B32.indexOf(ch));
+  const mac=Number(x&0xFFFFFn);let p=(x>>20n)^CARD_MASK2(mac);
+  const sig=v=>(fnv32(CARD_KEY+'|'+v+'|'+normName(name)+'|'+p.toString(36))&0xFFFFF)===mac;
+  const v3=sig('v3');
+  if(!v3&&!sig('v2'))return {ok:false,why:'This code does not match this name — the card was changed, or something was mistyped.'};
+  const dev=Number(p&0xFFFFFn);p>>=20n;
+  const get=b=>{const v=Number(p&((1n<<BigInt(b))-1n));p>>=BigInt(b);return v};
+  const mask=get(10);let min,inst=null;
+  if(v3){inst=!!get(1);const m=get(21),W=2**21,nm=Math.floor(((now??Date.now())-CARD_T0)/6e4);min=m+W*Math.round((nm-m)/W)}else min=get(22);
+  const poss=get(10),pts=get(10),hw=get(1),test=get(1),gi=get(6);
+  return {ok:true,v:v3?3:2,inst,game:CARD_GAMES[gi]||'?',mode:test?'test':'learn',hw:!!hw,pts,poss,t:CARD_T0+min*6e4,chs:[...Array(10)].map((_,i)=>i+2).filter(c=>mask&(1<<(c-2))),dev:devStr(dev)};
+}
+function readCheckCode1(code,name){
   const c=String(code||'').toUpperCase().replace(/[\s\-–—·.]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1').replace(/U/g,'V');
-  if(c.length!==16||[...c].some(ch=>!B32.includes(ch)))return {ok:false,why:'A check code has 16 letters and numbers.'};
+  if(c.length!==16||[...c].some(ch=>!B32.includes(ch)))return {ok:false,why:'A check code has 20 letters and numbers (older cards: 16).'};
   let x=0n;for(const ch of c)x=(x<<5n)|BigInt(B32.indexOf(ch));
   const mac=Number(x&0xFFFFFn);let p=(x>>20n)^CARD_MASK(mac);
   if((fnv32(CARD_KEY+'|'+normName(name)+'|'+p.toString(36))&0xFFFFF)!==mac)return {ok:false,why:'This code does not match this name — the card was changed, or something was mistyped.'};
@@ -3732,14 +3783,16 @@ function readCheckCode(code,name){
 }
 function checkCardUI(box){
   box.innerHTML=`<div class="namerow"><label class="lbl" for="ckn">Name on the card</label><input type="text" id="ckn" autocomplete="off"></div>
-    <div class="namerow"><label class="lbl" for="ckc">Check code</label><input type="text" id="ckc" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+    <div class="namerow"><label class="lbl" for="ckc">Check code</label><input type="text" id="ckc" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
     <div id="ckr"></div>`;
   const run=()=>{const r=readCheckCode(box.querySelector('#ckc').value,box.querySelector('#ckn').value),out=box.querySelector('#ckr');
     if(!box.querySelector('#ckc').value.trim()){out.innerHTML='';return}
     if(!r.ok){out.innerHTML=`<div class="ckres bad">✗ ${r.why}</div>`;return}
     const G=GAMES[r.game],when=new Date(r.t).toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
     out.innerHTML=`<div class="ckres ok">✓ Genuine. Compare with the picture:<br><b>${esc(box.querySelector('#ckn').value)}</b> · ${G?G.icon+' '+G.title:r.game} · ${r.chs.length===CHAPTERS.length?'All chapters':'Ch '+r.chs.join(', ')}<br>
-      ${r.hw?'Homework · ':''}${r.mode==='test'?'Test':'Learn mode'} · <b>${r.pts} / ${r.poss}</b>${r.poss?` (${Math.round(100*r.pts/r.poss)}%)`:''}<br>${when}</div>`};
+      ${r.hw?'Homework · ':''}${r.mode==='test'?'Test':'Learn mode'} · <b>${r.pts} / ${r.poss}</b>${r.poss?` (${Math.round(100*r.pts/r.poss)}%)`:''}<br>${when}
+      ${r.inst===true?'<br>📱 Made in the <b>installed app</b>':r.inst===false?'<br>🌐 Made in a <b>browser tab</b> <span class="sub">(could be a private tab)</span>':''}
+      ${r.dev?`<br>Device: <b class="mono">${r.dev}</b> <span class="sub">— two students with the same device sent from one phone</span>`:'<br><span class="sub">(older card: no device code)</span>'}</div>`};
   box.querySelectorAll('input').forEach(i=>i.oninput=run);
 }
 
@@ -4331,7 +4384,7 @@ function scoreCard(){
   const msg=SES.game==='rain'?(SES.arcade.level>=6?'Unstoppable! ⚡':SES.arcade.level>=3?'Great reflexes 👍':'Keep practising — you will get faster 💪'):SES.sprint?(SES.pts>=20?'Lightning fast! ⚡':SES.pts>=12?'Great speed 👍':'Keep practising to get faster 💪')
     :pct>=90?'Excellent! 🌟':pct>=70?'Good work 👍':pct>=50?'Getting there — keep practising':'Practise in Learn mode, then try again 💪';
   const tEnd=Date.now();
-  const code=makeCheckCode({game:SES.game,mode:SES.mode,hw:!!(SES.opt&&SES.opt.hw),pts:SES.pts,poss:SES.poss,t:tEnd,mask:chMask(ST.chs),name:ST.name.trim()||'Practice round'});
+  const code=makeCheckCode3({game:SES.game,mode:SES.mode,hw:!!(SES.opt&&SES.opt.hw),pts:SES.pts,poss:SES.poss,t:tEnd,mask:chMask(ST.chs),name:ST.name.trim()||'Practice round'});
   const when=new Date(tEnd).toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
   const miss=SES.misses.slice(0,12);
   const name=ST.name.trim()||'Practice round';
