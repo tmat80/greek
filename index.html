@@ -490,7 +490,7 @@ select{min-height:44px;border-radius:12px;border:1px solid var(--line);backgroun
 .modal{z-index:80!important}
 body.has-tabs{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 .tabpad{height:8px}
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);background:var(--soft);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(60,40,10,.06)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--soft);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(60,40,10,.06)}
 .tabbar button{border:0;background:none;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.74rem;font-weight:600;color:var(--muted);border-radius:12px;box-shadow:none}
 .tabbar button span{font-size:1.25rem;line-height:1}
 .tabbar button.on{color:var(--blue);background:var(--softblue)}
@@ -4132,6 +4132,7 @@ const hideTabbar=()=>{document.querySelectorAll('.tabbar').forEach(t=>t.remove()
 function home(){
   if(SES){clearResume();if(SES.opt&&SES.opt.hw)restoreHwChs()}
   clearTimers();stopSprint();removeDock();SES=null;
+  if(ST.hwPreview&&!SES)hwEndPreview();
   if(ST.hwOpen&&ST.hw)return homeworkScreen();
   ST.tab=ST.tab||'practise';
   if(ST.tab==='teacher')return teacherView();
@@ -4142,7 +4143,7 @@ function home(){
   if(ST.tab==='practise'){
     const P=practisePlan(),answered=HIST.filter(e=>e.k).length,today=HIST.filter(e=>e.k&&new Date(e.t).toDateString()===new Date().toDateString()).length;
     const rec=(ST.recent||[]).filter(r=>GAMES[r.g]&&gameOn(r.g));
-    body=head('Greek Paradigm Games')+(ST.welcomed?installBanner():welcomeCard())+hwBanner()+`
+    body=head('Greek Paradigm Games')+(teacherOK()?'':ST.welcomed?installBanner():welcomeCard())+hwBanner()+`
       <button class="pnow" id="pnow"><span class="pn-t">▶ Practise now</span><span class="pn-s">10 questions picked for you · with explanations</span>
         <span class="pn-why">${P.why.slice(0,3).map(w=>`<i>${esc(w)}</i>`).join('')}</span></button>
       ${resumeOk()?`<div class="resume"><button class="resb" id="resb"><span class="cbi">⏯</span><span><b>Pick up where you left off</b><small>${esc(GAMES[ST.resume.g].title)} · question ${ST.resume.i} of ${ST.resume.total} · ${ST.resume.mode==='test'?'Test':'Learn'}</small></span></button><button class="resx" id="resx" aria-label="Discard">✕</button></div>`:''}
@@ -4150,7 +4151,7 @@ function home(){
       ${goalRing()}
       ${coachBanner()}
       ${rec.length?`<div class="ngrp">Jump back in</div><div class="recent">${rec.map((r,i)=>`<button class="recb" data-r="${i}"><span>${GAMES[r.g].icon}</span><span><b>${GAMES[r.g].title}</b><small>${r.mode==='test'?'📝 Test':'📖 Learn'}</small></span></button>`).join('')}</div>`:''}
-      ${answered<30&&ST.welcomed?`<div class="newhere"><b>🌱 New here?</b> Try this path:
+      ${answered<30&&ST.welcomed&&!teacherOK()?`<div class="newhere"><b>🌱 New here?</b> Try this path:
         <div class="path"><button data-go="notes">Read the notes</button>›<button data-go="flash">Flashcards</button>›<button data-go="paradigm">Paradigm Builder</button>›<button data-go="pnow">Practise now</button></div></div>`:''}
       <div class="quick"><button data-go="chart">📋 Paradigm chart</button><button data-go="mist">⚠️ Common mistakes</button></div>`;
   }else if(ST.tab==='games'){
@@ -4192,7 +4193,7 @@ function home(){
   if($('#wch'))$('#wch').onclick=()=>chapterSheet(true);
   if($('#wdone'))$('#wdone').onclick=()=>{ST.welcomed=1;ST.chPicked=1;save('gk-settings',ST);home()};
   if($('#instx'))$('#instx').onclick=()=>{ST.instX=Date.now();save('gk-settings',ST);home()};
-  if(ST.tab==='practise'&&!ST.welcomed&&!ST.chAsked&&!ST.hw&&!document.querySelector('.modal')){ST.chAsked=1;save('gk-settings',ST);setTimeout(()=>chapterSheet(true),250)}
+  if(ST.tab==='practise'&&!ST.welcomed&&!teacherOK()&&!ST.chAsked&&!ST.hw&&!document.querySelector('.modal')){ST.chAsked=1;save('gk-settings',ST);setTimeout(()=>chapterSheet(true),250)}
   if($('#pnow'))$('#pnow').onclick=()=>start('practise',{forceLearn:1});
   hwBannerWire();
   if($('#resb'))$('#resb').onclick=doResume;
@@ -4323,7 +4324,7 @@ function start(game,opt){
     if(G0.needName&&mode==='test'&&!ST.name.trim())return launch(game,null,nameMsg);
     rememberGame(game,opt,mode);hideTabbar();return G0.run(opt)}
   if(opt.explore){hideTabbar();return prepExplore()}
-  if(mode==='test'&&!ST.name.trim())return launch(game,null,nameMsg);
+  if(mode==='test'&&!ST.name.trim()&&!(opt&&opt.hw&&ST.hwPreview))return launch(game,null,nameMsg);
   const G=GAMES[game];
   rememberGame(game,opt,mode);hideTabbar();
   clearTimers();stopSprint();
@@ -4616,7 +4617,9 @@ const lateStr=n=>n>0?`late by ${n} day${n>1?'s':''}`:'on time';
 const hwFresh=h=>({id:h.id,res:[],miss:[],done:false});
 /* homework saved on the phone before this update: convert it once */
 try{for(const k of ['hw','hwNext'])if(ST[k]&&ST[k].v!==2){const h=hwNorm(ST[k]);if(h&&h.p.every(p=>GAMES[p.g]))ST[k]=h;else delete ST[k]}
-  if(ST.hw&&ST.hwP&&ST.hwP.id!==ST.hw.id)delete ST.hwP;save('gk-settings',ST)}catch(e){delete ST.hw;delete ST.hwNext}
+  if(ST.hw&&ST.hwP&&ST.hwP.id!==ST.hw.id)delete ST.hwP;
+  if(ST.hw&&/^PV/.test(ST.hw.id)&&!ST.hwPreview){delete ST.hw;delete ST.hwP}
+  save('gk-settings',ST)}catch(e){delete ST.hw;delete ST.hwNext}
 const hwProg=()=>{const h=ST.hw;if(!h)return null;if(!ST.hwP||ST.hwP.id!==h.id){ST.hwP=hwFresh(h);save('gk-settings',ST)}return ST.hwP};
 const hwDoneCount=()=>{const P=hwProg();return P?P.res.filter(Boolean).length:0};
 
@@ -4633,6 +4636,13 @@ function readHomework(){
   }catch(e){}
 }
 function hwSet(h){ST.hw=h;ST.hwP=hwFresh(h);delete ST.hwHide;delete ST.hwNext;delete ST.hwAsk}
+/* leaving a teacher's "Try it as a student": put the teacher's own state back and return to the Teacher tab */
+function hwEndPreview(){
+  const S=ST.hwStash||{};restoreHwChs();
+  if(ST.hw&&ST.hwAtt)delete ST.hwAtt[ST.hw.id];
+  for(const k of ['hw','hwP','hwNext','hwHide']){if(S[k])ST[k]=S[k];else delete ST[k]}
+  if(S.chs)ST.chs=S.chs;delete ST.hwStash;delete ST.hwPreview;delete ST.hwOpen;ST.tab=teacherOK()?'teacher':'practise';save('gk-settings',ST);
+}
 function hwAskSheet(){
   const cur=ST.hw,nx=ST.hwNext;delete ST.hwAsk;save('gk-settings',ST);
   if(!cur||!nx)return;
@@ -4676,11 +4686,12 @@ function homeworkScreen(){
   const P=hwProg(),d=hwDue(h.d),n=h.p.length,next=h.p.findIndex((_,i)=>!P.res[i]);
   const hwChs=[...new Set(h.p.flatMap(p=>p.c==='all'?[]:[].concat(p.c)))].sort((a,b)=>a-b);
   app.innerHTML=`<div class="topbar"><button class="link back" id="back" aria-label="Back">←</button><div class="ttl">📝 Homework</div><div></div></div>
+    ${ST.hwPreview?'<div class="tv-note" style="margin-bottom:10px">👁 Preview: this is what a student sees. Nothing is saved; <b>Not now</b> or <b>Home</b> takes you back to the Teacher tab.</div>':''}
     <div class="hwcard"><div class="hwk">From your teacher</div><div class="hwt">${esc(h.t)}</div>
       ${d.txt?`<div class="hwdue">Due ${esc(d.txt)} · ${esc(d.rel)}</div>`:''}
       <p class="sub">${n>1?`${n} parts. You can stop between parts and come back.`:'One test.'} ${h.p.every(p=>p.m==='test')?'No hints.':''}</p></div>
     ${h.p.map((p,i)=>`<div class="hwpart${P.res[i]?' done':i===next?' next':''}"><span class="hwn">${P.res[i]?'✓':i+1}</span><span><b>${GAMES[p.g].icon} ${esc(hwPartLabel(p))}</b><small>${P.res[i]?`${P.res[i].pts} / ${P.res[i].poss}`:`${p.n} ${hwUnit(p.g)} · ${p.m==='test'?'Test':'Learn'}`}</small></span></div>`).join('')}
-    ${P.done?'':(!ST.name.trim()?`<div class="namerow"><label class="lbl" for="name">Your name</label><input type="text" id="name" maxlength="40" placeholder="for your result" value="" autocomplete="name"></div>`
+    ${P.done||ST.hwPreview?'':(!ST.name.trim()?`<div class="namerow"><label class="lbl" for="name">Your name</label><input type="text" id="name" maxlength="40" placeholder="for your result" value="" autocomplete="name"></div>`
       :`<p class="sub asname">Doing it as <b>${esc(ST.name)}</b> · <button class="link" id="chname">change</button></p>`)}
     <p class="sub">${h.p.some(p=>p.c==='all')?'All chapters are':`Chapter${hwChs.length>1?'s':''} ${hwChs.join(', ')} ${hwChs.length>1?'are':'is'}`} used for this homework. Your own chapter choice comes back afterwards.</p>
     <div class="msg" id="hwmsg" style="display:none"></div>
@@ -4692,7 +4703,7 @@ function homeworkScreen(){
   $('#back').onclick=$('#hwlater').onclick=home;
   if($('#hwcard'))$('#hwcard').onclick=hwFinalCard;
   if($('#hwagain2'))$('#hwagain2').onclick=hwRetake;
-  if($('#hwgo'))$('#hwgo').onclick=()=>{if(!ST.name.trim()){const m=$('#hwmsg');m.style.display='';m.textContent='Please type your name first — it goes on your result.';$('#name').focus();return}
+  if($('#hwgo'))$('#hwgo').onclick=()=>{if(!ST.name.trim()&&!ST.hwPreview){const m=$('#hwmsg');m.style.display='';m.textContent='Please type your name first — it goes on your result.';$('#name').focus();return}
     startHwPart(next)};
   window.scrollTo(0,0);
 }
@@ -4712,7 +4723,7 @@ function hwPartDone(){
     const pts=P.res.reduce((a,r)=>a+r.pts,0),poss=P.res.reduce((a,r)=>a+r.poss,0),pct=poss?Math.round(100*pts/poss):0;
     ST.hwAtt=ST.hwAtt||{};const att=(ST.hwAtt[h.id]||0)+1;ST.hwAtt[h.id]=att;
     const t=Date.now(),late=hwDue(h.d).late;
-    const lines=[`📝 Greek homework · ${h.t} · #${h.id}`,ST.name.trim(),
+    const lines=[`📝 Greek homework · ${h.t} · #${h.id}`,ST.name.trim()||'Preview',
       ...h.p.map((p,i)=>`${i+1}. ${hwPartLabel(p)}: ${P.res[i].pts}/${P.res[i].poss}`),
       `Total ${pts}/${poss} (${pct}%) · attempt ${att} · ${lateStr(late)}`,`${whenStr(t)} · ${devTag()}`];
     const s=signedText(lines);
@@ -4740,6 +4751,7 @@ function hwFinalCard(){
     <div class="sc-meta">Attempt ${L.att} · ${lateStr(L.late)} · ${esc(whenStr(L.t))}</div>
     <div class="sc-code"><span>${esc(devTag())}</span><b>Check: ${L.code}</b></div>
   </div>
+  ${ST.hwPreview?'<div class="tv-note" style="margin:10px 0">👁 Preview result. <b>Home</b> takes you back to the Teacher tab.</div>':''}
   <button class="btn primary wide" id="hwsend">📤 Send result</button>
   <p class="center sub" id="sharemsg">Opens WhatsApp with your result. Post it where your teacher asked.</p>
   <button class="btn wide" id="share">🖼 Send the picture too</button>
@@ -4924,7 +4936,8 @@ function tvHomework(M){
     const i=B.hw.findIndex(x=>x.id===d.id);d.created=i>=0?B.hw[i].created:Date.now();if(i>=0)B.hw[i]=d;else B.hw.push(d);tSave();TB.edit=true;
     try{await navigator.clipboard.writeText(m);re();$('#tmsg').textContent='Copied ✓ — paste it into the WhatsApp group.'}
     catch(e){re();$('#tmsg').innerHTML=`Copy this:<textarea readonly rows="8" style="width:100%">${esc(m)}</textarea>`}};
-  $('#ttry').onclick=()=>{const d=tbDef();d.t+=' (preview)';d.id='PV'+d.id.slice(2);document.body.classList.remove('tview');ST.tab='practise';hwSet(d);save('gk-settings',ST);homeworkScreen()};
+  $('#ttry').onclick=()=>{const d=tbDef();d.t+=' (preview)';d.id='PV'+d.id.slice(2);document.body.classList.remove('tview');
+    ST.hwStash={hw:ST.hw||null,hwP:ST.hwP||null,hwNext:ST.hwNext||null,hwHide:ST.hwHide||null,chs:ST.chs};ST.hwPreview=1;hwSet(d);save('gk-settings',ST);homeworkScreen()};
 }
 
 /* ---- Results section ---- */
