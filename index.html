@@ -4614,6 +4614,9 @@ function hwDue(d){
 }
 const lateStr=n=>n>0?`late by ${n} day${n>1?'s':''}`:'on time';
 const hwFresh=h=>({id:h.id,res:[],miss:[],done:false});
+/* homework saved on the phone before this update: convert it once */
+try{for(const k of ['hw','hwNext'])if(ST[k]&&ST[k].v!==2){const h=hwNorm(ST[k]);if(h&&h.p.every(p=>GAMES[p.g]))ST[k]=h;else delete ST[k]}
+  if(ST.hw&&ST.hwP&&ST.hwP.id!==ST.hw.id)delete ST.hwP;save('gk-settings',ST)}catch(e){delete ST.hw;delete ST.hwNext}
 const hwProg=()=>{const h=ST.hw;if(!h)return null;if(!ST.hwP||ST.hwP.id!==h.id){ST.hwP=hwFresh(h);save('gk-settings',ST)}return ST.hwP};
 const hwDoneCount=()=>{const P=hwProg();return P?P.res.filter(Boolean).length:0};
 
