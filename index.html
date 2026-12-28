@@ -505,6 +505,70 @@ body.has-tabs{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 .recent{display:grid;gap:6px}
 .recb{display:flex;gap:10px;align-items:center;text-align:left;padding:10px 12px;border-radius:14px;background:var(--card2);min-height:54px}
 .recb>span:first-child{font-size:1.4rem}.recb small{display:block;color:var(--muted);font-weight:400}
+.hwdone{margin:10px 0 0;padding:12px;border-radius:14px;background:var(--card);border:2px solid var(--green)}
+.hwd-t{display:flex;gap:10px;align-items:center;margin-bottom:8px}.hwd-t small{display:block;color:var(--muted);font-size:.82rem}.hwd-t .cbi{font-size:1.4rem}.hwx{margin-left:auto;min-height:36px}
+.hwdue{color:var(--terra);font-weight:600;margin-top:2px}
+.hwpart{display:flex;gap:12px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-top:8px}
+.hwpart.next{border:2px solid var(--blue)}.hwpart small{display:block;color:var(--muted);font-size:.82rem}
+.hwn{width:30px;height:30px;flex:none;border-radius:50%;background:var(--blue2);color:var(--blue);display:grid;place-items:center;font-weight:800}
+.hwpart.done .hwn{background:var(--green);color:#fff}
+.hwbig{background:var(--card);border:2px solid var(--green);border-radius:18px;padding:18px;text-align:center;margin:10px 0}
+.hwk{font-size:.75rem;font-weight:700;letter-spacing:.06em;color:var(--green);text-transform:uppercase}
+.hwlines{margin:8px 0 2px;text-align:left;font-size:.92rem}.hwlines div{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:5px;margin-top:5px}
+.hwwarn{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0 12px;line-height:1.5}
+.tunlock{background:var(--softblue);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0 14px}
+.tunlock input{width:100%;font-size:16px}
+body.tview #app{max-width:none;padding:0}
+.tv{min-height:100vh;display:flex;flex-direction:column;background:var(--bg)}
+.tv-h{display:flex;align-items:center;gap:14px;padding:12px 24px;background:var(--card);border-bottom:1.5px solid var(--line);flex-wrap:wrap}
+.tv-logo{width:36px;height:36px;border-radius:9px;background:var(--btn);color:#fff;display:grid;place-items:center;font-size:1.1rem}
+.tv-hr{margin-left:auto;display:flex;gap:10px;align-items:center}.tv-hr select{min-height:40px;font-weight:600}
+.tv-b{flex:1;display:flex;min-height:0}
+.tv-n{width:220px;flex:none;background:var(--card);border-right:1.5px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:4px}
+.tv-n button{text-align:left;border:0;background:none;border-radius:10px;padding:10px 12px;font-size:.98rem;min-height:44px}
+.tv-n button.on{background:var(--blue2);color:var(--blue);font-weight:700}
+.tv-off{margin-top:auto!important;color:var(--muted)}
+.tv-m{flex:1;min-width:0;padding:20px 24px 60px}
+.tv-lbl{font-size:.75rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+.tv-chips{display:flex;gap:8px;flex-wrap:wrap}.tv-chips button{border-radius:999px;min-height:38px;padding:4px 14px;font-weight:600}
+.tv-chips button.on{background:var(--btn);border-color:var(--btn);color:#fff}
+.tv-hw{display:grid;grid-template-columns:250px minmax(0,1fr) 360px;gap:22px;align-items:start}
+.tv-list,.tv-side{display:flex;flex-direction:column;gap:8px}
+.tv-item{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.tv-item.on{border:2px solid var(--blue)}.tv-item small{display:block;color:var(--muted);font-size:.8rem;margin-top:2px}
+.tv-note{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.9rem}
+.tv-part{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.tv-pn{width:28px;height:28px;flex:none;border-radius:50%;background:var(--blue2);color:var(--blue);display:grid;place-items:center;font-weight:800}
+.tv-pb{flex:1;min-width:0}.tv-pb small{display:block;color:var(--muted);font-size:.82rem;margin:2px 0 8px}
+.tv select{width:auto;max-width:100%}.tv-hr .btn{white-space:nowrap}
+.tv-pc{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tv-pc select{min-height:36px;font-size:.88rem}.tv-pc .sub{margin:0}
+.tv-px{min-height:36px}
+.tv-add{display:flex;gap:8px;margin-top:6px}.tv-add select{flex:1;min-height:42px}
+.tv-f{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted)}.tv-f input{font-size:1rem;min-height:42px;color:var(--ink)}
+.tv-msg{background:var(--softgreen);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:.88rem;line-height:1.5;word-break:break-all}
+.tv-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.tv-h2{font-size:1.3rem;margin-right:6px}.tv-sp{flex:1}
+.tv-top .tv-lbl{margin:0}
+.tv-file{cursor:pointer;display:inline-flex;align-items:center}
+#tpastebox{margin-bottom:12px;display:flex;flex-direction:column;gap:8px}#tpastebox textarea{width:100%}
+.tv-last{display:flex;gap:16px;flex-wrap:wrap;background:var(--softgreen);border:1.5px solid var(--green);border-radius:12px;padding:10px 14px;font-size:.92rem;margin-bottom:12px}
+.tv-red{color:var(--red);font-weight:700}
+.tv-wrap{overflow-x:auto;background:var(--card);border:1.5px solid var(--line);border-radius:14px}
+.tv-t{border-collapse:collapse;width:100%;font-size:.92rem}.tv-t th,.tv-t td{text-align:left;vertical-align:top;padding:9px 12px;border-top:1px solid var(--line)}
+.tv-t th{font-size:.78rem;color:var(--muted);border-top:0;position:sticky;top:0;background:var(--card)}
+.tv-cl{cursor:pointer}.tv-cl:hover{background:var(--softblue)}
+.tv-miss{color:var(--red)}.tv-bad{color:var(--red);font-weight:700;cursor:pointer}.tv-badrow td{background:var(--red2)}
+.tv-bd{display:table;font-size:.75rem;border-radius:999px;padding:1px 8px;margin-top:3px;font-weight:600;white-space:nowrap}
+.tv-bd.b{background:var(--blue2);color:var(--blue)}.tv-bd.l{background:var(--softterra);color:var(--terra)}.tv-bd.g{background:var(--track);color:var(--ink)}.tv-bd.r{background:var(--red2);color:var(--red)}
+.tv-act{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}.tv-act .sub{margin:0}
+.tv-det{margin-top:14px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;max-width:560px}
+.tv-att{display:flex;flex-direction:column;gap:2px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:.92rem}
+.tv-att.bad{border-color:var(--red);background:var(--red2)}.tv-att small{color:var(--muted)}
+.tv-bat,.tv-chk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}.tv-chk{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.tv-card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.tv-h3{font-size:1.1rem}.tv-card textarea{width:100%;font-size:.95rem}
+.tv-row{display:flex;gap:8px;flex-wrap:wrap}.tv-row input{flex:1;min-width:140px;min-height:42px}
+.tv label.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-height:44px;cursor:pointer}.tv label.btn.primary{border-color:var(--btn)}
+.tv-del{color:var(--red)}.tv-warn{color:var(--terra);font-weight:600}
 .welc{background:var(--card2);border:2px solid var(--blue);border-radius:18px;padding:14px;margin:12px 0}
 .welc h3{margin:0 0 2px}.welc .sub{margin:0 0 10px}
 .welc .wstep{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin-top:8px;border-radius:14px;min-height:56px}
@@ -1003,7 +1067,7 @@ function openHint(html,ctx){
   const o=document.createElement('div');o.className='modal';
   o.innerHTML=`<div class="sheet"><button class="x" aria-label="Close">✕</button>${html}${ctx?notesFooter(ctx):''}</div>`;
   o.addEventListener('click',e=>{if(e.target===o||e.target.closest('.x'))o.remove()});
-  document.body.append(o);
+  document.body.append(o);return o;
 }
 
 function askConfirm(title,text,yes,no,onYes,onNo){
@@ -3583,61 +3647,7 @@ const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/
 const b64d=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
 const hwLabel=h=>{const G=GAMES[h.g];const chs=h.c==='all'?'all chapters':'Ch '+[].concat(h.c).join(', ');
   return `${G?G.icon+' '+G.title:h.g}${h.ol?' · '+h.ol:''} · ${chs} · ${h.m==='test'?'Test':'Learn'}${h.n?` · ${h.n} questions`:''}`};
-function readHomework(){
-  try{const q=new URLSearchParams(location.search);if(!q.has('hw'))return;
-    const h=b64d(q.get('hw'));if(!h||!GAMES[h.g])return;
-    ST.hw=h;save('gk-settings',ST);
-    q.delete('hw');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
-    ST.hwOpen=1;
-  }catch(e){}
-}
-function homeworkScreen(){
-  hideTabbar();const h=ST.hw;delete ST.hwOpen;
-  app.innerHTML=`<div class="topbar"><button class="link back" id="back" aria-label="Back">←</button><div class="ttl">📝 Homework</div><div></div></div>
-    <div class="hwcard"><div class="hwk">From your teacher</div><div class="hwt">${hwLabel(h)}</div>
-      <p class="sub">${h.m==='test'?'No hints, and a score card at the end — share it with your teacher.':'Learn mode: hints and explanations.'} Your own chapter choice comes back afterwards.</p></div>
-    ${h.m==='test'?(!ST.name.trim()?`<div class="namerow"><label class="lbl" for="name">Your name</label><input type="text" id="name" maxlength="40" placeholder="for the score card" value="" autocomplete="name"></div>`:`<p class="sub asname">Playing as <b>${esc(ST.name)}</b></p>`):''}
-    <div class="msg" id="hwmsg" style="display:none"></div>
-    <button class="btn primary wide startb" id="hwgo">▶ Start the homework</button>
-    <button class="btn ghost wide" id="hwlater" style="margin-top:8px">Not now</button>`;
-  if($('#name'))$('#name').oninput=e=>{ST.name=e.target.value;save('gk-settings',ST)};
-  $('#back').onclick=$('#hwlater').onclick=home;
-  $('#hwgo').onclick=()=>{if(h.m==='test'&&!ST.name.trim()){$('#hwmsg').style.display='';$('#hwmsg').textContent='Please type your name first — it goes on your score card.';$('#name').focus();return}
-    startHomework()};
-}
-function startHomework(){
-  const h=ST.hw;ST.hwPrevChs=ST.chs;ST.chs=h.c;ST.mode=h.m;save('gk-settings',ST);
-  start(h.g,Object.assign({},h.o||{},{hw:1,hwN:h.n||undefined,forceTest:h.m==='test'?1:undefined,forceLearn:h.m==='learn'?1:undefined}));
-}
 function restoreHwChs(){if(ST.hwPrevChs!==undefined){ST.chs=ST.hwPrevChs;delete ST.hwPrevChs;save('gk-settings',ST)}}
-function homeworkBuilder(box){
-  const ids=Object.keys(GAMES).filter(id=>GAMES[id].gen&&!['retry','practise'].includes(id)||['flash','rain'].includes(id)).filter(id=>!['flash','rain','sound'].includes(id));
-  const st={g:ids.includes('verbs')?'verbs':ids[0],c:ST.chs==='all'?'all':[...ST.chs],m:'test',n:10,oi:-1};
-  const draw=()=>{
-    const G=GAMES[st.g],prevChs=ST.chs;ST.chs=st.c;const ch=G.choices?G.choices().filter(c=>!c.opt.sprint):null;ST.chs=prevChs;
-    if(ch&&(st.oi<0||st.oi>=ch.length))st.oi=0;if(!ch)st.oi=-1;
-    box.innerHTML=`<label class="lbl">Game</label><select id="hwg">${ids.map(id=>`<option value="${id}" ${id===st.g?'selected':''}>${GAMES[id].icon} ${GAMES[id].title}</option>`).join('')}</select>
-      ${ch?`<label class="lbl">Version</label><select id="hwo">${ch.map((c,i)=>`<option value="${i}" ${i===st.oi?'selected':''}>${c.label.replace(/<[^>]+>/g,'')}</option>`).join('')}</select>`:''}
-      <label class="lbl">Chapters</label><div class="chips" id="hwc">${CHAPTERS.map(c=>`<button data-v="${c}" class="${st.c==='all'||st.c.includes(c)?'on':''}">${c}</button>`).join('')}<button data-v="all" class="allch ${st.c==='all'?'on':''}">All</button></div>
-      <label class="lbl">Mode and length</label><div class="row2"><div class="seg sm" id="hwm"><button data-v="test" class="${st.m==='test'?'on':''}">📝 Test</button><button data-v="learn" class="${st.m==='learn'?'on':''}">📖 Learn</button></div>
-        <select id="hwn">${[5,8,10,12,15,20].map(n=>`<option ${n===st.n?'selected':''}>${n}</option>`).join('')}</select></div>
-      <button class="btn primary wide" id="hwlink" style="margin-top:10px">🔗 Copy the homework link</button><p class="sub" id="hwmsg2"></p>`;
-    box.querySelector('#hwg').onchange=e=>{st.g=e.target.value;st.oi=-1;draw()};
-    if(box.querySelector('#hwo'))box.querySelector('#hwo').onchange=e=>{st.oi=+e.target.value};
-    box.querySelector('#hwn').onchange=e=>{st.n=+e.target.value};
-    box.querySelectorAll('#hwm button').forEach(b=>b.onclick=()=>{st.m=b.dataset.v;draw()});
-    box.querySelectorAll('#hwc button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;if(v==='all')st.c='all';else{const c=+v;let L=st.c==='all'?[]:[...st.c];L=L.includes(c)?L.filter(x=>x!==c):[...L,c];st.c=!L.length?[c]:L.length===CHAPTERS.length?'all':L}draw()});
-    box.querySelector('#hwlink').onclick=async()=>{
-      const h={g:st.g,c:st.c,m:st.m,n:st.m==='test'?st.n:null};if(ch){h.o=ch[st.oi].opt;h.ol=ch[st.oi].label.replace(/<[^>]+>/g,'')}
-      const url=`${location.protocol==='file:'?location.href.split('?')[0]:location.origin+location.pathname}?hw=${b64e(h)}`;
-      const msg=box.querySelector('#hwmsg2'),txt=`Greek homework: ${hwLabel(h).replace(/^\S+ /,'')}`;
-      try{if(navigator.share&&/Mobi|Android|iPhone/i.test(navigator.userAgent)){await navigator.share({title:'Greek homework',text:txt,url});msg.textContent='Shared ✓';return}
-        await navigator.clipboard.writeText(txt+'\n'+url);msg.innerHTML='Copied ✓ — paste it into WhatsApp. Students tap it and go straight into this homework.'}
-      catch(e){msg.innerHTML=`Copy this link:<br><input type="text" value="${esc(url)}" readonly onclick="this.select()">`}
-    };
-  };
-  draw();
-}
 
 // ---- 4. look up a word: Greek, Latin letters (logos, theos) or English ----
 const TL={α:'a',β:'b',γ:'g',δ:'d',ε:'e',ζ:'z',η:'e',θ:'th',ι:'i',κ:'k',λ:'l',μ:'m',ν:'n',ξ:'x',ο:'o',π:'p',ρ:'r',σ:'s',ς:'s',τ:'t',υ:'u',φ:'ph',χ:'ch',ψ:'ps',ω:'o'};
@@ -4112,7 +4122,7 @@ const TABS=[['practise','▶','Practise'],['games','🎮','Games'],['study','�
 function tabbar(){
   document.querySelectorAll('.tabbar').forEach(t=>t.remove());
   const t=document.createElement('nav');t.className='tabbar';
-  t.innerHTML=TABS.map(([id,ic,l])=>`<button data-tab="${id}" class="${ST.tab===id?'on':''}"><span>${ic}</span>${l}</button>`).join('');
+  t.innerHTML=tabsList().map(([id,ic,l])=>`<button data-tab="${id}" class="${ST.tab===id?'on':''}"><span>${ic}</span>${l}</button>`).join('');
   t.querySelectorAll('button').forEach(b=>b.onclick=()=>{ST.tab=b.dataset.tab;save('gk-settings',ST);home()});
   document.body.append(t);document.body.classList.add('has-tabs');
 }
@@ -4124,15 +4134,17 @@ function home(){
   clearTimers();stopSprint();removeDock();SES=null;
   if(ST.hwOpen&&ST.hw)return homeworkScreen();
   ST.tab=ST.tab||'practise';
+  if(ST.tab==='teacher')return teacherView();
+  document.body.classList.remove('tview');
+  if(ST.hwAsk)setTimeout(hwAskSheet,200);
   const head=(title)=>`<header class="hb"><div><div class="hb-gk">Biblical Greek 1</div><h1>${title}</h1></div><div class="hb-r">${chChip()}${helpBtn('home')}</div></header>`;
   let body='';
   if(ST.tab==='practise'){
     const P=practisePlan(),answered=HIST.filter(e=>e.k).length,today=HIST.filter(e=>e.k&&new Date(e.t).toDateString()===new Date().toDateString()).length;
     const rec=(ST.recent||[]).filter(r=>GAMES[r.g]&&gameOn(r.g));
-    body=head('Greek Paradigm Games')+(ST.welcomed?installBanner():welcomeCard())+`
+    body=head('Greek Paradigm Games')+(ST.welcomed?installBanner():welcomeCard())+hwBanner()+`
       <button class="pnow" id="pnow"><span class="pn-t">▶ Practise now</span><span class="pn-s">10 questions picked for you · with explanations</span>
         <span class="pn-why">${P.why.slice(0,3).map(w=>`<i>${esc(w)}</i>`).join('')}</span></button>
-      ${ST.hw?`<button class="hwban" id="hwban"><span class="cbi">📝</span><span><b>Homework from your teacher</b><small>${esc(hwLabel(ST.hw))}</small></span><span class="chevr">›</span></button>`:''}
       ${resumeOk()?`<div class="resume"><button class="resb" id="resb"><span class="cbi">⏯</span><span><b>Pick up where you left off</b><small>${esc(GAMES[ST.resume.g].title)} · question ${ST.resume.i} of ${ST.resume.total} · ${ST.resume.mode==='test'?'Test':'Learn'}</small></span></button><button class="resx" id="resx" aria-label="Discard">✕</button></div>`:''}
       ${gameOn('mixed')?`<button class="link astest" data-go="mixed">📝 Or take it as a test — 15 questions, score card</button>`:''}
       ${goalRing()}
@@ -4182,7 +4194,7 @@ function home(){
   if($('#instx'))$('#instx').onclick=()=>{ST.instX=Date.now();save('gk-settings',ST);home()};
   if(ST.tab==='practise'&&!ST.welcomed&&!ST.chAsked&&!ST.hw&&!document.querySelector('.modal')){ST.chAsked=1;save('gk-settings',ST);setTimeout(()=>chapterSheet(true),250)}
   if($('#pnow'))$('#pnow').onclick=()=>start('practise',{forceLearn:1});
-  if($('#hwban'))$('#hwban').onclick=homeworkScreen;
+  hwBannerWire();
   if($('#resb'))$('#resb').onclick=doResume;
   if($('#resx'))$('#resx').onclick=()=>{clearResume();home()};
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;
@@ -4270,17 +4282,18 @@ function teacherMenu(){
   const draw=()=>{
     const changed=ids.filter(id=>teacherOn(id)!==(TEACHER.games[id]!==false));
     o.innerHTML=`<div class="sheet"><button class="x" aria-label="Close">✕</button><h3>🔒 Teacher settings</h3>
+      ${teacherOK()?`<div class="tunlock"><b>🧑‍🏫 Teacher tab is on</b><p class="sub">Homework, results and batches.</p><button class="btn primary wide" id="topen">Open the Teacher tab</button></div>`
+        :`<div class="tunlock"><b>🧑‍🏫 Teacher tab</b><p class="sub">Homework, results and batches. Works best on a computer.</p><label class="lbl" for="tpw">Password</label><input type="password" id="tpw" autocomplete="current-password"><button class="btn primary wide" id="tgo" style="margin-top:8px">Turn on the Teacher tab</button><p class="sub" id="tpmsg"></p></div>`}
       <p class="sub">Switch games on or off. This changes <b>this device only</b>. To give students the same set, send them the link below.</p>
       <div class="tlist">${ids.map(id=>{const G=GAMES[id],def=TEACHER.games[id]!==false;return `<label class="trow"><span>${G.icon} ${G.title}${teacherOn(id)!==def?' <small class="tchg">changed</small>':''}</span>
         <input type="checkbox" data-g="${id}" ${teacherOn(id)?'checked':''}></label>`}).join('')}</div>
       <button class="btn primary wide" id="tlink">🔗 Copy link with these settings</button>
       <p class="sub" id="tmsg"></p>
       <button class="btn ghost wide" id="treset" ${changed.length?'':'disabled'}>Reset to the file’s defaults</button>
-      <h3 style="margin-top:18px">📝 Homework link</h3><p class="sub">Choose a game, chapters and length. Students who tap the link go straight into it, then share their score card with you.</p>
-      <div id="hwb" class="panel"></div>
-      <h3 style="margin-top:18px">✅ Check a score card</h3><p class="sub">Type the student’s name and the check code from their picture.</p>
-      <div id="ckb" class="panel"></div></div>`;
-    homeworkBuilder(o.querySelector('#hwb'));checkCardUI(o.querySelector('#ckb'));
+      </div>`;
+    if(o.querySelector('#topen'))o.querySelector('#topen').onclick=()=>{o.remove();ST.tab='teacher';save('gk-settings',ST);home()};
+    if(o.querySelector('#tgo')){const go=()=>{const m=o.querySelector('#tpmsg');m.textContent='Checking…';setTimeout(()=>{if(teacherUnlock(o.querySelector('#tpw').value)){o.remove();ST.tab='teacher';save('gk-settings',ST);home()}else{m.textContent='That password isn’t right.';o.querySelector('#tpw').select()}},30)};
+      o.querySelector('#tgo').onclick=go;o.querySelector('#tpw').onkeydown=e=>{if(e.key==='Enter')go()}}
     o.querySelectorAll('.trow input').forEach(i=>i.onchange=()=>{ST.gamesOn=ST.gamesOn||{};ST.gamesOn[i.dataset.g]=i.checked;
       if(ST.gamesOn[i.dataset.g]===(TEACHER.games[i.dataset.g]!==false))delete ST.gamesOn[i.dataset.g];save('gk-settings',ST);draw()});
     o.querySelector('#treset').onclick=()=>{ST.gamesOn={};save('gk-settings',ST);draw()};
@@ -4301,6 +4314,7 @@ function teacherMenu(){
 function chooser(game){return launch(game)}
 
 function start(game,opt){
+  document.body.classList.remove('tview');
   const G0=GAMES[game];
   if(opt===undefined)return launch(game);
   const mode=opt.forceLearn?'learn':(opt.forceTest||game==='mixed')?'test':ST.mode;
@@ -4396,16 +4410,20 @@ function play(q){
 
 function scoreCard(){
   clearTimers();stopSprint();removeDock();clearResume();
-  const wasHw=SES.opt&&SES.opt.hw;if(wasHw){restoreHwChs();delete ST.hw;save('gk-settings',ST)}
+  if(SES.opt&&SES.opt.hw&&SES.opt.hwPart!==undefined&&ST.hw)return hwPartDone();
+  const wasHw=false;if(SES.opt&&SES.opt.hw)restoreHwChs();
   const G=GAMES[SES.game],pct=SES.poss?Math.round(100*SES.pts/SES.poss):0;
   const secs=Math.round((Date.now()-SES.t0)/1000),tm=`${Math.floor(secs/60)}m ${secs%60}s`;
   const msg=SES.game==='rain'?(SES.arcade.level>=6?'Unstoppable! ⚡':SES.arcade.level>=3?'Great reflexes 👍':'Keep practising — you will get faster 💪'):SES.sprint?(SES.pts>=20?'Lightning fast! ⚡':SES.pts>=12?'Great speed 👍':'Keep practising to get faster 💪')
     :pct>=90?'Excellent! 🌟':pct>=70?'Good work 👍':pct>=50?'Getting there — keep practising':'Practise in Learn mode, then try again 💪';
   const tEnd=Date.now();
-  const code=makeCheckCode3({game:SES.game,mode:SES.mode,hw:!!(SES.opt&&SES.opt.hw),pts:SES.pts,poss:SES.poss,t:tEnd,mask:chMask(ST.chs),name:ST.name.trim()||'Practice round'});
+  let code='';
   const when=new Date(tEnd).toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
   const miss=SES.misses.slice(0,12);
   const name=ST.name.trim()||'Practice round';
+  const scoreTxt=SES.game==='rain'?`${SES.pts} correct · level ${SES.arcade.level} · ${pct}% accuracy`:SES.sprint?`${SES.pts} correct in ${SES.sprint} seconds · ${pct}% accuracy`:`${SES.pts} / ${SES.poss} (${pct}%)`;
+  const signed=signedText([`${SES.mode==='test'?'📊 Greek test':'📖 Greek practice'} · ${G.title}${SES.opt&&SES.opt.spicy?' (spicy)':''}${SES.sprint?` · ${SES.sprint}-second sprint`:''} · ${chapterLabel()}`,
+    name,`Score ${scoreTxt}`,`${when}${SES.sprint?'':` · time ${tm}`} · ${devTag()}`]);code=signed.code;
   app.innerHTML=`<div class="scorecard">
     <div class="sc-head">Biblical Greek 1 · ${wasHw?'Homework · ':''}${SES.mode==='test'?'Score Card':'Practice (Learn mode)'}</div>
     <div class="sc-name">${esc(name)}</div>
@@ -4415,7 +4433,7 @@ function scoreCard(){
       :`<div class="sc-score">${SES.pts} / ${SES.poss}</div><div class="sc-pct">${pct}%</div>`}
     <div class="sc-msg">${msg}</div>
     <div class="sc-meta">${when}${SES.sprint?'':` · Time: ${tm}`}</div>
-    <div class="sc-code"><span>Check code</span><b>${code}</b></div>
+    <div class="sc-code"><span>${esc(devTag())}</span><b>Check: ${code}</b></div>
     ${miss.length?`<div class="sc-miss"><b>To review:</b><ul class="gk">${miss.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>${SES.misses.length>miss.length?`<span class="sub">…and ${SES.misses.length-miss.length} more</span>`:''}</div>`:''}
   </div>
   ${(SES.missQ||[]).length&&SES.game!=='rain'?`<button class="btn primary wide" id="retry">🔁 Retry my mistakes (${SES.missQ.length})</button>
@@ -4433,7 +4451,7 @@ function scoreCard(){
     game:`${G.title}${SES.opt&&SES.opt.spicy?' (spicy)':''}${SES.sprint?` · ${SES.sprint}-second sprint`:''} · ${chapterLabel()}`,
     score:SES.sprint||SES.game==='rain'?String(SES.pts):`${SES.pts} / ${SES.poss}`,
     sub:SES.game==='rain'?`correct · level ${SES.arcade.level} · ${pct}% accuracy`:SES.sprint?`correct in ${SES.sprint} seconds · ${pct}% accuracy`:`${pct}%`,
-    msg,meta:`${when}${SES.sprint?'':` · Time: ${tm}`}`,miss:SES.misses.slice(0,10),more:Math.max(0,SES.misses.length-10),code};
+    msg,meta:`${when}${SES.sprint?'':` · Time: ${tm}`}`,miss:SES.misses.slice(0,10),more:Math.max(0,SES.misses.length-10),code,foot:devTag(),text:signed.text};
   $('#share').onclick=()=>shareCard(card);
   $('#copytxt').onclick=async()=>{const t=cardText(card);
     try{await navigator.clipboard.writeText(t);$('#sharemsg').textContent='Copied ✓ — paste it into WhatsApp.'}
@@ -4448,7 +4466,7 @@ function cardCanvas(c){
   const GKF='"Gentium Book Plus","Gentium Plus","Noto Serif",serif',UI='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
   const wrap=(t,font,maxW)=>{x.font=font;const out=[];let line='';for(const w of t.split(' ')){const tt=line?line+' '+w:w;if(x.measureText(tt).width>maxW&&line){out.push(line);line=w}else line=tt}if(line)out.push(line);return out};
   const missLines=c.miss.flatMap(m=>wrap('• '+m,`34px ${GKF}`,W-2*P-40));
-  const H=820+(c.miss.length?110+missLines.length*48+(c.more?50:0):0)+90+(c.code?150:0);
+  const H=820+(c.lines&&c.lines.length?30+c.lines.length*50:0)+(c.miss.length?110+missLines.length*48+(c.more?50:0):0)+90+(c.code?150:0);
   cv.width=W;cv.height=H;
   x.fillStyle='#f4eee2';x.fillRect(0,0,W,H);
   const r=36,bx=30,by=30,bw=W-60,bh=H-120;
@@ -4461,6 +4479,7 @@ function cardCanvas(c){
   y+=120;x.fillStyle='#1d4e7a';x.font=`800 150px ${UI}`;x.fillText(c.score,W/2,y);
   y+=75;x.fillStyle='#2a2118';x.font=`700 46px ${UI}`;x.fillText(c.sub,W/2,y);
   y+=75;x.font=`40px ${UI}`;x.fillText(c.msg,W/2,y);
+  if(c.lines&&c.lines.length){y+=10;x.font=`36px ${UI}`;x.fillStyle='#2a2118';for(const l of c.lines){y+=50;x.fillText(l,W/2,y)}}
   y+=65;x.fillStyle='#7a6a58';x.font=`32px ${UI}`;x.fillText(c.meta,W/2,y);
   if(c.miss.length){
     y+=50;x.strokeStyle='#e3d7c3';x.lineWidth=3;x.setLineDash([10,8]);x.beginPath();x.moveTo(P,y);x.lineTo(W-P,y);x.stroke();x.setLineDash([]);
@@ -4471,15 +4490,15 @@ function cardCanvas(c){
   if(c.code){
     const cy=H-120-150+20;   // inside the white card, above its bottom edge
     x.fillStyle='#eef3fa';x.beginPath();x.roundRect?x.roundRect(P,cy,W-2*P,110,18):x.rect(P,cy,W-2*P,110);x.fill();
-    x.textAlign='center';x.fillStyle='#5a6b7d';x.font=`600 24px ${UI}`;x.fillText('CHECK CODE',W/2,cy+34);
+    x.textAlign='center';x.fillStyle='#5a6b7d';x.font=`600 24px ${UI}`;x.fillText((c.foot?c.foot:'CHECK CODE').toUpperCase(),W/2,cy+34);
     x.fillStyle='#14324f';x.font=`700 46px ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace`;
-    if('letterSpacing' in x)x.letterSpacing='3px';x.fillText(c.code,W/2,cy+88);if('letterSpacing' in x)x.letterSpacing='0px';
+    if('letterSpacing' in x)x.letterSpacing='3px';x.fillText(c.foot?'Check: '+c.code:c.code,W/2,cy+88);if('letterSpacing' in x)x.letterSpacing='0px';
   }
   x.textAlign='center';x.fillStyle='#7a6a58';x.font=`28px ${UI}`;x.fillText('© Thomas Mathew',W/2,H-40);
   return cv;
 }
 // the result as plain text (sent with the picture, or copied on its own) — includes the check code
-const cardText=c=>`${c.head}\n${c.name} — ${c.game}\nScore: ${c.score} (${c.sub})\n${c.meta}\nCheck code: ${c.code}`;
+const cardText=c=>c.text||`${c.head}\n${c.name} — ${c.game}\nScore: ${c.score} (${c.sub})\n${c.meta}\nCheck code: ${c.code}`;
 async function shareCard(c){
   const msgEl=$('#sharemsg'),btn=$('#share');
   try{
@@ -4517,6 +4536,488 @@ function weak(){
   if($('#prac'))$('#prac').onclick=()=>{ST.mode='learn';save('gk-settings',ST);start('mixed')};
   $('#reset').onclick=()=>askConfirm('Reset progress?','This clears all your weak-spot data on this device.','Reset','Cancel',()=>{for(const k in STATS)delete STATS[k];save('gk-stats',STATS);HIST.length=0;saveHist();weak()});
   window.scrollTo(0,0);
+}
+
+/* ================= HOMEWORK 2.0 · SHORT CHECK CODE · TEACHER TAB =================
+   Homework: a single test or 2–4 parts, with title, due date, attempt number and late marking.
+   Results: plain text signed with a 6-character check code (covers every line of the text).
+   Teacher tab (desktop): homework planner, results gradebook, batches, check one result.
+   Teacher data lives only in this browser (localStorage 'gk-teacher'); students' phones never hold it. */
+
+/* ---- small SHA-256 (works on file:// too) ---- */
+function sha256hex(msg){
+  const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const b=new TextEncoder().encode(msg),l=b.length,n=((l+9+63)>>6)<<6,m=new Uint8Array(n);m.set(b);m[l]=0x80;
+  const dv=new DataView(m.buffer);dv.setUint32(n-4,l*8>>>0);dv.setUint32(n-8,Math.floor(l/0x20000000));
+  let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];const w=new Uint32Array(64);
+  const r=(x,k)=>(x>>>k)|(x<<(32-k));
+  for(let o=0;o<n;o+=64){
+    for(let i=0;i<16;i++)w[i]=dv.getUint32(o+i*4);
+    for(let i=16;i<64;i++){const s0=r(w[i-15],7)^r(w[i-15],18)^(w[i-15]>>>3),s1=r(w[i-2],17)^r(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0}
+    let [a,b2,c,d,e,f,g,h]=H;
+    for(let i=0;i<64;i++){const t1=(h+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+K[i]+w[i])>>>0,t2=((r(a,2)^r(a,13)^r(a,22))+((a&b2)^(a&c)^(b2&c)))>>>0;
+      h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b2;b2=a;a=(t1+t2)>>>0}
+    H=H.map((v,i)=>(v+[a,b2,c,d,e,f,g,h][i])>>>0);
+  }
+  return H.map(v=>v.toString(16).padStart(8,'0')).join('');
+}
+
+/* ---- Teacher password: only a stretched, salted fingerprint is stored here ---- */
+const TCH_SALT='gk-t1-9d4bb828',TCH_CHECK='b87718dfa34564a0e67cb18292d8aae01685e03fec189270d2e59d0e2458a808';
+function tchStretch(pw){let h=sha256hex(TCH_SALT+'|'+pw);for(let i=0;i<20000;i++)h=sha256hex(h+TCH_SALT);return h}
+function teacherOK(){try{const h=localStorage.getItem('gk-tch');return !!h&&sha256hex('ok|'+h)===TCH_CHECK}catch(e){return false}}
+function teacherUnlock(pw){const h=tchStretch(String(pw||'').trim());if(sha256hex('ok|'+h)!==TCH_CHECK)return false;try{localStorage.setItem('gk-tch',h)}catch(e){}return true}
+function teacherLock(){try{localStorage.removeItem('gk-tch')}catch(e){}}
+const tabsList=()=>TABS.concat(teacherOK()?[['teacher','🧑‍🏫','Teacher']]:[]);
+
+/* ---- Short check code: a signature over the whole result text ---- */
+const normTxt=s=>String(s).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9\u0370-\u03ff]/g,'');
+function sigCode(lines){
+  const t=normTxt(lines.join('\n'));
+  const v=(fnv32(CARD_KEY+'|v5|'+t)^(fnv32(t+'|'+CARD_KEY)>>>7))&0x3FFFFFFF;
+  let s='';for(let i=0,x=v;i<6;i++){s=B32[x&31]+s;x>>>=5}
+  return s.slice(0,3)+'-'+s.slice(3);
+}
+const signedText=lines=>{const code=sigCode(lines);return {code,text:lines.join('\n')+'\nCheck: '+code}};
+const devTag=()=>`${appInstalled()?'app':'browser'} · phone ${devStr(deviceId())}`;
+const whenStr=t=>new Date(t).toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
+async function shareText(text,msgEl){
+  try{
+    if(navigator.share&&/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)){await navigator.share({text});if(msgEl)msgEl.textContent='Sent ✓';return}
+    await navigator.clipboard.writeText(text);if(msgEl)msgEl.textContent='Copied ✓ — paste it into WhatsApp.';
+  }catch(e){if(e&&e.name==='AbortError')return;if(msgEl)msgEl.innerHTML=`Copy this:<textarea readonly rows="7" style="width:100%">${esc(text)}</textarea>`}
+}
+
+/* ---- Homework definitions ----
+   v2: {v:2,id:'K7Q2',t:title,d:'2027-01-01'|null,p:[{g,o,ol,c:[chapters],m:'test'|'learn',n}]}
+   Older links ({g,c,m,n,o,ol}) become a single-part v2 homework. */
+const HW_SKIP=['flash','rain','sound','retry','practise'];
+const hwGames=()=>Object.keys(GAMES).filter(id=>!HW_SKIP.includes(id)&&GAMES[id].gen);
+const hwId4=seed=>{let x=fnv32(seed),s='';for(let i=0;i<4;i++){s+=B32[x&31];x>>>=5}return s};
+function hwNorm(h){
+  if(!h)return null;
+  if(h.v===2&&Array.isArray(h.p)&&h.p.length)return h;
+  if(!h.g)return null;
+  return {v:2,id:hwId4(JSON.stringify(h)),t:hwLabel(h).replace(/^\S+\s/,''),d:null,
+    p:[{g:h.g,o:h.o||{},ol:h.ol||'',c:h.c,m:h.m||'test',n:h.n||(TEACHER.testLength[h.g]||10)}]};
+}
+const hwUnit=g=>g==='paradigm'?'tables':g==='partner'?'rounds':'questions';
+const hwPartLabel=p=>GAMES[p.g].title+(p.ol?' · '+p.ol:'');
+const hwOptLabel=label=>{const t=String(label||'').replace(/<[^>]+>/g,'').replace(/^[^\p{L}\p{N}]+/u,'').trim();
+  return /spicy/i.test(t)?'spicy':/^Practise/i.test(t)?'':t};
+function hwDue(d){
+  if(!d)return {txt:'',rel:'',late:0};
+  const [Y,M,D]=d.split('-').map(Number),due=new Date(Y,M-1,D),now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const days=Math.round((due-t0)/864e5);
+  return {txt:due.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}),
+    rel:days>1?`in ${days} days`:days===1?'tomorrow':days===0?'today':`${-days} day${days===-1?'':'s'} overdue`,late:Math.max(0,-days)};
+}
+const lateStr=n=>n>0?`late by ${n} day${n>1?'s':''}`:'on time';
+const hwFresh=h=>({id:h.id,res:[],miss:[],done:false});
+const hwProg=()=>{const h=ST.hw;if(!h)return null;if(!ST.hwP||ST.hwP.id!==h.id){ST.hwP=hwFresh(h);save('gk-settings',ST)}return ST.hwP};
+const hwDoneCount=()=>{const P=hwProg();return P?P.res.filter(Boolean).length:0};
+
+/* a homework link arrives */
+function readHomework(){
+  try{const q=new URLSearchParams(location.search);if(!q.has('hw'))return;
+    const h=hwNorm(b64d(q.get('hw')));
+    q.delete('hw');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
+    if(!h||!h.p.every(p=>GAMES[p.g]))return;
+    if(ST.hw&&ST.hw.id===h.id){ST.hwOpen=1;delete ST.hwHide;save('gk-settings',ST);return}
+    const P=ST.hw&&ST.hwP&&ST.hwP.id===ST.hw.id?ST.hwP:null;
+    if(ST.hw&&!(P&&P.done)){ST.hwNext=h;ST.hwAsk=1;save('gk-settings',ST);return}
+    hwSet(h);ST.hwOpen=1;save('gk-settings',ST);
+  }catch(e){}
+}
+function hwSet(h){ST.hw=h;ST.hwP=hwFresh(h);delete ST.hwHide;delete ST.hwNext;delete ST.hwAsk}
+function hwAskSheet(){
+  const cur=ST.hw,nx=ST.hwNext;delete ST.hwAsk;save('gk-settings',ST);
+  if(!cur||!nx)return;
+  const dc=hwDue(cur.d),dn=hwDue(nx.d);
+  const o=openHint(`<h3>📝 New homework</h3>
+    <div class="hwwarn">You haven’t finished <b>${esc(cur.t)}</b> yet (${hwDoneCount()} of ${cur.p.length} part${cur.p.length>1?'s':''} done${dc.txt?`, due ${dc.txt}`:''}).<br>The new one is <b>${esc(nx.t)}</b>${dn.txt?`, due ${dn.txt}`:''}.</div>
+    <button class="btn primary wide" id="hwkeep">Finish “${esc(cur.t)}” first</button>
+    <button class="btn wide" id="hwswap" style="margin-top:8px">Switch to the new one (the old one is dropped)</button>
+    <p class="sub">“Finish first” keeps the new link: when you’re done, the new homework is waiting.</p>`);
+  o.querySelector('#hwkeep').onclick=()=>{o.remove();home()};
+  o.querySelector('#hwswap').onclick=()=>{restoreHwChs();hwSet(nx);ST.hwOpen=1;save('gk-settings',ST);o.remove();home()};
+}
+
+/* home banner */
+function hwBanner(){
+  if(!ST.hw)return '';
+  const h=ST.hw,P=hwProg(),n=h.p.length,d=hwDue(h.d);
+  if(P.done&&ST.hwNext)return `<button class="hwban" id="hwnext"><span class="cbi">📝</span><span><b>New homework: ${esc(ST.hwNext.t)}</b><small>Tap to open</small></span><span class="chevr">›</span></button>`;
+  if(P.done){
+    if(ST.hwHide===h.id)return '';
+    const L=P.last||{};
+    return `<div class="hwdone"><div class="hwd-t"><span class="cbi">📝</span><span><b>Homework done: ${esc(h.t)}</b><small>Attempt ${L.att||1} · ${L.pts}/${L.poss}${d.txt?` · due ${d.txt}`:''}</small></span><button class="link hwx" id="hwhide" aria-label="Hide">✕</button></div>
+      <div class="row2"><button class="btn primary" id="hwresend">📤 Send result again</button><button class="btn" id="hwagain">↻ Try again</button></div><p class="center sub" id="hwbmsg"></p></div>`;
+  }
+  const k=hwDoneCount();
+  return `<button class="hwban" id="hwban"><span class="cbi">📝</span><span><b>Homework: ${esc(h.t)}</b><small>${n>1?`${k} of ${n} parts done`:'Not done yet'}${d.txt?` · due ${d.txt} (${d.rel})`:''}</small></span><span class="chevr">›</span></button>`;
+}
+function hwBannerWire(){
+  if($('#hwban'))$('#hwban').onclick=homeworkScreen;
+  if($('#hwnext'))$('#hwnext').onclick=()=>{hwSet(ST.hwNext);save('gk-settings',ST);homeworkScreen()};
+  if($('#hwhide'))$('#hwhide').onclick=()=>{ST.hwHide=ST.hw.id;save('gk-settings',ST);home()};
+  if($('#hwresend'))$('#hwresend').onclick=()=>shareText(ST.hwP.last.text,$('#hwbmsg'));
+  if($('#hwagain'))$('#hwagain').onclick=hwRetake;
+}
+function hwRetake(){ST.hwP=hwFresh(ST.hw);save('gk-settings',ST);homeworkScreen()}
+
+/* the homework screen (from the link or the banner) */
+function homeworkScreen(){
+  hideTabbar();delete ST.hwOpen;save('gk-settings',ST);
+  const h=ST.hw;if(!h)return home();
+  const P=hwProg(),d=hwDue(h.d),n=h.p.length,next=h.p.findIndex((_,i)=>!P.res[i]);
+  const hwChs=[...new Set(h.p.flatMap(p=>p.c==='all'?[]:[].concat(p.c)))].sort((a,b)=>a-b);
+  app.innerHTML=`<div class="topbar"><button class="link back" id="back" aria-label="Back">←</button><div class="ttl">📝 Homework</div><div></div></div>
+    <div class="hwcard"><div class="hwk">From your teacher</div><div class="hwt">${esc(h.t)}</div>
+      ${d.txt?`<div class="hwdue">Due ${esc(d.txt)} · ${esc(d.rel)}</div>`:''}
+      <p class="sub">${n>1?`${n} parts. You can stop between parts and come back.`:'One test.'} ${h.p.every(p=>p.m==='test')?'No hints.':''}</p></div>
+    ${h.p.map((p,i)=>`<div class="hwpart${P.res[i]?' done':i===next?' next':''}"><span class="hwn">${P.res[i]?'✓':i+1}</span><span><b>${GAMES[p.g].icon} ${esc(hwPartLabel(p))}</b><small>${P.res[i]?`${P.res[i].pts} / ${P.res[i].poss}`:`${p.n} ${hwUnit(p.g)} · ${p.m==='test'?'Test':'Learn'}`}</small></span></div>`).join('')}
+    ${P.done?'':(!ST.name.trim()?`<div class="namerow"><label class="lbl" for="name">Your name</label><input type="text" id="name" maxlength="40" placeholder="for your result" value="" autocomplete="name"></div>`
+      :`<p class="sub asname">Doing it as <b>${esc(ST.name)}</b> · <button class="link" id="chname">change</button></p>`)}
+    <p class="sub">${h.p.some(p=>p.c==='all')?'All chapters are':`Chapter${hwChs.length>1?'s':''} ${hwChs.join(', ')} ${hwChs.length>1?'are':'is'}`} used for this homework. Your own chapter choice comes back afterwards.</p>
+    <div class="msg" id="hwmsg" style="display:none"></div>
+    ${P.done?`<button class="btn primary wide startb" id="hwcard">See my result</button><button class="btn wide" id="hwagain2" style="margin-top:8px">↻ Try again (attempt ${(ST.hwAtt&&ST.hwAtt[h.id]||1)+1})</button>`
+      :`<button class="btn primary wide startb" id="hwgo">▶ Start ${n>1?`part ${next+1}`:'the homework'}</button>`}
+    <button class="btn ghost wide" id="hwlater" style="margin-top:8px">Not now</button>`;
+  if($('#name'))$('#name').oninput=e=>{ST.name=e.target.value;save('gk-settings',ST)};
+  if($('#chname'))$('#chname').onclick=()=>{const v=prompt('Your name, for the result:',ST.name);if(v!==null&&v.trim()){ST.name=v.trim();save('gk-settings',ST);homeworkScreen()}};
+  $('#back').onclick=$('#hwlater').onclick=home;
+  if($('#hwcard'))$('#hwcard').onclick=hwFinalCard;
+  if($('#hwagain2'))$('#hwagain2').onclick=hwRetake;
+  if($('#hwgo'))$('#hwgo').onclick=()=>{if(!ST.name.trim()){const m=$('#hwmsg');m.style.display='';m.textContent='Please type your name first — it goes on your result.';$('#name').focus();return}
+    startHwPart(next)};
+  window.scrollTo(0,0);
+}
+function startHwPart(k){
+  const p=ST.hw.p[k];if(ST.hwPrevChs===undefined)ST.hwPrevChs=ST.chs;
+  ST.chs=p.c;save('gk-settings',ST);
+  start(p.g,Object.assign({},p.o||{},{hw:1,hwPart:k,hwN:p.n,forceTest:p.m==='test'?1:undefined,forceLearn:p.m==='learn'?1:undefined}));
+}
+/* called from scoreCard() when a homework part ends */
+function hwPartDone(){
+  clearTimers();stopSprint();removeDock();clearResume();restoreHwChs();
+  const h=ST.hw,P=hwProg(),k=SES.opt.hwPart;
+  P.res[k]={pts:SES.pts,poss:SES.poss};
+  P.miss=(P.miss||[]).concat((SES.missQ||[]).map(m=>({miss:m.miss,long:m.long||''}))).slice(0,40);
+  const left=h.p.findIndex((_,i)=>!P.res[i]);
+  if(left<0){
+    const pts=P.res.reduce((a,r)=>a+r.pts,0),poss=P.res.reduce((a,r)=>a+r.poss,0),pct=poss?Math.round(100*pts/poss):0;
+    ST.hwAtt=ST.hwAtt||{};const att=(ST.hwAtt[h.id]||0)+1;ST.hwAtt[h.id]=att;
+    const t=Date.now(),late=hwDue(h.d).late;
+    const lines=[`📝 Greek homework · ${h.t} · #${h.id}`,ST.name.trim(),
+      ...h.p.map((p,i)=>`${i+1}. ${hwPartLabel(p)}: ${P.res[i].pts}/${P.res[i].poss}`),
+      `Total ${pts}/${poss} (${pct}%) · attempt ${att} · ${lateStr(late)}`,`${whenStr(t)} · ${devTag()}`];
+    const s=signedText(lines);
+    P.done=true;P.last={text:s.text,code:s.code,pts,poss,pct,att,late,t};
+    save('gk-settings',ST);SES=null;return hwFinalCard();
+  }
+  save('gk-settings',ST);
+  const r=P.res[k],pct=r.poss?Math.round(100*r.pts/r.poss):0;SES=null;
+  app.innerHTML=`<div class="topbar"><div></div><div class="ttl">📝 ${esc(h.t)}</div><div class="sub">Part ${k+1} of ${h.p.length} done</div></div>
+    <div class="hwbig"><div class="hwk">Part ${k+1} · ${esc(GAMES[h.p[k].g].title)}</div><div class="sc-score">${r.pts} / ${r.poss}</div><div>${pct>=90?'Excellent! 🌟':pct>=70?'Good work 👍':'Keep going 💪'}</div></div>
+    ${h.p.map((p,i)=>`<div class="hwpart${P.res[i]?' done':i===left?' next':''}"><span class="hwn">${P.res[i]?'✓':i+1}</span><span><b>${GAMES[p.g].icon} ${esc(hwPartLabel(p))}</b><small>${P.res[i]?`${P.res[i].pts} / ${P.res[i].poss}`:i===left?`Next · ${p.n} ${hwUnit(p.g)}`:`${p.n} ${hwUnit(p.g)}`}</small></span></div>`).join('')}
+    <p class="sub">Mistakes are explained at the end, after the last part. Need a break? Your progress is saved; the homework banner brings you back.</p>
+    <button class="btn primary wide startb" id="hwgo">▶ Start part ${left+1}</button>
+    <button class="btn ghost wide" id="hwlater" style="margin-top:8px">Take a break</button>`;
+  $('#hwgo').onclick=()=>startHwPart(left);$('#hwlater').onclick=home;window.scrollTo(0,0);
+}
+function hwFinalCard(){
+  hideTabbar();const h=ST.hw,P=hwProg(),L=P.last;if(!L)return homeworkScreen();
+  const lines=L.text.split('\n');
+  app.innerHTML=`<div class="scorecard">
+    <div class="sc-head">Biblical Greek 1 · Homework</div>
+    <div class="sc-name">${esc(lines[1])}</div><div class="sc-game">${esc(h.t)}</div>
+    <div class="sc-score">${L.pts} / ${L.poss}</div><div class="sc-pct">${L.pct}% · ${L.pct>=90?'Excellent! 🌟':L.pct>=70?'Good work 👍':L.pct>=50?'Getting there':'Keep practising 💪'}</div>
+    ${h.p.length>1?`<div class="hwlines">${h.p.map((p,i)=>`<div><span>${i+1}. ${esc(hwPartLabel(p))}</span><b>${P.res[i].pts} / ${P.res[i].poss}</b></div>`).join('')}</div>`:''}
+    <div class="sc-meta">Attempt ${L.att} · ${lateStr(L.late)} · ${esc(whenStr(L.t))}</div>
+    <div class="sc-code"><span>${esc(devTag())}</span><b>Check: ${L.code}</b></div>
+  </div>
+  <button class="btn primary wide" id="hwsend">📤 Send result</button>
+  <p class="center sub" id="sharemsg">Opens WhatsApp with your result. Post it where your teacher asked.</p>
+  <button class="btn wide" id="share">🖼 Send the picture too</button>
+  ${P.miss&&P.miss.length?`<details class="mist scx"><summary><b>See why: ${P.miss.length} mistake${P.miss.length>1?'s':''}</b></summary>${P.miss.map(m=>`<div class="scx-i"><div class="gk scx-m">✗ ${esc(m.miss)}</div><div class="scx-l">${m.long||''}</div></div>`).join('')}</details>`:''}
+  <div class="row2" style="margin-top:8px"><button class="btn" id="again">↻ Try again (attempt ${L.att+1})</button><button class="btn" id="hm">Home</button></div>
+  <footer class="copy">© Thomas Mathew</footer>`;
+  $('#hwsend').onclick=()=>shareText(L.text,$('#sharemsg'));
+  $('#again').onclick=hwRetake;
+  $('#hm').onclick=()=>{if(ST.hwNext){hwSet(ST.hwNext);save('gk-settings',ST)}home()};
+  const card={head:'Biblical Greek 1 · Homework',name:lines[1],game:h.t,score:`${L.pts} / ${L.poss}`,sub:`${L.pct}%`,
+    msg:h.p.length>1?'':(L.pct>=70?'Good work':'Keep practising'),lines:h.p.length>1?h.p.map((p,i)=>`${i+1}. ${hwPartLabel(p)}: ${P.res[i].pts}/${P.res[i].poss}`):[],
+    meta:`Attempt ${L.att} · ${lateStr(L.late)} · ${whenStr(L.t)}`,miss:[],more:0,code:L.code,foot:devTag(),text:L.text};
+  $('#share').onclick=()=>shareCard(card);
+  window.scrollTo(0,0);
+}
+
+/* ================= TEACHER DATA (this browser only) ================= */
+function tLoad(){let T=null;try{T=JSON.parse(localStorage.getItem('gk-teacher')||'null')}catch(e){}
+  if(!T||!T.batches||!Object.keys(T.batches).length)T={v:1,cur:'b1',batches:{b1:{name:'My class',students:[],hw:[],results:[]}},backupAt:0};
+  if(!T.batches[T.cur])T.cur=Object.keys(T.batches)[0];return T}
+let TD=null;const tData=()=>TD||(TD=tLoad());
+const tSave=()=>{try{localStorage.setItem('gk-teacher',JSON.stringify(TD))}catch(e){alert('Could not save — the browser storage is full.')}};
+const tBatch=()=>tData().batches[tData().cur];
+
+/* ---- reading results (pasted text or a WhatsApp export) ---- */
+const WA_PREFIX=/^\u200e?\[?\d{1,4}[\/.\-]\d{1,2}[\/.\-]\d{2,4},?\s+\d{1,2}[:.]\d{2}(?:[:.]\d{2})?(?:\s|\u202f)*(?:[ap]\.?\s?m\.?)?\]?\s*(?:-\s*)?([^:]{1,80}):\s?/i;
+function parseResults(text){
+  const raw=String(text||'').replace(/\r/g,'').replace(/[\u200e\u200f\u202a-\u202e]/g,'').split('\n');
+  const L=raw.map(l=>{const m=l.match(WA_PREFIX);return m?{t:l.slice(m[0].length),from:m[1].trim()}:{t:l,from:null}});
+  const out=[];
+  for(let i=0;i<L.length;i++){
+    const t=L[i].t,mk=t.search(/Greek (homework|test|practice) · /);
+    if(mk>=0){
+      const block=[t.slice(mk).replace(/^\s+/,'')];let j=i+1,code=null;
+      for(;j<L.length&&j<i+16;j++){const m=L[j].t.match(/^\s*Check:\s*([0-9A-Za-z]{3})-?([0-9A-Za-z]{3})\b/);if(m){code=(m[1]+'-'+m[2]).toUpperCase();break}block.push(L[j].t.trim())}
+      if(!code)continue;
+      const fix=code.replace(/O/g,'0').replace(/[IL]/g,'1').replace(/U/g,'V');
+      const r={ok:sigCode(block)===fix,code:fix,from:L[i].from,lines:block};
+      const hd=block[0];r.name=(block[1]||'').trim();
+      let m=hd.match(/Greek homework · (.*) · #([0-9A-Z]{4})\s*$/);
+      if(m){r.kind='hw';r.title=m[1];r.hw=m[2];r.parts=[];
+        for(const l of block.slice(2)){let q;
+          if(q=l.match(/^(\d+)\. (.*): (\d+)\/(\d+)$/))r.parts.push({label:q[2],pts:+q[3],poss:+q[4]});
+          else if(q=l.match(/^Total (\d+)\/(\d+) \((\d+)%\) · attempt (\d+) · (on time|late by (\d+) days?)/)){r.pts=+q[1];r.poss=+q[2];r.pct=+q[3];r.att=+q[4];r.late=q[6]?+q[6]:0}
+          else if(q=l.match(/^(.*) · (app|browser) · phone ([0-9A-Z]{4})$/)){r.when=q[1];r.app=q[2]==='app';r.dev=q[3]}}
+      }else{
+        r.kind='test';r.title=hd.replace(/^Greek (test|practice) · /,'');
+        for(const l of block.slice(2)){let q;
+          if(q=l.match(/^Score (\d+) \/ (\d+)/)){r.pts=+q[1];r.poss=+q[2];r.pct=r.poss?Math.round(100*r.pts/r.poss):0}
+          else if(q=l.match(/^Score (.*)$/))r.score=q[1];
+          else if(q=l.match(/^(.*) · (app|browser) · phone ([0-9A-Z]{4})$/)){r.when=q[1].replace(/ · time .*$/,'');r.app=q[2]==='app';r.dev=q[3]}}
+      }
+      out.push(r);i=j;continue;
+    }
+    /* older cards: "Check code: XXXX-XXXX-…" with the name on the line after the heading */
+    const om=t.match(/Check code:\s*([0-9A-Za-z\- ]{16,30})/);
+    if(om){let k=i-1;while(k>=0&&k>i-6&&!/Biblical Greek 1 ·/.test(L[k].t))k--;
+      if(k>=0&&/Biblical Greek 1 ·/.test(L[k].t)){const nm=(L[k+1]&&L[k+1].t.split(' — ')[0]||'').trim(),d=readCheckCode(om[1],nm);
+        out.push({kind:'old',ok:d.ok,code:om[1].trim(),name:nm,from:L[i].from,title:d.ok?(GAMES[d.game]?GAMES[d.game].title:d.game)+(d.hw?' (homework)':''):'Older score card',pts:d.pts,poss:d.poss,pct:d.ok&&d.poss?Math.round(100*d.pts/d.poss):null,dev:d.dev||null,app:d.inst,when:d.ok?whenStr(d.t):'',lines:[]})}}
+  }
+  return out;
+}
+function tImport(text){
+  const B=tBatch(),found=parseResults(text);let added=0,dup=0;
+  const key=r=>r.code+'|'+normName(r.name)+'|'+(r.hw||'');
+  const have=new Set(B.results.map(key));
+  for(const r of found){if(have.has(key(r))){dup++;continue}have.add(key(r));
+    B.results.push({kind:r.kind,ok:r.ok,code:r.code,name:r.name,title:r.title,hw:r.hw||null,parts:r.parts||null,pts:r.pts??null,poss:r.poss??null,pct:r.pct??null,att:r.att||1,late:r.late||0,when:r.when||'',app:r.app,dev:r.dev||null,from:r.from||null,at:Date.now()});added++}
+  tSave();
+  return {found:found.length,ok:found.filter(r=>r.ok).length,bad:found.filter(r=>!r.ok).length,added,dup};
+}
+
+/* ================= TEACHER TAB (desktop) ================= */
+const HW_PLAN={
+  2:{words:[['vocab','only']],forms:[['verbs'],['paradigm','upto',{pid:'w'}]],read:[['sentence']]},
+  3:{words:[['vocab','only'],['gender','only']],forms:[['paradigm','upto',{pid:'eta'}],['sorter'],['partner']],read:[['subjobj'],['chain']]},
+  4:{words:[['vocab','only']],forms:[['preps','upto',{kind:'phrases'}],['preps','upto',{kind:'pics'}]],read:[['why']]},
+  5:{words:[['vocab','only']],forms:[['paradigm','upto',{pid:'adj_eta'}],['agree']],read:[['attrpred'],['adjnoun']]},
+  6:{words:[['vocab','only']],forms:[['tense'],['paradigm','upto',{pid:'aor'}],['tmachine']],read:[['tmean']]},
+  7:{words:[['vocab','only']],forms:[['moodspot'],['paradigm','upto',{pid:'om_w'}]],read:[['whileafter'],['negq']]}};
+const GOALS=[['words','New words'],['forms','New endings and forms'],['read','Reading and parsing'],['rev','Revision'],['own','Build my own']];
+const hwDefN=g=>g==='paradigm'?2:g==='partner'?3:10;
+const hwNs=g=>g==='paradigm'?[1,2,3]:g==='partner'?[2,3,4,5]:[5,8,10,12,15,20];
+const partChs=(p,ch)=>p.c==='only'?[ch]:CHAPTERS.filter(c=>c<=ch);
+function partChoices(g,chs){const G=GAMES[g];if(!G.choices)return null;const prev=ST.chs;ST.chs=chs;let c=[];try{c=G.choices().filter(x=>!x.opt.sprint&&!x.opt.explore&&!x.opt.clock)}catch(e){}ST.chs=prev;return c.length?c:null}
+let TB=null;
+function tbNew(){const ch=Math.max(2,Math.min(7,ST.chs==='all'?7:Math.max(...ST.chs)));TB={id:hwId4(Date.now()+'|'+Math.random()),ch,goal:'forms',parts:[],title:'',due:'',edit:false};tbPlan();}
+function tbPlan(){
+  const rows=TB.goal==='own'?[]:TB.goal==='rev'?[['mixed'],['dials','upto',{kind:'mix'}]]:(HW_PLAN[TB.ch]||{})[TB.goal]||[];
+  TB.parts=rows.filter(r=>GAMES[r[0]]).map(([g,c,o])=>({g,c:c||'upto',o:o||{},m:'test',n:hwDefN(g)}));
+  const gl=GOALS.find(x=>x[0]===TB.goal)[1];
+  if(!TB.edit)TB.title=TB.goal==='own'?`Ch ${TB.ch} homework`:TB.goal==='rev'?`Revision · Ch 2–${TB.ch}`:`Ch ${TB.ch} · ${gl.toLowerCase()}`;
+  if(!TB.due){const d=new Date(Date.now()+7*864e5);TB.due=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+}
+function tbDef(){
+  return {v:2,id:TB.id,t:TB.title.trim()||'Greek homework',d:TB.due||null,p:TB.parts.map(p=>{const chs=partChs(p,TB.ch),ch=partChoices(p.g,chs);
+    let o=p.o||{};if(ch&&!ch.some(x=>JSON.stringify(x.opt)===JSON.stringify(o)))o=ch[0].opt;
+    const lab=ch?hwOptLabel((ch.find(x=>JSON.stringify(x.opt)===JSON.stringify(o))||ch[0]).label):'';
+    return {g:p.g,o,ol:lab,c:chs,m:p.m,n:p.n}})};
+}
+const appBase=()=>location.protocol==='file:'?location.href.split('?')[0].split('#')[0]:location.origin+location.pathname;
+function tbMessage(def){const d=hwDue(def.d);
+  return [`📝 Greek homework: ${def.t}`,d.txt?`Due: ${d.txt}`:null,...def.p.map((p,i)=>`${i+1}. ${hwPartLabel(p)} (${p.n} ${hwUnit(p.g)}${p.m==='learn'?', Learn mode':''})`),
+    `Tap to start: ${appBase()}?hw=${b64e(def)}`,'When you finish, tap 📤 Send result and post it here.'].filter(Boolean).join('\n')}
+
+function teacherView(){
+  hideTabbar();document.body.classList.add('tview');
+  if(!teacherOK()){document.body.classList.remove('tview');ST.tab='practise';save('gk-settings',ST);return home()}
+  if(innerWidth<900&&!ST.tWide){
+    document.body.classList.remove('tview');
+    app.innerHTML=`<div class="topbar"><button class="link back" id="back" aria-label="Back">←</button><div class="ttl">🧑‍🏫 Teacher</div><div></div></div>
+      <div class="panel" style="padding:16px"><b>The Teacher tab is made for a computer screen.</b><p class="sub">Open the app on your laptop or desktop and turn the Teacher tab on there with the same password.</p>
+      <button class="btn wide" id="anyway">Show it here anyway</button></div>`;
+    $('#back').onclick=()=>{ST.tab='practise';save('gk-settings',ST);home()};$('#anyway').onclick=()=>{ST.tWide=1;teacherView()};return;
+  }
+  const T=tData(),sec=ST.tsec||'hw';
+  const nav=[['hw','📝 Homework'],['res','📊 Results'],['bat','👥 Batches and students'],['chk','✅ Check one result'],['games','🎮 Game switches']];
+  app.innerHTML=`<div class="tv">
+    <header class="tv-h"><span class="tv-logo gk">αω</span><b>Greek Paradigm Games · Teacher</b>
+      <span class="tv-hr"><label class="tv-lbl" for="tbsel">Batch</label><select id="tbsel">${Object.entries(T.batches).map(([id,b])=>`<option value="${id}" ${id===T.cur?'selected':''}>${esc(b.name)}</option>`).join('')}</select>
+      <button class="btn" id="tback">Back to the student view</button></span></header>
+    <div class="tv-b"><nav class="tv-n">${nav.map(([k,l])=>`<button class="${k===sec?'on':''}" data-s="${k}">${l}</button>`).join('')}
+      <button class="tv-off" id="toff">🔒 Turn off teacher tab</button></nav>
+      <main class="tv-m" id="tvm"></main></div></div>`;
+  $('#tback').onclick=()=>{document.body.classList.remove('tview');ST.tab='practise';save('gk-settings',ST);home()};
+  $('#tbsel').onchange=e=>{T.cur=e.target.value;tSave();TB=null;teacherView()};
+  app.querySelectorAll('.tv-n [data-s]').forEach(b=>b.onclick=()=>{if(b.dataset.s==='games')return teacherMenu();ST.tsec=b.dataset.s;save('gk-settings',ST);teacherView()});
+  $('#toff').onclick=()=>{if(!confirm('Turn off the Teacher tab on this computer? You will need the password to turn it on again. Your homework and results stay saved here.'))return;teacherLock();document.body.classList.remove('tview');ST.tab='me';save('gk-settings',ST);home()};
+  const M=$('#tvm');
+  if(sec==='hw')tvHomework(M);else if(sec==='res')tvResults(M);else if(sec==='bat')tvBatches(M);else tvCheck(M);
+  window.scrollTo(0,0);
+}
+
+/* ---- Homework section ---- */
+function tvHomework(M){
+  const B=tBatch();if(!TB)tbNew();
+  const counts=id=>new Set(B.results.filter(r=>r.hw===id&&r.ok).map(r=>normName(r.name))).size;
+  const def=tbDef(),msg=tbMessage(def),ids=hwGames();
+  M.innerHTML=`<div class="tv-hw">
+    <section class="tv-list"><b>This batch’s homework</b><button class="btn primary wide" id="tnew">＋ New homework</button>
+      ${B.hw.slice().reverse().map(h=>`<button class="tv-item${h.id===TB.id?' on':''}" data-id="${h.id}"><b>${esc(h.t)}</b><small>${h.d?`Due ${esc(hwDue(h.d).txt)} · `:''}${counts(h.id)}${B.students.length?` of ${B.students.length}`:''} in</small></button>`).join('')||'<p class="sub">None yet. Homework appears here once you copy its message.</p>'}
+    </section>
+    <section class="tv-build">
+      ${TB.edit?`<div class="tv-note">Editing a saved homework. Copying the message again keeps the same homework, so its results stay together. <button class="link" id="tcopynew">Make it a new homework instead</button></div>`:''}
+      <div class="tv-lbl">1 · Which chapter did you just teach?</div><div class="tv-chips" id="tch">${[2,3,4,5,6,7].map(c=>`<button data-c="${c}" class="${c===TB.ch?'on':''}">${c}</button>`).join('')}</div>
+      <div class="tv-lbl">2 · What is the homework for?</div><div class="tv-chips" id="tgoal">${GOALS.map(([k,l])=>`<button data-g="${k}" class="${k===TB.goal?'on':''}">${k==='rev'?`Revision, Ch 2–${TB.ch}`:l}</button>`).join('')}</div>
+      <div class="tv-lbl">3 · Parts ${TB.parts.length===1?'(one part = a single test)':''}</div>
+      <div id="tparts">${TB.parts.map((p,i)=>{const G=GAMES[p.g],chs=partChs(p,TB.ch),ch=partChoices(p.g,chs),cur=ch?Math.max(0,ch.findIndex(x=>JSON.stringify(x.opt)===JSON.stringify(p.o))):-1;
+        return `<div class="tv-part"><span class="tv-pn">${i+1}</span><div class="tv-pb"><b>${G.icon} ${esc(G.title)}</b><small>${esc(G.desc.replace(/<[^>]+>/g,''))}</small>
+          <div class="tv-pc">${ch?`<select data-i="${i}" data-k="o">${ch.map((c,j)=>`<option value="${j}" ${j===cur?'selected':''}>${esc(c.label.replace(/<[^>]+>/g,''))}</option>`).join('')}</select>`:''}
+          <select data-i="${i}" data-k="m"><option value="test" ${p.m==='test'?'selected':''}>Test (no hints)</option><option value="learn" ${p.m==='learn'?'selected':''}>Learn (with hints)</option></select>
+          <select data-i="${i}" data-k="n">${hwNs(p.g).map(n=>`<option ${n===p.n?'selected':''}>${n}</option>`).join('')}</select><span class="sub">${hwUnit(p.g)}</span>
+          <select data-i="${i}" data-k="c"><option value="upto" ${p.c!=='only'?'selected':''}>Chapters 2–${TB.ch}</option><option value="only" ${p.c==='only'?'selected':''}>Only Chapter ${TB.ch}</option></select></div></div>
+          <button class="link tv-px" data-x="${i}" aria-label="Remove part">✕</button></div>`}).join('')||'<p class="sub">No parts yet. Add one below.</p>'}</div>
+      ${TB.parts.length<4?`<div class="tv-add"><select id="taddg">${ids.map(id=>`<option value="${id}">${GAMES[id].icon} ${esc(GAMES[id].title)}</option>`).join('')}</select><button class="btn" id="tadd">＋ Add a part</button></div>`:'<p class="sub">Up to 4 parts.</p>'}
+    </section>
+    <section class="tv-side">
+      <div class="tv-lbl">4 · Details</div>
+      <label class="tv-f">Title<input id="ttitle" value="${esc(TB.title)}" maxlength="60"></label>
+      <label class="tv-f">Due date<input id="tdue" type="date" value="${esc(TB.due)}"></label>
+      <div class="tv-lbl">5 · Message for WhatsApp</div>
+      <div class="tv-msg">${esc(msg.replace(/\?hw=\S+/,'?hw=…')).replace(/\n/g,'<br>')}</div>
+      <button class="btn primary wide" id="tcopy" ${TB.parts.length?'':'disabled'}>📋 Copy message</button><p class="sub" id="tmsg"></p>
+      <button class="btn wide" id="ttry" ${TB.parts.length?'':'disabled'}>▶ Try it as a student</button>
+      <p class="sub">Questions are different for every student and every attempt.</p>
+    </section></div>`;
+  const re=()=>tvHomework(M);
+  $('#tnew').onclick=()=>{tbNew();re()};
+  M.querySelectorAll('.tv-item').forEach(b=>b.onclick=()=>{const h=B.hw.find(x=>x.id===b.dataset.id);if(!h)return;
+    const ch=Math.max(...h.p.flatMap(p=>[].concat(p.c==='all'?[7]:p.c)));
+    TB={id:h.id,ch,goal:'own',edit:true,title:h.t,due:h.d||'',parts:h.p.map(p=>({g:p.g,o:p.o||{},m:p.m,n:p.n,c:[].concat(p.c).length===1&&ch>2?'only':'upto'}))};re()});
+  if($('#tcopynew'))$('#tcopynew').onclick=()=>{TB.id=hwId4(Date.now()+'|'+Math.random());TB.edit=false;re()};
+  M.querySelectorAll('#tch button').forEach(b=>b.onclick=()=>{TB.ch=+b.dataset.c;if(!TB.edit)tbPlan();re()});
+  M.querySelectorAll('#tgoal button').forEach(b=>b.onclick=()=>{TB.goal=b.dataset.g;TB.edit=false;tbPlan();re()});
+  M.querySelectorAll('#tparts select').forEach(s=>s.onchange=()=>{const p=TB.parts[+s.dataset.i],k=s.dataset.k;
+    if(k==='o'){const ch=partChoices(p.g,partChs(p,TB.ch));p.o=ch[+s.value].opt}else if(k==='n')p.n=+s.value;else p[k]=s.value;re()});
+  M.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{TB.parts.splice(+b.dataset.x,1);re()});
+  if($('#tadd'))$('#tadd').onclick=()=>{const g=$('#taddg').value;TB.parts.push({g,c:g==='vocab'||g==='gender'?'only':'upto',o:{},m:'test',n:hwDefN(g)});re()};
+  $('#ttitle').oninput=e=>{TB.title=e.target.value;const d=tbDef();M.querySelector('.tv-msg').innerHTML=esc(tbMessage(d).replace(/\?hw=\S+/,'?hw=…')).replace(/\n/g,'<br>')};
+  $('#tdue').onchange=e=>{TB.due=e.target.value;re()};
+  $('#tcopy').onclick=async()=>{const d=tbDef(),m=tbMessage(d);
+    const i=B.hw.findIndex(x=>x.id===d.id);d.created=i>=0?B.hw[i].created:Date.now();if(i>=0)B.hw[i]=d;else B.hw.push(d);tSave();TB.edit=true;
+    try{await navigator.clipboard.writeText(m);re();$('#tmsg').textContent='Copied ✓ — paste it into the WhatsApp group.'}
+    catch(e){re();$('#tmsg').innerHTML=`Copy this:<textarea readonly rows="8" style="width:100%">${esc(m)}</textarea>`}};
+  $('#ttry').onclick=()=>{const d=tbDef();d.t+=' (preview)';d.id='PV'+d.id.slice(2);document.body.classList.remove('tview');ST.tab='practise';hwSet(d);save('gk-settings',ST);homeworkScreen()};
+}
+
+/* ---- Results section ---- */
+function tvResults(M){
+  const B=tBatch(),view=ST.tview||'sum',last=ST.tlast;
+  const hwCols=B.hw.slice().sort((a,b)=>(a.created||0)-(b.created||0)).map(h=>({id:h.id,t:h.t}));
+  for(const r of B.results)if(r.kind==='hw'&&r.hw&&!hwCols.some(c=>c.id===r.hw))hwCols.push({id:r.hw,t:r.title||r.hw});
+  const rowsN=[];const seen=new Set();
+  for(const s of B.students){const k=normName(s);if(k&&!seen.has(k)){seen.add(k);rowsN.push({k,name:s,listed:true})}}
+  for(const r of B.results){const k=normName(r.name);if(k&&!seen.has(k)){seen.add(k);rowsN.push({k,name:r.name,listed:false})}}
+  /* phones used by more than one name */
+  const devNames={};for(const r of B.results)if(r.ok&&r.dev){(devNames[r.dev]=devNames[r.dev]||new Set()).add(normName(r.name))}
+  const nameOf=k=>(rowsN.find(x=>x.k===k)||{name:k}).name;
+  const sharedWith=(r)=>r.dev&&devNames[r.dev]&&devNames[r.dev].size>1?[...devNames[r.dev]].filter(k=>k!==normName(r.name)).map(nameOf):[];
+  const cell=(k,id)=>{const all=B.results.filter(r=>r.kind==='hw'&&r.hw===id&&normName(r.name)===k),ok=all.filter(r=>r.ok).sort((a,b)=>a.att-b.att);return {all,ok,bad:all.length-ok.length}};
+  const sum=rowsN.map(row=>{const cells=hwCols.map(c=>cell(row.k,c.id));const firsts=cells.filter(c=>c.ok.length).map(c=>c.ok[0].pct);
+    return {row,cells,avg:firsts.length?Math.round(firsts.reduce((a,b)=>a+b,0)/firsts.length):null}});
+  const badge=(t,cls)=>`<span class="tv-bd ${cls}">${esc(t)}</span>`;
+  const cellHtml=(c,ri,ci)=>{
+    if(!c.all.length)return rowsN[ri].listed?`<td class="tv-miss">— not in</td>`:'<td></td>';
+    if(!c.ok.length)return `<td class="tv-bad" data-r="${ri}" data-c="${ci}">✗ changed</td>`;
+    const f=c.ok[0],best=Math.max(...c.ok.map(x=>x.pct)),sh=sharedWith(f);
+    return `<td data-r="${ri}" data-c="${ci}" class="tv-cl"><b>${f.pct}%</b>${c.ok.length>1?badge(`best ${best}% · ${c.ok.length} tries`,'b'):''}${f.late?badge(lateStr(f.late),'l'):''}${f.app===false?badge('browser','g'):''}${sh.length?badge('same phone as '+sh.join(', '),'r'):''}${c.bad?badge(`${c.bad} changed copy`,'r'):''}</td>`};
+  const allRows=B.results.slice().sort((a,b)=>normName(a.name).localeCompare(normName(b.name))||(a.hw||'').localeCompare(b.hw||'')||a.att-b.att);
+  M.innerHTML=`<div class="tv-res">
+    <div class="tv-top"><b class="tv-h2">Results</b>
+      <label class="btn primary tv-file">📂 Open WhatsApp export (.txt)<input type="file" id="tfile" accept=".txt,text/plain" hidden></label>
+      <button class="btn" id="tpaste">📋 Paste messages</button>
+      <span class="tv-sp"></span><span class="tv-lbl">Show</span><div class="tv-chips"><button data-v="sum" class="${view==='sum'?'on':''}">Summary</button><button data-v="all" class="${view==='all'?'on':''}">All results</button></div></div>
+    <div id="tpastebox" style="display:none"><textarea id="tpastet" rows="6" placeholder="Paste one or more results here (or a whole chat)"></textarea><button class="btn primary" id="tpastego">Add these results</button></div>
+    ${last?`<div class="tv-last"><b>Last import${last.src?`: ${esc(last.src)}`:''}</b><span>${last.found} result${last.found===1?'':'s'} found</span><span>✓ ${last.ok} genuine</span>${last.bad?`<span class="tv-red">✗ ${last.bad} changed</span>`:''}<span>${last.added} new</span>${last.dup?`<span>${last.dup} already here</span>`:''}</div>`:''}
+    ${!B.results.length?`<div class="panel" style="padding:16px"><b>No results yet.</b><p class="sub">In WhatsApp, open the class group → ⋮ → More → Export chat → <b>Without media</b>, and open the .txt file here. On iPhone the export is a .zip: open it first and choose the .txt inside. Or copy messages and use <b>Paste messages</b>.</p></div>`
+    :view==='sum'?`<div class="tv-wrap"><table class="tv-t"><thead><tr><th>Student</th>${hwCols.map(c=>`<th>${esc(c.t)}</th>`).join('')}<th>Average</th></tr></thead><tbody>
+      ${sum.map((s,ri)=>`<tr><td><b>${esc(s.row.name)}</b>${s.row.listed||!B.students.length?'':badge('not on class list','g')}</td>${s.cells.map((c,ci)=>cellHtml(c,ri,ci)).join('')}<td>${s.avg===null?'':s.avg+'%'}</td></tr>`).join('')}</tbody></table></div>
+      <div class="tv-act"><button class="btn primary" id="tcopyt">📋 Copy table for Excel / Sheets</button><button class="btn" id="tcsv">⬇ Download CSV</button><span class="sub">Cells show the <b>first attempt</b>; badges show the best, late, browser and shared phones. “Not in” uses the class list.</span><span class="sub" id="tcmsg"></span></div>`
+    :`<div class="tv-wrap"><table class="tv-t"><thead><tr><th>Student</th><th>Homework / test</th><th>Attempt</th><th>Parts</th><th>Total</th><th>When</th><th>Phone</th><th>Check</th></tr></thead><tbody>
+      ${allRows.map(r=>`<tr class="${r.ok?'':'tv-badrow'}"><td>${esc(r.name)}</td><td>${esc(r.title||'')}</td><td>${r.kind==='hw'?r.att:''}</td><td>${(r.parts||[]).map(p=>`${esc(p.label)}: ${p.pts}/${p.poss}`).join('<br>')}</td>
+        <td>${r.pct!=null?`<b>${r.pct}%</b> (${r.pts}/${r.poss})`:esc(r.score||'')}${r.late?badge(lateStr(r.late),'l'):''}</td><td>${esc(r.when||'')}</td><td>${r.dev?esc(r.dev):''}${r.app===false?badge('browser','g'):''}</td><td>${r.ok?'✓ genuine':'<span class="tv-red">✗ changed</span>'}</td></tr>`).join('')}</tbody></table></div>`}
+    <div id="tdet"></div></div>`;
+  const run=(text,src)=>{const s=tImport(text);s.src=src;ST.tlast=s;save('gk-settings',ST);tvResults(M)};
+  $('#tfile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(/\.zip$/i.test(f.name)){alert('That is a .zip file. Open it first and choose the .txt file inside.');return}
+    const rd=new FileReader();rd.onload=()=>run(rd.result,f.name.replace(/\.txt$/i,''));rd.readAsText(f)};
+  $('#tpaste').onclick=()=>{const b=$('#tpastebox');b.style.display=b.style.display?'':'none';$('#tpastet').focus()};
+  $('#tpastego').onclick=()=>run($('#tpastet').value,'pasted messages');
+  M.querySelectorAll('.tv-top .tv-chips button').forEach(b=>b.onclick=()=>{ST.tview=b.dataset.v;save('gk-settings',ST);tvResults(M)});
+  M.querySelectorAll('td[data-r]').forEach(td=>td.onclick=()=>{const s=sum[+td.dataset.r],c=s.cells[+td.dataset.c],col=hwCols[+td.dataset.c];
+    $('#tdet').innerHTML=`<div class="tv-det"><div class="tv-lbl">${esc(s.row.name)} · ${esc(col.t)}</div>${c.all.slice().sort((a,b)=>a.att-b.att).map(r=>`<div class="tv-att${r.ok?'':' bad'}"><b>Attempt ${r.att} · ${r.pct}% · ${lateStr(r.late)}</b>
+      ${(r.parts||[]).map(p=>`<span>${esc(p.label)}: ${p.pts}/${p.poss}</span>`).join('')}<small>${esc(r.when)} · ${r.app?'app':'browser'} · phone ${esc(r.dev||'?')} · ${r.ok?'✓ genuine':'✗ changed after the app made it'}</small></div>`).join('')}
+      <button class="link" id="tdx">Close</button></div>`;$('#tdx').onclick=()=>$('#tdet').innerHTML=''});
+  const table=()=>[['Student',...hwCols.map(c=>c.t),'Average'],...sum.map(s=>[s.row.name,...s.cells.map(c=>c.ok.length?c.ok[0].pct+'%':(c.all.length?'changed':(s.row.listed?'not in':''))),s.avg===null?'':s.avg+'%'])];
+  if($('#tcopyt'))$('#tcopyt').onclick=async()=>{const tsv=table().map(r=>r.join('\t')).join('\n');try{await navigator.clipboard.writeText(tsv);$('#tcmsg').textContent='Copied ✓ — paste into Excel or Google Sheets.'}catch(e){$('#tcmsg').textContent='Could not copy here; use Download CSV.'}};
+  if($('#tcsv'))$('#tcsv').onclick=()=>{const csv=table().map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+    tDownload(`Results ${tBatch().name}.csv`,'\ufeff'+csv,'text/csv')};
+}
+function tDownload(name,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name.replace(/[^\p{L}\p{N} ._-]/gu,'');document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+
+/* ---- Batches section ---- */
+function tvBatches(M){
+  const T=tData(),B=tBatch();
+  const ago=T.backupAt?Math.floor((Date.now()-T.backupAt)/864e5):null;
+  M.innerHTML=`<div class="tv-bat">
+    <section class="tv-card"><b class="tv-h3">Batches</b>
+      ${Object.entries(T.batches).map(([id,b])=>`<button class="tv-item${id===T.cur?' on':''}" data-b="${id}"><b>${esc(b.name)}</b><small>${b.students.length} students · ${b.hw.length} homework · ${b.results.length} results</small></button>`).join('')}
+      <div class="tv-row"><input id="tbnew" placeholder="New batch name, e.g. BTh 2027–28"><button class="btn primary" id="tbadd">＋ New batch</button></div>
+      <div class="tv-lbl">This batch</div>
+      <div class="tv-row"><input id="tbren" value="${esc(B.name)}"><button class="btn" id="tbrn">✏️ Rename</button></div>
+      <div class="tv-row"><button class="btn" id="tbclr">🧹 Clear results</button><button class="btn tv-del" id="tbdel">🗑 Delete batch</button></div>
+      <p class="sub">Clear results keeps the class list and homework. Download a backup first if you might need them.</p></section>
+    <section class="tv-card"><b class="tv-h3">Class list</b><p class="sub">One name per line, spelled as students type it in the app. Used to show who hasn’t sent a result.</p>
+      <textarea id="tbst" rows="16">${esc(B.students.join('\n'))}</textarea><button class="btn primary" id="tbsave">Save class list</button><span class="sub" id="tbmsg"></span></section>
+    <section class="tv-card"><b class="tv-h3">Backup</b><p class="sub">Everything in the Teacher tab is kept in this browser only. Save a backup file now and then, e.g. to Google Drive.</p>
+      <div class="tv-row"><button class="btn primary" id="tbdl">⬇ Download backup</button><label class="btn">⬆ Restore from file<input type="file" id="tbup" accept=".json,application/json" hidden></label></div>
+      <p class="sub ${ago===null||ago>14?'tv-warn':''}">${ago===null?'No backup yet.':`Last backup: ${ago===0?'today':ago===1?'yesterday':ago+' days ago'}.`}</p></section></div>`;
+  const re=()=>tvBatches(M);
+  M.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{T.cur=b.dataset.b;tSave();TB=null;teacherView()});
+  $('#tbadd').onclick=()=>{const n=$('#tbnew').value.trim();if(!n)return $('#tbnew').focus();const id='b'+Date.now().toString(36);T.batches[id]={name:n,students:[],hw:[],results:[]};T.cur=id;tSave();TB=null;teacherView()};
+  $('#tbrn').onclick=()=>{const n=$('#tbren').value.trim();if(n){B.name=n;tSave();teacherView()}};
+  $('#tbclr').onclick=()=>{if(confirm(`Clear all ${B.results.length} results from “${B.name}”? The class list and homework stay.`)){B.results=[];delete ST.tlast;save('gk-settings',ST);tSave();re()}};
+  $('#tbdel').onclick=()=>{if(Object.keys(T.batches).length<2)return alert('This is the only batch. Make a new batch first, or use Clear results.');
+    if(!confirm(`Delete the batch “${B.name}” with its class list, homework and results?`))return;if(!confirm('Are you sure? This cannot be undone (unless you have a backup file).'))return;
+    delete T.batches[T.cur];T.cur=Object.keys(T.batches)[0];tSave();TB=null;teacherView()};
+  $('#tbsave').onclick=()=>{B.students=[...new Set($('#tbst').value.split('\n').map(s=>s.trim()).filter(Boolean))];tSave();$('#tbmsg').textContent=` Saved ✓ ${B.students.length} names.`};
+  $('#tbdl').onclick=()=>{T.backupAt=Date.now();tSave();const d=new Date();tDownload(`Greek teacher backup ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`,JSON.stringify(T,null,1),'application/json');re()};
+  $('#tbup').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const x=JSON.parse(rd.result);if(!x||!x.batches)throw 0;
+      if(!confirm('Replace everything in the Teacher tab on this computer with this backup file?'))return;TD=x;tSave();TB=null;teacherView()}catch(err){alert('That doesn’t look like a backup file from this app.')}};rd.readAsText(f)};
+}
+
+/* ---- Check one result ---- */
+function tvCheck(M){
+  M.innerHTML=`<div class="tv-chk"><section class="tv-card"><b class="tv-h3">Check one result</b><p class="sub">Paste a student’s result text (one or several). Nothing is saved — use Results to keep them.</p>
+    <textarea id="tck" rows="9" placeholder="📝 Greek homework · …"></textarea><button class="btn primary" id="tckgo">Check</button><div id="tckr"></div></section>
+    <section class="tv-card"><b class="tv-h3">Older score cards</b><p class="sub">Cards from before this update have a 16- or 20-character code. Type the name and the code from the picture.</p><div id="ckb"></div></section></div>`;
+  $('#tckgo').onclick=()=>{const rs=parseResults($('#tck').value);
+    $('#tckr').innerHTML=rs.length?rs.map(r=>`<div class="tv-att${r.ok?'':' bad'}"><b>${r.ok?'✓ Genuine':'✗ Changed after the app made it'}: ${esc(r.name)}</b><span>${esc(r.title||'')}${r.pct!=null?` · ${r.pct}% (${r.pts}/${r.poss})`:''}${r.att&&r.kind==='hw'?` · attempt ${r.att} · ${lateStr(r.late)}`:''}</span><small>${esc(r.when||'')}${r.dev?` · ${r.app?'app':'browser'} · phone ${esc(r.dev)}`:''}</small></div>`).join('')
+      :'<p class="sub">No result found. Make sure the text includes the line with “Check:”.</p>'};
+  checkCardUI($('#ckb'));
 }
 
 /* ================= VIDEOS (setup guide + app tour) =================
