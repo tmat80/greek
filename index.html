@@ -3949,7 +3949,7 @@ function autoGo(ms,quick){
 }
 
 // ---- 2. retry the questions just missed ----
-function retryMistakes(list){start('retry',{forceLearn:1,list:list.map(m=>m.q)})}
+function retryMistakes(list){start('retry',{forceLearn:1,fromHw:fromHw()?1:undefined,list:list.map(m=>m.q)})}
 
 // ---- 3. homework links (made in the teacher menu, opened by students) ----
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -4455,6 +4455,9 @@ const hideTabbar=()=>{document.querySelectorAll('.tabbar').forEach(t=>t.remove()
 
 /* ---- HOME (one tab at a time) ---- */
 let ON_HW=false,VID_BACK=null;
+/* a session that belongs to the homework (a part, or practice started from the homework result) leads back to it */
+const fromHw=()=>!!(SES&&SES.opt&&(SES.opt.hw||SES.opt.fromHw)&&ST.hw&&!ST.hwPreviewDemo);
+function leaveSession(){const back=fromHw();home();if(back)homeworkScreen()}
 function home(){
   ON_HW=false;
   if(SES){clearResume();if(SES.opt&&SES.opt.hw)restoreHwChs()}
@@ -4501,6 +4504,9 @@ function home(){
       <p class="sub">${answered?`${answered} answer${answered===1?'':'s'} on this device.`:'No answers yet — play a game and your progress appears here.'}</p>
       ${P.length?`<button class="tileb" data-go="mist"><span class="ic">🧭</span><span class="tt"><b>My coach</b><small>${P.length} pattern${P.length>1?'s':''} to work on · top: ${esc(P[0].m.t)}</small></span><span class="chevr">›</span></button>`
         :`<button class="tileb" data-go="mist"><span class="ic">🧭</span><span class="tt"><b>My coach</b><small>No repeated slips lately${answered<15?' (needs ~15 answers)':''}</small></span><span class="chevr">›</span></button>`}
+      ${ST.hw?(()=>{const h=ST.hw,P=hwProg(),L=P.last,n=h.p.length,k=hwDoneCount(),d=hwDue(h.d);
+        const st=P.done&&L?`${L.pct}% · ${L.sent?'sent ✓':'<b style="color:var(--terra)">not sent yet</b>'}`:`${n>1?`${k} of ${n} parts done`:'not done yet'}${d.txt?` · due ${d.txt}`:''}`;
+        return `<button class="tileb" id="myHwBtn"><span class="ic">📝</span><span class="tt"><b>My homework: ${esc(h.t)}</b><small>${st}</small></span><span class="chevr">›</span></button>`})():''}
       <button class="tileb" id="hwPasteBtn"><span class="ic">📝</span><span class="tt"><b>Paste a homework link</b><small>If a homework link opened in your browser instead of this app</small></span><span class="chevr">›</span></button>
       <button class="tileb" id="weakBtn"><span class="ic">📊</span><span class="tt"><b>My weak spots</b><small>Every kind of question, weakest first</small></span><span class="chevr">›</span></button>
       <button class="tileb" data-go="flash"><span class="ic">📅</span><span class="tt"><b>My words</b><small>${learnedCount()} learned · ${dueWords().length} due today · ${newWords().length} still new${starredWords().length?` · ⭐ ${starredWords().length} starred`:''}</small></span><span class="chevr">›</span></button>
@@ -4549,6 +4555,7 @@ function home(){
       ST.chPicked=1;save('gk-settings',ST);home()})}
   if($('#weakBtn'))$('#weakBtn').onclick=weak;
   if($('#hwPasteBtn'))$('#hwPasteBtn').onclick=pasteHomeworkSheet;
+  if($('#myHwBtn'))$('#myHwBtn').onclick=()=>{delete ST.hwHide;save('gk-settings',ST);homeworkScreen()};
   if($('#lk')){const run=()=>{const L=lookup($('#lk').value);$('#lkr').innerHTML=!$('#lk').value.trim()?'':L.length?L.map((w,i)=>`<button class="lki" data-i="${i}"><span class="gk">${w.g}</span><small>${esc(w.gl)}</small>${isStar(w)?'<span>⭐</span>':''}</button>`).join(''):'<p class="sub">No match. Try fewer letters, or the English.</p>';
       $('#lkr').querySelectorAll('.lki').forEach(b=>b.onclick=()=>wordCard(L[+b.dataset.i]))};$('#lk').oninput=run}
   app.querySelectorAll('[data-set]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=g.dataset.set;ST[k]=k==='goal'?+b.dataset.v:b.dataset.v;save('gk-settings',ST);applySettings();const y=scrollY;home();window.scrollTo(0,y)}));
@@ -4705,7 +4712,7 @@ function play(q){
     <div class="hiddenctl">${SES.mode==='learn'?'<button id="hint"></button>':''}${SES.mode==='learn'&&!SES.sprint&&SES.game!=='gender'?`<input type="checkbox" id="auto" ${autoPref(SES.game)?'checked':''}>`:''}</div>
     <div class="qcard" id="q"></div><div class="foot" id="foot"></div>`;
   $('#more').onclick=gameMenu;
-  $('#back').onclick=()=>{if(SES.mode==='test'&&!SES.sprint)askConfirm('Leave the test?','Your score so far will be lost.','Leave test','Keep going',home);else home()};
+  $('#back').onclick=()=>{if(SES.mode==='test'&&!SES.sprint)askConfirm('Leave the test?',SES.opt&&SES.opt.hw?'Your score for this part so far will be lost. You can start the part again from your homework.':'Your score so far will be lost.','Leave test','Keep going',leaveSession);else leaveSession()};
   let hintFn=null,finished=false;SES.qHint=false;const qT0=Date.now();
   const api={
     setHint(f){hintFn=f},
@@ -4780,6 +4787,7 @@ function scoreCard(){
     <div class="sc-code"><span>${esc(devTag())}</span><b>Check: ${code}</b></div>
     ${miss.length?`<div class="sc-miss"><b>To review:</b><ul class="gk">${miss.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>${SES.misses.length>miss.length?`<span class="sub">…and ${SES.misses.length-miss.length} more</span>`:''}</div>`:''}
   </div>
+  ${fromHw()?'<button class="btn primary wide" id="hwback" style="margin-bottom:10px">📝 Back to my homework</button>':''}
   ${modeTip(pct)}
   ${(SES.missQ||[]).length?`<button class="btn primary wide" id="retry">🔁 Retry my mistakes (${SES.missQ.length})</button>`:''}
   ${(SES.missQ||[]).length&&SES.game!=='rain'?`<details class="mist scx"><summary><b>See why — the explanations</b></summary>${SES.missQ.map(m=>`<div class="scx-i"><div class="gk scx-m">✗ ${esc(m.miss)}</div><div class="scx-l">${m.long||''}</div></div>`).join('')}</details>`:''}
@@ -4791,6 +4799,7 @@ function scoreCard(){
   const g=SES.game,o=SES.opt,mq=SES.missQ||[];
   $('#again').onclick=()=>start(g,o);$('#hm').onclick=home;
   if($('#retry'))$('#retry').onclick=()=>retryMistakes(mq);
+  if($('#hwback'))$('#hwback').onclick=()=>{home();homeworkScreen()};
   if($('#tryTest'))$('#tryTest').onclick=()=>g==='practise'?start('mixed',{}):start(g,Object.assign({},o,{forceTest:1,forceLearn:0}));
   if($('#tryLearn'))$('#tryLearn').onclick=()=>g==='mixed'?start('practise',{}):start(g,Object.assign({},o,{forceLearn:1,forceTest:0}));
   if(g==='retry')$('#again').style.display='none';
@@ -5075,6 +5084,7 @@ function hwArrive(h){
   if(ST.hw&&ST.hw.id===h.id){ST.hwOpen=1;delete ST.hwHide;save('gk-settings',ST);return true}
   const P=ST.hw&&ST.hwP&&ST.hwP.id===ST.hw.id?ST.hwP:null;
   if(ST.hw&&!(P&&P.done)){ST.hwNext=h;ST.hwAsk=1;save('gk-settings',ST);return true}
+  if(P&&P.done&&P.last&&!P.last.sent){ST.hwNext=h;save('gk-settings',ST);return true}   // finished but not sent: the new one waits behind the banner
   hwSet(h);ST.hwOpen=1;save('gk-settings',ST);return true;
 }
 function readHomework(){
@@ -5123,10 +5133,10 @@ function hwBanner(){
 }
 function hwBannerWire(){
   if($('#hwban'))$('#hwban').onclick=homeworkScreen;
-  if($('#hwnext'))$('#hwnext').onclick=()=>{hwSet(ST.hwNext);save('gk-settings',ST);homeworkScreen()};
-  if($('#hwhide'))$('#hwhide').onclick=()=>{ST.hwHide=ST.hw.id;save('gk-settings',ST);home()};
-  if($('#hwresend'))$('#hwresend').onclick=()=>shareText(ST.hwP.last.text,$('#hwbmsg'));
-  if($('#hwagain'))$('#hwagain').onclick=hwRetake;
+  if($('#hwnext'))$('#hwnext').onclick=()=>hwSendFirst(()=>{hwSet(ST.hwNext);save('gk-settings',ST);homeworkScreen()},'new');
+  if($('#hwhide'))$('#hwhide').onclick=()=>hwSendFirst(()=>{ST.hwHide=ST.hw.id;save('gk-settings',ST);home()},'hide');
+  if($('#hwresend'))$('#hwresend').onclick=()=>{ST.hwP.last.sent=1;save('gk-settings',ST);shareText(ST.hwP.last.text,$('#hwbmsg'))};
+  if($('#hwagain'))$('#hwagain').onclick=()=>hwSendFirst(hwRetake,'retake');
 }
 function hwRetake(){ST.hwP=hwFresh(ST.hw);HW_MISSQ=[];save('gk-settings',ST);homeworkScreen()}
 
@@ -5157,7 +5167,7 @@ function homeworkScreen(){
   if($('#chname'))$('#chname').onclick=()=>{const v=prompt('Your full name, as on the class register:',ST.name);if(v!==null&&v.trim()){ST.name=v.trim();save('gk-settings',ST);homeworkScreen()}};
   $('#back').onclick=$('#hwlater').onclick=home;
   if($('#hwcard'))$('#hwcard').onclick=hwFinalCard;
-  if($('#hwagain2'))$('#hwagain2').onclick=hwRetake;
+  if($('#hwagain2'))$('#hwagain2').onclick=()=>hwSendFirst(hwRetake,'retake');
   if($('#hwgo'))$('#hwgo').onclick=()=>{if(!ST.name.trim()){const m=$('#hwmsg');m.style.display='';m.textContent='Please type your full name first — it goes on your result.';$('#name').focus();return}
     startHwPart(next)};
   window.scrollTo(0,0);
@@ -5200,6 +5210,23 @@ function hwPartDone(){ON_HW=false;
 /* practise one part of the homework in Learn mode, with the homework's chapters */
 function hwPractise(k){const p=ST.hw.p[k];if(ST.hwPrevChs===undefined)ST.hwPrevChs=ST.chs;ST.chs=p.c;save('gk-settings',ST);
   start(p.g,Object.assign({},p.o||{},{hw:1,forceLearn:1,qclock:undefined,clock:undefined}))}
+/* ask before leaving an unsent homework result. retake/replace = the result would be lost; practise = it waits on the homework screen */
+function hwSendFirst(go,kind){
+  const P=ST.hwP,L=P&&P.last;if(!L||L.sent)return go();
+  const lose=kind==='retake'||kind==='new';
+  const o=document.createElement('div');o.className='modal center-m';
+  o.innerHTML=`<div class="sheet dlg"><h3 style="margin:0 0 8px">📤 Send your result first?</h3>
+    <p style="margin:0 0 14px">${lose?`You haven’t sent this result (${L.pct}%) yet. ${kind==='retake'?'If you retake now, it will be replaced by the new attempt':'If you open the new homework now, this result will be gone'} and your teacher won’t see it.`
+      :kind==='hide'?`You haven’t sent this result (${L.pct}%) yet. After hiding it you can still find it under <b>Me → My homework</b>.`:`You haven’t sent this result (${L.pct}%) yet. It will wait for you on the homework screen, but it’s easy to forget.`}</p>
+    <button class="btn primary wide" id="sf1">📤 Send it now</button>
+    <button class="btn wide" id="sf2" style="margin-top:8px">${kind==='retake'?'Retake without sending':kind==='new'?'Open the new homework anyway':kind==='hide'?'Hide it anyway':'Practise first, send later'}</button>
+    <p class="center sub" id="sfmsg" style="margin:8px 0 0"></p></div>`;
+  document.body.append(o);
+  o.querySelector('#sf1').onclick=async()=>{L.sent=1;save('gk-settings',ST);await shareText(L.text,o.querySelector('#sfmsg'));
+    o.querySelector('#sf1').style.display='none';o.querySelector('#sf2').textContent=kind==='retake'?'Now retake →':kind==='new'?'Now open the new homework →':kind==='hide'?'Now hide it':'Now practise →';o.querySelector('#sf2').classList.add('primary')};
+  o.querySelector('#sf2').onclick=()=>{o.remove();go()};
+  o.addEventListener('click',e=>{if(e.target===o)o.remove()});
+}
 function hwFinalCard(){
   ON_HW=false;
   hideTabbar();const h=ST.hw,P=hwProg(),L=P.last;if(!L)return homeworkScreen();
@@ -5227,15 +5254,15 @@ function hwFinalCard(){
   ${P.miss&&P.miss.length?`<details class="mist scx"><summary><b>See why: ${P.miss.length} mistake${P.miss.length>1?'s':''}</b></summary>${P.miss.map(m=>`<div class="scx-i"><div class="gk scx-m">✗ ${esc(m.miss)}</div><div class="scx-l">${m.long||''}</div></div>`).join('')}</details>`:''}
   <div class="row2" style="margin-top:8px"><button class="btn" id="share">🖼 Send the picture too</button><button class="btn" id="hm">Home</button></div>
   <footer class="copy">© Thomas Mathew</footer>`;
-  $('#hwsend').onclick=()=>shareText(L.text,$('#sharemsg'));
-  $('#again').onclick=hwRetake;
-  if($('#hwmiss'))$('#hwmiss').onclick=()=>start('retry',{forceLearn:1,list:HW_MISSQ.map(m=>m.q)});
-  $('#hwlearn').onclick=()=>hwPractise(wk);
-  $('#hm').onclick=()=>{if(ST.hwNext){hwSet(ST.hwNext);save('gk-settings',ST)}home()};
+  $('#hwsend').onclick=()=>{L.sent=1;save('gk-settings',ST);shareText(L.text,$('#sharemsg'))};
+  $('#again').onclick=()=>hwSendFirst(hwRetake,'retake');
+  if($('#hwmiss'))$('#hwmiss').onclick=()=>hwSendFirst(()=>start('retry',{forceLearn:1,fromHw:1,list:HW_MISSQ.map(m=>m.q)}),'practise');
+  $('#hwlearn').onclick=()=>hwSendFirst(()=>hwPractise(wk),'practise');
+  $('#hm').onclick=()=>{if(ST.hwNext)hwSendFirst(()=>{hwSet(ST.hwNext);save('gk-settings',ST);home()},'new');else home()};
   const card={head:'Biblical Greek 1 · Homework',name:lines[1],game:h.t,score:`${L.pts} / ${L.poss}`,sub:`${L.pct}%`,
     msg:h.p.length>1?'':(L.pct>=70?'Good work':'Keep practising'),lines:h.p.length>1?h.p.map((p,i)=>`${i+1}. ${GAMES[p.g].title}: ${P.res[i].pts}/${P.res[i].poss}`):[],
     meta:`Attempt ${L.att} · ${lateStr(L.late)} · ${whenStr(L.t)}`,miss:[],more:0,code:L.code,foot:devTag(),text:L.text};
-  $('#share').onclick=()=>shareCard(card);
+  $('#share').onclick=()=>{L.sent=1;save('gk-settings',ST);shareCard(card)};
   window.scrollTo(0,0);
 }
 
@@ -5891,11 +5918,47 @@ function playVideo(kind){
 function closeVideo(quiet){
   const o=document.getElementById('vidov');if(!o)return;
   o.remove();document.body.style.overflow='';
-  if(!quiet&&history.state&&history.state.gkvid){try{history.back()}catch(e){}}
+  if(!quiet&&history.state&&history.state.gkvid){IGNORE_POP=true;try{history.back()}catch(e){IGNORE_POP=false}}
   if(!SES&&!quiet)(VID_BACK||home)();
 }
 addEventListener('message',e=>{if(e.data==='gk-vid-close')closeVideo()});
-addEventListener('popstate',()=>{if(document.getElementById('vidov'))closeVideo(true),(!SES&&(VID_BACK||home)())});
+/* ---- the phone's Back button ----
+   One extra history entry (the "guard") is kept under the app, so Back comes here instead of closing the app.
+   Back = one step back. On the front page, the first Back shows a note; a second Back within 2 s closes the app. */
+let IGNORE_POP=false,BACK_ARMED=false,BACK_T=null;
+function backGuard(){if(DEMO)return;try{if(!(history.state&&(history.state.gkg||history.state.gkvid)))history.pushState({gkg:1},'')}catch(e){}}
+function onBack(){
+  // 1. a video, a pop-up or a help page
+  if(document.getElementById('vidov')){closeVideo(true);if(!SES)(VID_BACK||home)();return}
+  const ms=[...document.querySelectorAll('.modal')],m=ms[ms.length-1];
+  if(m){m.click();if(document.body.contains(m))m.remove();return}
+  // 2. the teacher screen
+  if(ST.tab==='teacher'&&document.body.classList.contains('tview')){
+    if(typeof TU!=='undefined'&&TU.side){TA.cclose();return}
+    if(typeof TU!=='undefined'&&TU.rsel){TA.rclose();return}
+    TA.tback();return}
+  // 3. a game, a score card, the homework, flashcards, game choices… : the screen's own ← (it asks before leaving a test)
+  const bk=document.getElementById('back');
+  if(SES||bk){if(bk)bk.click();else leaveSession();return}
+  // 4. another tab → the Practise tab
+  if(ST.tab&&ST.tab!=='practise'){ST.tab='practise';save('gk-settings',ST);home();return}
+  // 5. the front page
+  return 'front';
+}
+addEventListener('popstate',()=>{
+  if(DEMO)return;
+  if(IGNORE_POP){IGNORE_POP=false;return}
+  if(BACK_ARMED){return}                       // second Back within 2 s: let the app close
+  let r;try{r=onBack()}catch(e){logErr(e,'back');r=null}
+  if(r==='front'){
+    BACK_ARMED=true;toast('Press Back again to close the app');
+    clearTimeout(BACK_T);BACK_T=setTimeout(()=>{BACK_ARMED=false;backGuard()},2000);
+    return;                                    // no guard now: the next Back leaves
+  }
+  backGuard();
+});
+setTimeout(backGuard,0);
+document.addEventListener('click',()=>{if(!BACK_ARMED)backGuard()},true);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('vidov'))closeVideo()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-vid]');if(!b)return;e.stopPropagation();
   const m=b.closest('.modal');if(m)m.remove();playVideo(b.dataset.vid)},true);
