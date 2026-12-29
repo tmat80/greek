@@ -3456,7 +3456,7 @@ const GAME_NOTES={vocab:['vocab'],flash:['vocab','compound'],gender:['gender','d
   agree:['adj','adjforms'],attrpred:['attrpred','eimi'],adjnoun:['adjnoun','adj'],tense:['tenses','augment','sigma'],tmean:['aspect','tenses'],tmachine:['augment','sigma','tenses'],
   mixed:['map','reading','verbs','tenses'],moodspot:['moods','impinf','ptc'],whileafter:['ptc'],negq:['moods'],home:['map','cases','reading']};
 const notesFor=g=>(GAME_NOTES[g]||[]).map(id=>NBYID[id]).filter(n=>n&&hasCh(n.ch));
-const notesOn=()=>NOTES.filter(n=>hasCh(n.ch)&&(n.id!=='sound'||teacherOn('sound')));  // the pronunciation note follows the Sound It Out switch
+const notesOn=()=>NOTES.filter(n=>hasCh(n.ch)&&(n.id!=='sound'||shownOn('sound')));  // the pronunciation note follows the Sound It Out switch
 const noteChips=g=>{const L=notesFor(g);return L.length?`<div class="nchips">${L.map(n=>`<button class="nchip" data-note="${n.id}">${n.icon} ${n.title}</button>`).join('')}</div>`:''};
 // footer added to every pop-up: notes for this game + a link to browse them all
 const notesFooter=g=>`<div class="nfoot">${notesFor(g).length?`<div class="nflbl">📚 Revise</div>${noteChips(g)}`:''}<button class="link nall" data-note="__all">📚 Browse all revision notes →</button><button class="link nall" data-chart="">📋 Paradigm chart — every table in one place →</button><button class="link nall" data-mist="">⚠️ Common mistakes and how to fix them →</button></div>`;
@@ -4057,8 +4057,12 @@ function wordParadigm(w){
 const teacherOn=id=>TEACHER.games[id]!==false;
 // on = switched on by the teacher AND its chapter is among / before the chapters chosen
 const gameOn=id=>teacherOn(id)&&(!GAMES[id]||!GAMES[id].ch||hasCh(GAMES[id].ch));
+/* the main games every student sees; the others wait under "More games" unless the student picks All games in Me */
+const APP_CORE=['flash','vocab','gender','verbs','sorter','rain','partner','paradigm','dials','preps','agree','tense','tmachine','moodspot','sentence','why','tmean','mixed'];
+const shownOn=id=>gameOn(id)&&(ST.games==='all'||APP_CORE.includes(id));
+let MORE_OPEN=false;
 function mixList(){
-  const on=new Proxy({},{get:(_,k)=>gameOn(k)}),L=[];
+  const on=new Proxy({},{get:(_,k)=>shownOn(k)}),L=[];
   if(on.verbs)L.push([genVerb,4]);
   if(on.sorter)L.push([genSorter,4]);
   if(on.dials)L.push([genDials,4]);
@@ -4164,10 +4168,10 @@ function startSteps(){
   const top=Math.max(...selChs());
   const newest=top>=6?['tense','Spot the tense']:top>=5?['agree','Make adjectives agree']:top>=4?['preps','Prepositions']:null;
   return [['notes','Read the notes'],['flash','Learn the words'],['paradigm','Learn the endings'],['sorter','Recognise them'],...(newest?[newest]:[]),
-    [top>=6&&gameOn('why')?'why':'subjobj','Read sentences'],['mixed','Check yourself']];
+    [top>=6&&shownOn('why')?'why':'sentence','Read sentences'],['mixed','Check yourself']];
 }
 function startHere(){
-  const L=startSteps().filter(([g])=>g==='notes'||GAMES[g]&&gameOn(g));if(!L.length)return '';
+  const L=startSteps().filter(([g])=>g==='notes'||GAMES[g]&&shownOn(g));if(!L.length)return '';
   return `<section class="starthere"><div class="sh-title">🌱 <b>New or stuck? Start here</b> — left to right, one step at a time</div>
     <div class="steps">${L.map(([g,t],i)=>`<button class="step" data-g="${g}"><span><b>${t}</b><small>${g==='notes'?'📚 Revision notes':GAMES[g].icon+' '+GAMES[g].title}</small></span></button>`).join('')}</div></section>`;
 }
@@ -4183,7 +4187,7 @@ const HUBS={
   tenses:{title:'Tenses',icon:'⏳',desc:'Spot the tense · what it means · time machine',subs:['tense','tmean','tmachine']},
   moods:{title:'Moods',icon:'🗣️',desc:'Commands · infinitives · participles · οὐ or μη',subs:['moodspot','whileafter','negq']}
 };
-const hubOn=h=>HUBS[h].subs.some(gameOn);
+const hubOn=h=>HUBS[h].subs.some(shownOn);
 const GROUPS_B=[
   {t:'Words',items:['flash','vocab']},
   {t:'Endings',items:['paradigm','sorter','hub:parse']},
@@ -4192,12 +4196,12 @@ const GROUPS_B=[
   {t:'Speed & fun',items:['gender','rain','mixed']},
   {t:'Pronunciation',items:['sound']}
 ];
-const itemOn=x=>x.startsWith('hub:')?hubOn(x.slice(4)):!!GAMES[x]&&gameOn(x);
+const itemOn=x=>x.startsWith('hub:')?hubOn(x.slice(4)):!!GAMES[x]&&shownOn(x);
 const itemInfo=x=>x.startsWith('hub:')?HUBS[x.slice(4)]:GAMES[x];
 const SHORT={flash:'Learn the words, most common first',vocab:'Pick the English for each word',paradigm:'Build whole paradigm tables',sorter:'Case and number from the ending',
   preps:'Prepositions and their cases',gender:'Masculine, feminine or neuter? Fast',rain:'Arcade: sort endings against the clock',mixed:'Practise now as a test · 15 questions · score card',sound:'Read Greek aloud (Erasmian)'};
-const tileB=x=>{const g=itemInfo(x),hub=x.startsWith('hub:');const n=hub?HUBS[x.slice(4)].subs.filter(gameOn).length:0;
-  return `<button class="tileb" data-item="${x}"><span class="ic">${g.icon}</span><span class="tt"><b>${g.title}</b><small>${hub?g.desc:(SHORT[x]||g.desc)}</small></span>${hub?`<span class="hubn">${n} games ›</span>`:'<span class="chevr">›</span>'}</button>`};
+const tileB=x=>{const g=itemInfo(x),hub=x.startsWith('hub:');const n=hub?HUBS[x.slice(4)].subs.filter(shownOn).length:0;
+  return `<button class="tileb" data-item="${x}"><span class="ic">${g.icon}</span><span class="tt"><b>${g.title}</b><small>${hub?g.desc:(SHORT[x]||g.desc)}</small></span>${hub?`<span class="hubn">${n} game${n===1?'':'s'} ›</span>`:'<span class="chevr">›</span>'}</button>`};
 
 /* ---- remembered games (one-tap “jump back in”) ---- */
 function rememberGame(game,opt,mode){
@@ -4212,7 +4216,7 @@ const KEYGEN=[['Moods · participles',()=>genWhileAfter],['Moods · οὐ',()=>g
 const GAMEGEN={verbs:'genVerb',sorter:'genSorter',gender:'genGender',vocab:'genVocab',sentence:'genSentence',subjobj:'genSubjObj',chain:'genChainQ',
   moodspot:'genMoodSpot',whileafter:'genWhileAfter',negq:'genNeg',agree:'genAgree',attrpred:'genAttrPred',adjnoun:'genAdjNoun',tense:'genTenseSpot',tmean:'genTenseMean',tmachine:'genTimeMachine',dials:'genDialsMix',partner:'genArticle',why:'genWhy'};
 function genDialsMix(){return Math.random()<0.5?genDialsNoun():genDialsVerb()}
-const genOf=game=>{const n=GAMEGEN[game];return n&&gameOn(game)?window[n]||eval(n):null};
+const genOf=game=>{const n=GAMEGEN[game];return n&&shownOn(game)?window[n]||eval(n):null};
 function practisePlan(){
   const L=[],why=[];
   // 1. the coach's patterns
@@ -4299,6 +4303,9 @@ function home(){
       <div class="quick"><button data-go="chart">📋 Paradigm chart</button><button data-go="mist">⚠️ Common mistakes</button></div>`;
   }else if(ST.tab==='games'){
     body=head('Games')+GROUPS_B.map(G=>{const L=G.items.filter(itemOn);return L.length?`<div class="ngrp">${G.t}</div><div class="tilesb">${L.map(tileB).join('')}</div>`:''}).join('');
+    const hid=Object.keys(GAMES).filter(id=>gameOn(id)&&!shownOn(id)&&!['retry','practise'].includes(id));
+    if(hid.length)body+=MORE_OPEN?`<div class="ngrp">More games</div><div class="tilesb">${hid.map(tileB).join('')}</div><button class="btn ghost wide" id="lessG" style="margin-top:8px">Show fewer games</button>`
+      :`<div class="tilesb" style="margin-top:14px"><button class="tileb" id="moreG"><span class="ic">➕</span><span class="tt"><b>More games (${hid.length})</b><small>Extra practice. To always show them: Me → Settings → Games</small></span><span class="chevr">›</span></button></div>`;
   }else if(ST.tab==='study'){
     const L=notesOn(),chs=uniq(L.map(n=>n.ch));
     body=head('Study')+`<div class="lkbox"><input type="search" id="lk" placeholder="Look up a word: logos, λογος or “word”" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="lkr"></div></div>
@@ -4324,6 +4331,8 @@ function home(){
         <label class="lbl">Theme</label><div class="seg sm" data-set="theme">${[['auto','Auto'],['light','☀️ Light'],['dark','🌙 Dark']].map(([v,l])=>`<button data-v="${v}" class="${(ST.theme||'auto')===v?'on':''}">${l}</button>`).join('')}</div>
         <label class="lbl">Greek text size</label><div class="seg sm" data-set="gk">${[['n','Normal'],['l','Large'],['xl','Extra large']].map(([v,l])=>`<button data-v="${v}" class="${(ST.gk||'n')===v?'on':''}">${l}</button>`).join('')}</div>
         <p class="gk center gkdemo">ὁ λογος του θεου</p>
+        <label class="lbl">Games</label><div class="seg sm" data-set="games">${[['core','Main games'],['all','All games']].map(([v,l])=>`<button data-v="${v}" class="${(ST.games||'core')===v?'on':''}">${l}</button>`).join('')}</div>
+        <p class="sub" style="margin:4px 0 10px">Main games keeps the list short. All games adds ${Object.keys(GAMES).filter(id=>teacherOn(id)&&!APP_CORE.includes(id)&&!['retry','practise'].includes(id)).length} extra practice games.</p>
         <label class="lbl">Daily goal</label><div class="seg sm" data-set="goal">${[10,20,40].map(v=>`<button data-v="${v}" class="${goal()===v?'on':''}">${v} answers</button>`).join('')}</div>
       </section>
       ${installHtml()}
@@ -4346,6 +4355,8 @@ function home(){
     g==='notes'?openNotes():g==='chart'?openChart():g==='mist'?openMistakes():g==='pnow'?start('practise',{forceLearn:1}):launch(g)});
   app.querySelectorAll('.recb').forEach(b=>b.onclick=()=>{const r=ST.recent[+b.dataset.r];ST.mode=r.mode;save('gk-settings',ST);start(r.g,r.opt)});
   app.querySelectorAll('.tileb[data-item]').forEach(b=>b.onclick=()=>{const x=b.dataset.item;x.startsWith('hub:')?hubScreen(x.slice(4)):launch(x)});
+  if($('#moreG'))$('#moreG').onclick=()=>{MORE_OPEN=true;home()};
+  if($('#lessG'))$('#lessG').onclick=()=>{MORE_OPEN=false;home();window.scrollTo(0,0)};
   if($('#name'))$('#name').oninput=e=>{ST.name=e.target.value;save('gk-settings',ST)};
   if($('#ch')){const drawCh=()=>$('#ch').querySelectorAll('button').forEach(b=>b.classList.toggle('on',ST.chs==='all'?b.dataset.v==='all':ST.chs.includes(+b.dataset.v)));drawCh();
     $('#ch').querySelectorAll('button').forEach(b=>b.onclick=()=>{const v=b.dataset.v;
@@ -4364,7 +4375,7 @@ function home(){
 /* ---- a group of games (hub) ---- */
 function hubScreen(h){
   hideTabbar();
-  const H=HUBS[h],L=H.subs.filter(gameOn);
+  const H=HUBS[h],L=H.subs.filter(shownOn);
   app.innerHTML=`<div class="topbar"><button class="link back" id="back" aria-label="Back">←</button><div class="ttl">${H.icon} ${H.title}</div><div></div></div>
     <p class="prompt">${esc(H.desc)}. Choose a game:</p>
     <div class="tilesb">${L.map(id=>{const g=GAMES[id];return `<button class="tileb" data-g="${id}"><span class="ic">${g.icon}</span><span class="tt"><b>${g.title}</b><small>${g.desc.replace(/^Chapter \d · /,'')}</small></span><span class="chevr">›</span></button>`}).join('')}</div>`;
@@ -5587,12 +5598,22 @@ function t3Settings(M){
       <section class="t3card t3col"><b class="t3h3">Games for homework</b>
         <div class="t3set wide"><span style="flex:1">The New homework list shows first</span>${pills('set',[['core','Core set'],['all','All games']])}</div>
         <span class="sub">One core set for every chapter: New homework shows only the ticked games that fit the chapter you pick, and marks the ones new in that chapter. ${S.core.length} ticked; the rest are one click away under “All games”.</span>
+        ${(()=>{const app=APP_CORE.filter(g=>HWCAT[g]),plus=S.core.filter(g=>!app.includes(g)),minus=app.filter(g=>!S.core.includes(g));
+          return `<div class="t3box" style="gap:6px"><b>Students’ main games</b><span class="sub">${plus.length||minus.length?`Students’ phones still show the old list. Different: ${plus.map(g=>'+ '+esc(GAMES[g].title)).concat(minus.map(g=>'− '+esc(GAMES[g].title))).join(', ')}.`:'Students’ phones show the same games as this core set.'} The students’ list is built into the app, so changing it means a new version: copy the list and paste it to Claude.</span>
+            <div class="t3row"><button class="btn primary" data-a="scopy">📋 Copy the core list for Claude</button><span class="sub" id="scmsg"></span></div><div id="scbox"></div></div>`})()}
         ${HW_GROUPS.map(([k,n])=>`<div class="t3lbl" style="margin-top:6px">${n.toUpperCase()}</div><div class="t3grid2">${Object.keys(HWCAT).filter(g=>HWCAT[g][1]===k).map(g=>`<label class="t3row" style="min-height:32px"><input type="checkbox" data-c="score" data-g="${g}" ${S.core.includes(g)?'checked':''} style="width:18px;height:18px"> ${GAMES[g].icon} ${esc(GAMES[g].title)} <small class="sub">Ch ${HWCAT[g][2]}</small></label>`).join('')}</div>`).join('')}</section></div></div>`;
 }
 TA.sstep=el=>{const S=tSet(),k=el.dataset.k;S[k]=Math.max(+el.dataset.lo,Math.min(+el.dataset.hi,S[k]+(+el.dataset.d)));tSave();TU.sSaved=true;tRender()};
 TA.spill=el=>{tSet()[el.dataset.k]=el.dataset.v;tSave();TU.sSaved=true;tRender()};
 TC.sremember=el=>{tSet().remember=el.checked;tSave();TU.sSaved=true;tRender()};
 TC.score=el=>{const S=tSet(),g=el.dataset.g;S.core=el.checked?[...new Set(S.core.concat(g))]:S.core.filter(x=>x!==g);tSave();TU.sSaved=true;tRender()};
+const sCoreText=()=>{const S=tSet(),app=APP_CORE.filter(g=>HWCAT[g]),plus=S.core.filter(g=>!app.includes(g)),minus=app.filter(g=>!S.core.includes(g));
+  return ['Greek Paradigm Games: please make this the students’ main games list (APP_CORE in index.html). Flashcards stays visible as it is.',
+    'Core set ('+S.core.length+' games, from Teacher screen → Settings, '+tToday()+'):',
+    ...HW_GROUPS.flatMap(([k,n])=>{const L=S.core.filter(g=>HWCAT[g]&&HWCAT[g][1]===k);return L.length?[n+': '+L.map(g=>`${GAMES[g].title} [${g}]`).join(', ')]:[]}),
+    plus.length||minus.length?'Change from the current app: '+plus.map(g=>'add '+GAMES[g].title+' ['+g+']').concat(minus.map(g=>'remove '+GAMES[g].title+' ['+g+']')).join('; ')+'.':'No change from the current app.',
+    'Also use this as the default core set in the teacher screen.'].join('\n')};
+TA.scopy=async()=>{const t=sCoreText();try{await navigator.clipboard.writeText(t);$('#scmsg').textContent='Copied ✓ — paste it into your chat with Claude.'}catch(e){$('#scbox').innerHTML=`<textarea readonly rows="8">${esc(t)}</textarea>`}};
 TA.sreset=()=>{tData().settings=JSON.parse(JSON.stringify(TSET_DEF));tSave();TU.sSaved=true;tRender()};
 
 /* ================= PREVIEW INSIDE THE TEACHER SCREEN (?demo=…) =================
