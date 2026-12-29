@@ -4394,12 +4394,12 @@ const GAMEGEN={verbs:'genVerb',sorter:'genSorter',gender:'genGender',vocab:'genV
 function genDialsMix(){return Math.random()<0.5?genDialsNoun():genDialsVerb()}
 const genOf=game=>{const n=GAMEGEN[game];return n&&shownOn(game)?window[n]||eval(n):null};
 function practisePlan(){
-  const L=[],why=[];
+  const L=[],why=[],works=g=>{try{return !!(g&&g())}catch(e){return false}};
   // 1. the coach's patterns
-  for(const p of activePatterns().slice(0,2)){const g=p.m.games.map(genOf).find(Boolean);if(g){L.push([g,5]);why.push('🧭 '+p.m.t)}}
+  for(const p of activePatterns().slice(0,2)){const g=p.m.games.map(genOf).find(x=>works(x));if(g){L.push([g,5]);why.push('🧭 '+p.m.t)}}
   // 2. weak spots (under 70%, at least 3 tries)
   const weakK=Object.entries(STATS).filter(([k,s])=>s[1]>=3&&s[0]/s[1]<0.7).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).slice(0,3);
-  for(const [k] of weakK){const m=KEYGEN.find(([p])=>k.startsWith(p));if(m){L.push([m[1](),3]);if(why.length<4)why.push('📊 '+k.replace(/\s*\(.*\)$/,''))}}
+  for(const [k] of weakK){const m=KEYGEN.find(([p])=>k.startsWith(p)),g=m&&m[1]();if(g&&works(g)){L.push([g,3]);if(why.length<4)why.push('📊 '+k.replace(/\s*\(.*\)$/,''))}}
   // 3. the newest chapter chosen
   const top=Math.max(...selChs());
   if(top>=7&&gameOn('moodspot')){L.push([genMoodSpot,3],[genWhileAfter,2],[genNeg,2],[genMoodMean,2]);why.push('🆕 Chapter 7 moods')}
@@ -4415,7 +4415,8 @@ function practisePlan(){
   L.push([genVocab,3],[genVerb,2],[genSorter,2],[genArticle,1]);
   if(hasCh(3))L.push([genSentence,2]);
   if(!why.length)why.push('📚 A mix from your chapters');
-  return {L,why};
+  const ok=new Map();const L2=L.filter(([g])=>{if(!ok.has(g))ok.set(g,works(g));return ok.get(g)});
+  return {L:L2.length?L2:[[genVocab,1]],why};
 }
 function genPractise(){
   if(SES.warm===undefined){SES.warm=SES.mode==='learn'&&SES.game==='practise'&&ST.warmDay!==dayKey()&&!(SES.opt&&SES.opt.hw)?warmGens():[];if(SES.warm.length){ST.warmDay=dayKey();save('gk-settings',ST)}}
