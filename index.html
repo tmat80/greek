@@ -201,6 +201,11 @@ table.pb{border-collapse:separate;border-spacing:4px;width:100%;margin-top:6px}
 .dbtns button{min-height:50px;padding:8px 4px;font-weight:600;min-width:0}
 .dbtns.four button{font-size:.86rem;padding:8px 2px}
 #chk b{font-weight:700}
+/* adaptive help */
+.againtag{margin:0 0 6px;font-size:.85rem;color:var(--terra);font-weight:600}
+.warmtag{margin:0 0 6px;font-size:.85rem;color:var(--blue);font-weight:600}
+.hintoffer{display:block;width:100%;margin:0 0 10px;padding:10px 12px;border-radius:12px;border:2px dashed var(--gold);background:var(--soft);color:var(--ink);font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.modetip{margin:0 0 10px}
 /* paradigm v2 */
 .ptitle{margin:6px 0 4px;font-size:1.15rem}
 .pbt{font-weight:700;margin:12px 0 0;color:var(--blue)}
@@ -1692,7 +1697,8 @@ function genVocab(force){
   const pool=vocabPool(),w=force||pick(pool),e2g=false; // Greek → English only
   const okD=x=>x!==w&&!clash(x,w);
   const fromPool=shuffle(pool.filter(okD)),fromAll=shuffle(VOCAB.filter(okD));
-  const ranked=uniq([...fromPool.filter(x=>x.cat===w.cat),...fromPool,...fromAll.filter(x=>x.cat===w.cat),...fromAll]);
+  const cfw=confOf('v:'+w.g).map(g=>VBYG[g]).filter(x=>x&&okD(x)).slice(0,2),look=lookAlike(w,fromPool).slice(0,1);
+  const ranked=uniq([...cfw,...look,...fromPool.filter(x=>x.cat===w.cat),...fromPool,...fromAll.filter(x=>x.cat===w.cat),...fromAll]);
   const ds=[];for(const x of ranked){if(ds.length===3)break;if(!ds.some(d=>clash(d,x)))ds.push(x)}
   const opts=shuffle([w,...ds]);
   return {forms:['v:'+w.g],words:[w.g],key:'Vocab · '+w.g,render(root,api){
@@ -1700,7 +1706,7 @@ function genVocab(force){
       <div class="${e2g?'bigen':'gk big'}">${e2g?esc(w.gl):w.g}</div>
       <div class="choices">${opts.map((o,i)=>`<button class="choice ${e2g?'gk optgk':''}" data-i="${i}">${e2g?o.g:esc(o.gl)}</button>`).join('')}</div><div class="fb"></div>`;
     root.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
-      const o=opts[+b.dataset.i],ok=o===w;
+      const o=opts[+b.dataset.i],ok=o===w;if(ok)confRight('v:'+w.g,opts.map(x=>x.g));else confAdd('v:'+w.g,o.g);
       root.querySelectorAll('.choice').forEach(x=>{x.disabled=true;if(!ok&&opts[+x.dataset.i]===w)x.classList.add('missed')});
       b.classList.add(ok?'ok':'bad');
       const line=`<p><span class="gk">${w.g}</span> — ${esc(w.gl)}</p>`;
@@ -1787,6 +1793,90 @@ function genGender(){
   }};
 }
 
+
+/* ================= ADAPTIVE HELP (all kept on this phone) ================= */
+// ---- confusions: “for this answer, the student once chose that one”. Each confusion needs two right answers (with it on screen) to fade. ----
+const CONF=(()=>{try{const c=JSON.parse(localStorage.getItem('gk-conf'));return c&&typeof c==='object'?c:{}}catch(e){return {}}})();
+function confAdd(k,wrong){if(!k||wrong==null)return;const m=CONF[k]=CONF[k]||{};m[wrong]=Math.min(4,(m[wrong]||0)+2);const ks=Object.keys(CONF);if(ks.length>300)delete CONF[ks[0]];save('gk-conf',CONF)}
+function confRight(k,shown){const m=CONF[k];if(!m)return;let ch=0;for(const w of shown)if(m[w]){m[w]--;ch=1;if(m[w]<=0)delete m[w]}if(!Object.keys(m).length)delete CONF[k];if(ch)save('gk-conf',CONF)}
+const confOf=k=>Object.keys(CONF[k]||{});
+// ---- look-alike words for the Vocab Quiz ----
+const plainGk=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function lev(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
+function lookAlike(w,L){const b=plainGk(w.g);if(b.length<3)return [];
+  return shuffle(L.filter(x=>{const a=plainGk(x.g);if(a===b||a.length<3)return false;return lev(a,b)<=(b.length>=5?2:1)||(a.slice(0,3)===b.slice(0,3)&&a.slice(-2)===b.slice(-2))}))}
+// ---- prepositions: wrong choices that teach ----
+const PGRP={into:'m',outof:'m',from:'m',towards:'m',through:'m',onto:'m',alongside:'m',in:'p',on:'p',above:'p',under:'p',beside:'p',behind:'p',front:'p',outside:'p',around:'p',before:'t',after:'t',until:'t',with:'c',against:'c'};
+const PTWIN={into:['outof','in','towards'],outof:['into','from'],from:['outof','towards'],towards:['into','from'],through:['into','alongside'],onto:['on','into'],on:['onto','above','in'],in:['into','on'],
+  above:['under','on'],under:['above','on'],before:['after','until'],after:['before','with'],until:['before','after'],with:['beside','after'],beside:['with','alongside'],alongside:['beside','through'],
+  behind:['front','beside'],front:['behind','beside'],outside:['in','around'],around:['outside','beside'],against:['towards','with']};
+const prepId=p=>p.lex+'|'+p.c;
+const prepById=id=>prepsOn().find(q=>prepId(q)===id);
+/* Order of wrong choices: a 2-case preposition always shows its other case; ἐπι and παρα (3 cases, close meanings) never show their other cases.
+   Then this student's own past confusions, then the look-alike pictures / meanings, then the rest. */
+function prepRivals(p,pool){
+  const same=prepsOn().filter(q=>q.lex===p.lex&&q!==p),three=same.length>=2;
+  const conf=confOf('p:'+prepId(p)).map(prepById).filter(Boolean);
+  const twin=(PTWIN[p.pic]||[]).flatMap(x=>pool.filter(q=>q.pic===x));
+  const grp=pool.filter(q=>q.pic&&PGRP[q.pic]&&PGRP[q.pic]===PGRP[p.pic]);
+  const kind=pool.filter(q=>q.kinds.some(k=>p.kinds.includes(k)));
+  return uniq([...(three?[]:same),...shuffle(conf),...shuffle(twin),...shuffle(grp),...shuffle(kind),...shuffle(pool)]).filter(q=>q!==p&&!(three&&q.lex===p.lex));
+}
+function prepSlip(root,p,o){
+  if(!o)return;confAdd('p:'+prepId(p),prepId(o));
+  if(o.lex===p.lex)slip(root,'prepcase',`${p.lex} + ${p.c}. = ${p.short}, not “${o.short}”`);
+  else slip(root,'prepconf',`${o.lex} (${o.short}) for ${p.lex} (${p.short})`);
+}
+// ---- Paradigm Builder: what kind of slip was it? ----
+function paraKinds(cells,wr,P){
+  const out=[],seen=new Set();
+  for(const [i,f] of wr){if(f==null)continue;const x=cells[i];let tag=null,why='';
+    const D=x.pre?'-':'',ys=cells.filter((y,j)=>j!==i&&y.ans===f);
+    const at=`<b>${x.lbl}</b>: you put ${D}${f}, the answer is ${D}${x.ans}.`;
+    if(x.pi!=null){
+      if(ys.length){tag='person';why=`${at} ${D}${f} is the ${ys[0].lbl.split(' — ')[0]} ending.`}
+      else if(P.tid){tag='p-tense';why=`${at} ${D}${f} is not an ending of this tense.`}
+      else why=`${at} ${D}${f} does not belong in this table.`;
+    }else if(x.c!=null){
+      const y=ys.find(y=>y.num===x.num&&y.g===x.g)||ys.find(y=>y.c===x.c&&y.g===x.g)||ys.find(y=>y.c===x.c&&y.num===x.num)||ys[0];
+      const yl=y?y.lbl.toLowerCase():'';
+      if(P.d==='mixed'&&/^(ας|ᾳ)$/.test(f)&&/^(ης|ῃ)$/.test(x.ans))why=`${at} δοξα-type nouns have η in the genitive and dative singular.`;
+      else if(P.d==='alpha'&&/^(ης|ῃ|ην|η)$/.test(f)){tag='p-alpha';why=`${at} After ε, ι or ρ the α stays all through the singular.`}
+      else if(!y){if(x.g==='n'&&/^(ος|οι|ους)$/.test(f)){tag='p-neut';why=`${at} That is a masculine ending. Neuters have -ον / -α in the nominative and accusative.`}else why=`${at} ${D}${f} does not belong in this table.`}
+      else if(y.num===x.num&&y.g===x.g){const pair=[x.c,y.c].sort().join();
+        if(pair==='1,2'){tag='p-gendat';why=`${at} ${D}${f} is the ${yl}. Genitive = “of”, dative = “to, for”.`}
+        else if(pair==='0,3'){tag='p-nomacc';why=`${at} ${D}${f} is the ${yl}. Nominative = the subject, accusative = the object.`}
+        else why=`${at} ${D}${f} is the ${yl}.`}
+      else if(y.c===x.c&&y.g===x.g){tag='p-num';why=`${at} ${D}${f} is the ${NUMN[y.num]}. Check the column.`}
+      else if(y.c===x.c&&y.num===x.num){tag='p-gender';why=`${at} ${D}${f} is the ${GEN[y.g]}. Check the column.`}
+      else why=`${at} ${D}${f} is the ${yl}.`;
+    }else continue;
+    const sk=tag||('#'+i);if(seen.has(sk))continue;seen.add(sk);
+    out.push({tag,why,ex:`${x.art?x.art+' ':''}${x.pre}${f} → ${x.pre}${x.ans}`});
+  }
+  return out;
+}
+// ---- Learn mode: a missed question comes back 3 questions later (at most twice) ----
+const pattKey=q=>!q||!q.key?null:q.key.startsWith('Prepositions')?'Prepositions':q.key.startsWith('Vocab')?null:q.key.replace(/\s*\(.*\)$/,'');
+const canBack=q=>SES&&SES.mode==='learn'&&!SES.sprint&&!(SES.opt&&(SES.opt.list||SES.opt.hw))&&!q.noAuto&&SES.game!=='gender'&&(q._backN||0)<2;
+function backDue(){if(!SES||!SES.back||!SES.back.length)return null;const j=SES.back.findIndex(b=>b.at<=SES.i);if(j<0)return null;const q=SES.back.splice(j,1)[0].q;q._again=1;return q}
+// ---- ▶ Practise now: the day's first round starts with up to 3 questions from the last few days' slips ----
+function warmGens(){
+  const t0=new Date();t0.setHours(0,0,0,0);const T=t0.getTime(),from=T-3*DAY,out=[];
+  for(const e of HIST.filter(e=>e.g&&e.t<T&&e.t>=from).reverse()){const m=TAG2M[e.g];const g=m&&m.games.map(genOf).find(Boolean);if(g&&!out.includes(g))out.push(g);if(out.length>=3)break}
+  if(out.length<3)for(const e of HIST.filter(e=>e.k&&!e.ok&&e.t<T&&e.t>=from).reverse()){
+    let g=null;if(e.k.startsWith('Vocab · ')){const w=VBYG[e.k.slice(8)];if(w&&chUpTo(w.ch||2))g=()=>genVocab(w)}else{const m=KEYGEN.find(([p])=>e.k.startsWith(p));g=m&&m[1]()}
+    if(g&&!out.includes(g))out.push(g);if(out.length>=3)break}
+  return out.slice(0,3);
+}
+// ---- score card: when to switch modes ----
+function modeTip(pct){
+  if(!SES||SES.sprint||(SES.opt&&(SES.opt.hw||SES.opt.list))||['retry','rain','flash','sound'].includes(SES.game))return '';
+  if(SES.mode==='learn'&&SES.poss>=8&&pct>=85)return `<button class="btn wide modetip" id="tryTest">🏆 You’re ready — try this as a test</button>`;
+  if(SES.mode==='test'&&SES.poss>=5&&pct<60)return `<button class="btn wide modetip" id="tryLearn">📖 Practise this in Learn mode first (10 questions with explanations)</button>`;
+  return '';
+}
+
 /* ================= GAME: PARADIGM BUILDER ================= */
 const PARAS=[
   {id:'art',label:'The article',sub:'ὁ ἡ το',ch:2},
@@ -1822,7 +1912,7 @@ function genPara(){
     const n=pick(cands);word=n.lex;
     title=`<span class="gk">${n.lex}</span> <span class="sub">· ${GEN[n.g]}, ${P.sub}</span>`;
     tables=[{cols:['Singular','Plural'],rows:CO.map(c=>CASES[c])}];
-    ['sg','pl'].forEach((num,k)=>CO.forEach((c,r)=>cells.push({t:0,r,k,art:ART[n.g][num][c],pre:n.stem,ans:ending(n,c,num),key:nkey(c,num,n.g),lbl:`${CASEN[c]} ${NUMN[num]}`})));
+    ['sg','pl'].forEach((num,k)=>CO.forEach((c,r)=>cells.push({t:0,r,k,art:ART[n.g][num][c],pre:n.stem,ans:ending(n,c,num),key:nkey(c,num,n.g),lbl:`${CASEN[c]} ${NUMN[num]}`,c,num,g:n.g})));
     const ans=uniq(cells.map(x=>x.ans));
     tiles=[...ans,...shuffle(NOUN_ENDS.filter(e=>!ans.includes(e))).slice(0,3)];
     hint=()=>`<h3>${P.label} (${P.sub})</h3>`+nounTable(NOUNS.find(x=>x.lex===({o_m:'λογος',o_n:'ἐργον',eta:'ἀρχη',alpha:'ἡμερα',mixed:'θαλασσα'})[P.d]));
@@ -1834,7 +1924,7 @@ function genPara(){
     const v=pick(cands);word=v.lex;
     title=`<span class="gk">${v.lex}</span> <span class="sub">· ${T.label.toLowerCase()} · “${vEn(v,P.tid,false,true).replace(/^was /,'was ')}”</span>`;
     tables=[{cols:['Form'],rows:PNAME.map((p,i)=>`${p}<small>${PERS[i]}</small>`)}];
-    for(let i=0;i<6;i++)cells.push({t:0,r:i,k:0,art:'',pre:vstem(v,P.tid),ans:T.end[v.type][i],key:`Verbs · ${PNAME[i]} (${PERS[i]})`,lbl:`${PNAME[i]} — ${verbEn(v,i,P.tid)}`});
+    for(let i=0;i<6;i++)cells.push({t:0,r:i,k:0,art:'',pre:vstem(v,P.tid),ans:T.end[v.type][i],key:`Verbs · ${PNAME[i]} (${PERS[i]})`,lbl:`${PNAME[i]} — ${verbEn(v,i,P.tid)}`,pi:i});
     const ans=uniq(cells.map(x=>x.ans));
     const pool=uniq(VTENSES.filter(t=>t.ch<=6).flatMap(t=>[...t.end.w,...t.end.ew])).filter(e=>!ans.includes(e));
     tiles=[...ans,...shuffle(pool).slice(0,Math.max(3,9-ans.length))];
@@ -1856,7 +1946,7 @@ function genPara(){
     title=`<span class="gk">${adjTitle(a)}</span> <span class="sub">· “${a.lex==='πολυς'?'much, many':a.en}”</span>`;
     tables=['Singular','Plural'].map(t=>({title:t,cols:['Masc','Fem','Neut'],rows:CO.map(c=>CASES[c])}));
     ['sg','pl'].forEach((num,t)=>[...'mfn'].forEach((g,k)=>CO.forEach((c,r)=>{const f=aform(a,g,c,num),irr=f.slice(0,a.stem.length)!==a.stem;
-      cells.push({t,r,k,art:'',pre:irr?f.slice(0,-1):a.stem,ans:irr?f.slice(-1):f.slice(a.stem.length),key:'Adjectives · '+CASEN[c]+' '+NUMN[num]+' ('+GEN[g]+')',lbl:`${CASEN[c]} ${NUMN[num]} ${GEN[g]}`})})));
+      cells.push({t,r,k,art:'',pre:irr?f.slice(0,-1):a.stem,ans:irr?f.slice(-1):f.slice(a.stem.length),key:'Adjectives · '+CASEN[c]+' '+NUMN[num]+' ('+GEN[g]+')',lbl:`${CASEN[c]} ${NUMN[num]} ${GEN[g]}`,c,num,g})})));
     // πολυ / μεγα: the neuter has no ending after the short stem — offer an empty tile
     cells.forEach(x=>{if(x.ans===''){x.ans='–'}});
     const ans=uniq(cells.map(x=>x.ans));
@@ -1866,21 +1956,21 @@ function genPara(){
     word='εἰμι';dash=false;
     title='<span class="gk">εἰμι</span> <span class="sub">· I am</span>';
     tables=[{cols:['Form'],rows:PNAME.map((p,i)=>`${p}<small>${PERS[i]}</small>`)}];
-    for(let i=0;i<6;i++)cells.push({t:0,r:i,k:0,art:'',pre:'',ans:EIMI.forms[i],key:`Verbs · εἰμι ${PNAME[i]}`,lbl:`${PNAME[i]} — ${EIMI.en[i]}`});
+    for(let i=0;i<6;i++)cells.push({t:0,r:i,k:0,art:'',pre:'',ans:EIMI.forms[i],key:`Verbs · εἰμι ${PNAME[i]}`,lbl:`${PNAME[i]} — ${EIMI.en[i]}`,pi:i});
     tiles=[...EIMI.forms];
     hint=()=>'<h3>εἰμι</h3>'+eimiTable(-1);
   }else if(P.vt){
     const v=pick(verbPool().filter(x=>x.type===P.vt));word=v.lex;
     title=`<span class="gk">${v.lex}</span> <span class="sub">· “${v.en[0]}” · ${P.sub}</span>`;
     tables=[{cols:['Form'],rows:PNAME.map((p,i)=>`${p}<small>${PERS[i]}</small>`)}];
-    for(let i=0;i<6;i++)cells.push({t:0,r:i,k:0,art:'',pre:v.stem,ans:VEND[v.type][i],alt:v.type==='ew'&&i===0?['εω']:[],key:`Verbs · ${PNAME[i]} (${PERS[i]})`,lbl:`${PNAME[i]} — ${PERS[i]}`});
+    for(let i=0;i<6;i++)cells.push({t:0,r:i,k:0,art:'',pre:v.stem,ans:VEND[v.type][i],alt:v.type==='ew'&&i===0?['εω']:[],key:`Verbs · ${PNAME[i]} (${PERS[i]})`,lbl:`${PNAME[i]} — ${PERS[i]}`,pi:i});
     tiles=[...VEND[P.vt],...(P.vt==='w'?['ουμεν','ειτε','ες']:['ομεν','ετε','εω'])]; // -εω accepted for 1st sg of contract verbs (dictionary form)
     hint=()=>verbTable(VERBS.find(x=>x.lex===(P.vt==='w'?'λυω':'φιλεω')),-1);
   }else{
     const pron=P.id==='pron';word=P.id;dash=pron;
     title=pron?'<span class="gk">αὐτος αὐτη αὐτο</span> <span class="sub">· he, she, it</span>':'The article <span class="gk">ὁ ἡ το</span>';
     tables=['Singular','Plural'].map(t=>({title:t,cols:['Masc','Fem','Neut'],rows:CO.map(c=>CASES[c])}));
-    ['sg','pl'].forEach((num,t)=>[...'mfn'].forEach((g,k)=>CO.forEach((c,r)=>cells.push({t,r,k,art:'',pre:pron?'αὐτ':'',ans:pron?ending(PRON[g],c,num):ART[g][num][c],key:nkey(c,num,g),lbl:`${CASEN[c]} ${NUMN[num]} ${GEN[g]}`}))));
+    ['sg','pl'].forEach((num,t)=>[...'mfn'].forEach((g,k)=>CO.forEach((c,r)=>cells.push({t,r,k,art:'',pre:pron?'αὐτ':'',ans:pron?ending(PRON[g],c,num):ART[g][num][c],key:nkey(c,num,g),lbl:`${CASEN[c]} ${NUMN[num]} ${GEN[g]}`,c,num,g}))));
     const ans=uniq(cells.map(x=>x.ans));
     tiles=pron?[...ans,'ᾳ','αν','ε']:ans;
     hint=()=>pron?pronTable([]):articleTable([]);
@@ -1947,6 +2037,8 @@ function genPara(){
         if(!wrong.length){fb.className='fb show ok';fb.innerHTML=`<div class="fb-title">✓ Perfect table! ${N} / ${N}</div>`}
         else if(SES.mode==='test'){showAns(wrong);fb.className='fb show bad';fb.innerHTML=`<div class="fb-title">${right} of ${N} boxes right</div><p class="sub">Correct endings are in the dashed boxes.</p>`}
         else{fb.className='fb show bad';fb.innerHTML=`<div class="fb-title">${right} of ${N} boxes right</div><p>The red boxes are wrong. Fix them, or look at the answers.</p>`;fixBtns(wrong,false)}
+        const pk=paraKinds(cells,wrong.map(i=>[i,fill[i]]),P);pk.forEach(k=>{if(k.tag)slip(null,k.tag,k.ex)});
+        if(SES.mode==='learn'&&pk.length)fb.insertAdjacentHTML('beforeend',pk.slice(0,3).map(k=>`<div class="coachline">🧭 ${k.why}</div>`).join(''));
         api.finish(N-wrong.length,N,wrong.length?missList:null);
       }else if(!wrong.length){fb.className='fb show ok';fb.innerHTML='<div class="fb-title">✓ All fixed — well done!</div>';if(autoOn())later(next,Math.max(600,TEACHER.autoNextSeconds*1000))}
       else{fb.className='fb show bad';fb.innerHTML=`<div class="fb-title">Still ${wrong.length} wrong</div>`;fixBtns(wrong,true)}
@@ -2126,7 +2218,7 @@ function prepExplain(p,extra=''){
 // question types
 function qPicToPrep(){
   const pool=prepPool().filter(p=>p.pic),p=pick(pool),same=prepsOn().filter(q=>q.pic===p.pic);
-  const ds=[];for(const q of shuffle(pool))if(q.pic!==p.pic&&!ds.some(d=>d.pic===q.pic)&&ds.length<3)ds.push(q);
+  const ds=[];for(const q of prepRivals(p,prepsOn().filter(q=>q.pic)))if(q.pic&&q.pic!==p.pic&&!ds.some(d=>d.pic===q.pic)&&ds.length<3)ds.push(q);
   const opts=shuffle([p,...ds]);
   return {forms:['pp:'+p.pic],words:[p.lex],key:prepKey(p),render(root,api){
     api.setHint(prepChartHtml);
@@ -2139,13 +2231,14 @@ function qPicToPrep(){
       b.classList.add(ok?'ok':'bad');
       const ex=prepExplain(p,same.length>1?`<p class="sub">Also: ${same.filter(q=>q!==p).map(prepLabel).join(', ')}</p>`:'');
       showFb(root,ok,ex+(ok?'':`<p class="sub">You chose ${prepLabel(o)} = ${esc(o.gl)}</p>`),ex);
+      if(ok)confRight('p:'+prepId(p),opts.map(prepId));else prepSlip(root,p,o);
       api.finish(ok?1:0,1,ok?null:`picture “${p.short}” = ${p.lex} + ${p.c}. (you chose ${o.lex} + ${o.c}.)`);
     });
   }};
 }
 function qPhraseToPic(){
   const pool=prepPool().filter(p=>p.pic&&!p.kinds.includes('idea')),p=pick(pool),n=prepNoun(p),num=prepNum(p,n),ph=prepPhrase(p,n,num);
-  const ds=[];for(const q of shuffle(prepPool().filter(q=>q.pic)))if(q.pic!==p.pic&&!ds.includes(q.pic)&&ds.length<3)ds.push(q.pic);
+  const ds=[],by={};for(const q of prepRivals(p,prepsOn().filter(q=>q.pic)))if(q.pic&&q.pic!==p.pic&&!ds.includes(q.pic)&&ds.length<3){ds.push(q.pic);by[q.pic]=q}
   const pics=shuffle([p.pic,...ds]);
   return {forms:['pf:'+ph.gk],words:[p.lex],key:prepKey(p),render(root,api){
     api.setHint(prepChartHtml);
@@ -2157,25 +2250,26 @@ function qPhraseToPic(){
       b.classList.add(ok?'ok':'bad');
       const ex=prepExplain(p,`<p><span class="gk">${ph.html}</span> = “${esc(ph.en)}”</p>`);
       showFb(root,ok,ex,ex);
+      if(ok)confRight('p:'+prepId(p),Object.values(by).map(prepId));else prepSlip(root,p,by[pics[+b.dataset.i]]);
       api.finish(ok?1:0,1,ok?null:`${ph.gk} = ${ph.en}`);
     });
   }};
 }
 function qPhraseToMeaning(){
   const p=pick(prepPool()),n=prepNoun(p),num=prepNum(p,n),ph=prepPhrase(p,n,num);
-  const sameLex=prepsOn().filter(q=>q.lex===p.lex&&q!==p),others=shuffle(prepsOn().filter(q=>q.lex!==p.lex));
-  const ds=[];for(const q of [...sameLex,...others]){const e=`${q.short} ${np(n,num)}`;if(e!==ph.en&&!ds.includes(e)&&ds.length<3)ds.push(e)}
-  const opts=shuffle([ph.en,...ds]);
+  const ds=[];for(const q of prepRivals(p,prepsOn())){const e=`${q.short} ${np(n,num)}`;if(e!==ph.en&&!ds.some(d=>d.e===e)&&ds.length<3)ds.push({e,q})}
+  const opts=shuffle([{e:ph.en,q:p},...ds]);
   return {forms:['pm:'+ph.gk],words:[p.lex],key:prepKey(p),render(root,api){
     api.setHint(prepChartHtml);
     root.innerHTML=`<p class="prompt">What does this phrase mean? Look at the <b>case</b>!</p><div class="gk big phr">${ph.gk}</div>
-      <div class="choices">${opts.map((o,i)=>`<button class="choice" data-i="${i}">${esc(o)}</button>`).join('')}</div><div class="fb"></div>`;
+      <div class="choices">${opts.map((o,i)=>`<button class="choice" data-i="${i}">${esc(o.e)}</button>`).join('')}</div><div class="fb"></div>`;
     root.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
-      const ok=opts[+b.dataset.i]===ph.en;
-      root.querySelectorAll('.choice').forEach(x=>{x.disabled=true;if(!ok&&opts[+x.dataset.i]===ph.en)x.classList.add('missed')});
+      const o=opts[+b.dataset.i],ok=o.e===ph.en;
+      root.querySelectorAll('.choice').forEach(x=>{x.disabled=true;if(!ok&&opts[+x.dataset.i].e===ph.en)x.classList.add('missed')});
       b.classList.add(ok?'ok':'bad');
       const ex=prepExplain(p,`<p><span class="gk">${ph.html}</span> — ${CASE_FULL[p.c]} → “${esc(ph.en)}”</p>`);
       showFb(root,ok,ex,ex);
+      if(ok)confRight('p:'+prepId(p),opts.map(x=>prepId(x.q)));else prepSlip(root,p,o.q);
       api.finish(ok?1:0,1,ok?null:`${ph.gk} = ${ph.en}`);
     });
   }};
@@ -2191,7 +2285,7 @@ function qWhichCase(){
       const ok=b.dataset.c===p.c;
       root.querySelectorAll('.cbtn').forEach(x=>{x.disabled=true;if(!ok&&x.dataset.c===p.c)x.classList.add('missed')});
       b.classList.add(ok?'ok':'bad');
-      const ex=prepExplain(p);showFb(root,ok,ex,ex);
+      const ex=prepExplain(p);showFb(root,ok,ex,ex);if(!ok)slip(root,'prepform',`${p.lex} + ${p.c}. = ${p.gl}`);
       api.finish(ok?1:0,1,ok?null:`${p.lex} + ${p.c}. = ${p.gl}`);
     });
   }};
@@ -2211,7 +2305,7 @@ function qBuildPhrase(){
       b.classList.add(ok?'ok':'bad');
       const ex=prepExplain(p,`<p>${multi?`For “${esc(p.short)}”, `:''}<span class="gk">${p.lex}</span> takes the <b>${CASE_FULL[p.c]}</b>: <span class="gk">${p.lex} ${ART[n.g][num][CI[p.c]]} ${nhtml(n,CI[p.c],num)}</span></p>`);
       showFb(root,ok,ex,ex);
-      api.finish(ok?1:0,1,ok?null:`${p.lex} ${right} = ${p.short} ${np(n,num)}`);
+      if(!ok)slip(root,'prepform',`${p.lex} + ${p.c}. (${p.short})`);api.finish(ok?1:0,1,ok?null:`${p.lex} ${right} = ${p.short} ${np(n,num)}`);
     });
   }};
 }
@@ -2333,7 +2427,7 @@ function rainGame(opt){
     if(SES!==me||R.over)return;
     if(R.paused){R.last=t;requestAnimationFrame(frame);return}
     const dt=Math.min(50,t-(R.last||t));R.last=t;
-    const h=H(),speed=(h+50)/R.fall;
+    const h=H(),speed=(h+50)/(R.fall*(test?1:paceF()));
     const maxDrops=R.level>=6?3:R.level>=3?2:1;
     // a new word starts only when the NEWEST one has fallen far enough: words keep a clear gap above each other
     const newest=R.drops.reduce((a,x)=>!a||x.y<a.y?x:a,null),gapNeed=Math.max(90,h*(maxDrops>=3?0.34:0.45));
@@ -3591,6 +3685,18 @@ const MISTAKES=[
  {id:'negmood',ch:7,t:'Using οὐ with a command or participle',bad:'οὐ λυε τον δουλον · ὁ οὐ πιστευων',good:'μη λυε τον δουλον · ὁ μη πιστευων',fix:'οὐ only with the indicative. Everything else takes μη (μηκετι, μηδε).',notes:['moods'],games:['negq'],tags:['neg-mood'],stat:'Moods · οὐ'},
  {id:'ewimpf',ch:6,t:'Leaving the ε in a contract verb',bad:'ἐφιλεον · ἐφιλεσα',good:'ἐφιλουν (ε + ο → ου) · ἐφιλησα (ε → η before σ)',fix:'Imperfect: ε merges as in the present. Future / aorist: ε becomes η (καλεω keeps ε).',notes:['contract','sigma'],games:['tmachine'],tags:['contract-ew'],stat:'Tenses · forming'}
 ];
+MISTAKES.find(m=>m.id==='prepcase').tags.push('prepcase');
+MISTAKES.push(
+ {id:'pgendat',ch:2,t:'Mixing up genitive and dative endings',bad:'τῳ λογου · της ἀρχῃ',good:'τῳ λογῳ (dative) · της ἀρχης (genitive)',fix:'Genitive = “of”: -ου, -ων, -ης / -ας. Dative = “to, for”: -ῳ, -οις, -ῃ / -ᾳ, -αις. The dative has the little ι (under the vowel, or in -οις / -αις).',notes:['cases','decl2'],games:['paradigm','sorter'],tags:['p-gendat'],stat:'Nouns ·'},
+ {id:'pnomacc',ch:2,t:'Mixing up nominative and accusative endings',bad:'τον λογος · ὁ λογον',good:'τον λογον (accusative) · ὁ λογος (nominative)',fix:'Nominative = the subject: -ος, -οι, -η, -αι. Accusative = the object: -ον, -ους, -ην, -ας. The article changes too: ὁ / τον, ἡ / την.',notes:['cases','decl2'],games:['paradigm','sorter'],tags:['p-nomacc'],stat:'Nouns ·'},
+ {id:'pnum',ch:2,t:'Swapping singular and plural endings',bad:'του λογων · τοις λογῳ',good:'του λογου · τοις λογοις',fix:'Check the column first: singular or plural. Then the case.',notes:['decl2'],games:['paradigm','sorter'],tags:['p-num'],stat:'Nouns ·'},
+ {id:'pgender',ch:2,t:'Taking the ending from the wrong gender',bad:'της for the masculine genitive',good:'του (masculine) · της (feminine)',fix:'Check the column: masculine, feminine or neuter. Masculine and neuter share most endings; the feminine has its own η / α endings.',notes:['article'],games:['paradigm','partner'],tags:['p-gender'],stat:'Nouns ·'},
+ {id:'pneut',ch:3,t:'Giving a neuter noun masculine endings',bad:'το ἐργος · τα ἐργοι',good:'το ἐργον · τα ἐργα',fix:'Neuters: nominative and accusative are the same — -ον in the singular, -α in the plural. Genitive and dative are like λογος.',notes:['decl2'],games:['paradigm','sorter'],tags:['p-neut'],stat:'Nouns ·'},
+ {id:'palpha',ch:3,t:'ἡμερα-type nouns: η where it should be α',bad:'της ἡμερης · τῃ καρδιῃ',good:'της ἡμερας · τῃ καρδιᾳ',fix:'After ε, ι or ρ the 1st declension keeps α all through the singular: ἡμερα, ἡμερας, ἡμερᾳ, ἡμεραν.',notes:['decl1'],games:['paradigm','sorter'],tags:['p-alpha'],stat:'Nouns ·'},
+ {id:'prepconf',ch:4,t:'Mixing up two prepositions',bad:'εἰς τον οἰκον → “out of the house”',good:'“into the house” — εἰς = into, ἐκ = out of',fix:'Learn them in pairs: εἰς / ἐκ, ἐν / εἰς, ὑπερ / ὑπο, προ / μετα + acc. The picture chart helps.',notes:['preps'],games:['preps'],tags:['prepconf'],stat:'Prepositions ·'},
+ {id:'prepform',ch:4,t:'Using the wrong case after a preposition',bad:'ἐν τον οἰκον',good:'ἐν τῳ οἰκῳ — ἐν always takes the dative',fix:'Learn each preposition with its case: ἐν + dat., εἰς + acc., ἐκ / ἀπο + gen.',notes:['preps'],games:['preps'],tags:['prepform'],stat:'Prepositions ·'},
+ {id:'ptense',ch:6,t:'Using the endings of another tense',bad:'ἐλυσομεν',good:'ἐλυσαμεν — aorist -αμεν',fix:'Imperfect: -ον -ες -ε -ομεν -ετε -ον. Aorist: -α -ας -ε -αμεν -ατε -αν. The future has the present endings after σ.',notes:['tenses'],games:['paradigm','tmachine'],tags:['p-tense'],stat:'Verbs ·'}
+);
 const MBY=Object.fromEntries(MISTAKES.map(m=>[m.id,m]));
 const TAG2M={};MISTAKES.forEach(m=>m.tags.forEach(t=>TAG2M[t]=m));
 /* ---- answer history (this device): every answer, plus a tag for a recognised slip ---- */
@@ -3781,6 +3887,9 @@ window.addEventListener('appinstalled',()=>{toast('📲 Installed! Find “Greek
 
 /* ================= USABILITY: hold, retry, homework, look-up, stars, resume, week ================= */
 // ---- 1. auto-advance you can stop: the Next button fills; tap the card to stay ----
+/* the student's pace, kept on this phone. 1 = the usual timing; up to 1.6 = more time. Learn mode only. */
+const paceF=()=>ST.paceMode==='relaxed'?1.6:ST.paceMode==='quick'?1:Math.max(1,Math.min(1.6,(ST.pace&&ST.pace.m)||1));
+function paceNudge(d){if(ST.paceMode&&ST.paceMode!=='auto')return;const P=ST.pace=ST.pace||{m:1};P.m=Math.max(1,Math.min(1.6,(P.m||1)+d));save('gk-settings',ST)}
 function autoGo(ms,quick){
   const nx=$('#nx');if(!nx){later(next,ms);return}
   nx.classList.add('filling');nx.insertAdjacentHTML('beforeend',`<i class="nxfill" style="animation-duration:${ms}ms"></i>`);
@@ -4234,7 +4343,7 @@ const KEYGEN=[['Moods · participles',()=>genWhileAfter],['Moods · οὐ',()=>g
   ['Tenses · forming',()=>genTimeMachine],['Tenses ·',()=>genTenseSpot],['Adjectives · agreement',()=>genAgree],['Adjectives · used',()=>genAdjNoun],['Adjectives ·',()=>genAttrPred],
   ['Sentences',()=>genSentence],['Reading · neuter',()=>genSubjObj],['Reading · genitive',()=>genChainQ],['Prepositions',()=>genPrep]];
 const GAMEGEN={verbs:'genVerb',sorter:'genSorter',gender:'genGender',vocab:'genVocab',sentence:'genSentence',subjobj:'genSubjObj',chain:'genChainQ',
-  moodspot:'genMoodSpot',whileafter:'genWhileAfter',negq:'genNeg',agree:'genAgree',attrpred:'genAttrPred',adjnoun:'genAdjNoun',tense:'genTenseSpot',tmean:'genTenseMean',tmachine:'genTimeMachine',dials:'genDialsMix',partner:'genArticle',why:'genWhy'};
+  moodspot:'genMoodSpot',whileafter:'genWhileAfter',negq:'genNeg',agree:'genAgree',attrpred:'genAttrPred',adjnoun:'genAdjNoun',tense:'genTenseSpot',tmean:'genTenseMean',tmachine:'genTimeMachine',dials:'genDialsMix',preps:'genPrep',partner:'genArticle',why:'genWhy'};
 function genDialsMix(){return Math.random()<0.5?genDialsNoun():genDialsVerb()}
 const genOf=game=>{const n=GAMEGEN[game];return n&&shownOn(game)?window[n]||eval(n):null};
 function practisePlan(){
@@ -4262,6 +4371,8 @@ function practisePlan(){
   return {L,why};
 }
 function genPractise(){
+  if(SES.warm===undefined){SES.warm=SES.mode==='learn'&&SES.game==='practise'&&ST.warmDay!==dayKey()&&!(SES.opt&&SES.opt.hw)?warmGens():[];if(SES.warm.length){ST.warmDay=dayKey();save('gk-settings',ST)}}
+  if(SES.i<=SES.warm.length){const q=SES.warm[SES.i-1]();q._warm=1;return q}
   const P=SES.plan||(SES.plan=practisePlan());
   let r=Math.random()*P.L.reduce((s,x)=>s+x[1],0),g=P.L[0][0];
   for(const [f,w] of P.L){if((r-=w)<0){g=f;break}}
@@ -4353,6 +4464,8 @@ function home(){
         <p class="gk center gkdemo">ὁ λογος του θεου</p>
         <label class="lbl">Games</label><div class="seg sm" data-set="games">${[['core','Main games'],['all','All games']].map(([v,l])=>`<button data-v="${v}" class="${(ST.games||'core')===v?'on':''}">${l}</button>`).join('')}</div>
         <p class="sub" style="margin:4px 0 10px">Main games keeps the list short. All games adds ${Object.keys(GAMES).filter(id=>teacherOn(id)&&!APP_CORE.includes(id)&&!['retry','practise'].includes(id)).length} extra practice games.</p>
+        <label class="lbl">Pace in Learn mode</label><div class="seg sm" data-set="paceMode">${[['auto','Automatic'],['relaxed','Relaxed'],['quick','Quick']].map(([v,l])=>`<button data-v="${v}" class="${(ST.paceMode||'auto')===v?'on':''}">${l}</button>`).join('')}</div>
+        <p class="sub" style="margin:4px 0 10px">After a wrong answer the explanation always waits for you. Automatic gives you a little more time if you need it. Tests are not affected.</p>
         <label class="lbl">Daily goal</label><div class="seg sm" data-set="goal">${[10,20,40].map(v=>`<button data-v="${v}" class="${goal()===v?'on':''}">${v} answers</button>`).join('')}</div>
       </section>
       ${installHtml()}
@@ -4518,7 +4631,7 @@ function next(){
   if(SES.total&&SES.i>=SES.total)return scoreCard();
   SES.i++;
   saveResume();
-  play(SES.opt.list?SES.opt.list[SES.i-1]:fresh(GAMES[SES.game].gen));
+  play(SES.opt.list?SES.opt.list[SES.i-1]:backDue()||fresh(GAMES[SES.game].gen));
 }
 function progText(){
   if(SES.sprint)return `⏱ ${Math.max(0,Math.ceil((SES.deadline-Date.now())/1000))}s · ✓ ${SES.pts}`;
@@ -4527,7 +4640,7 @@ function progText(){
 }
 function removeDock(){document.querySelectorAll('.dock').forEach(d=>d.remove());document.body.classList.remove('has-dock')}
 function play(q){
-  clearTimers();removeDock();
+  clearTimers();removeDock();const again=q._again;q._again=0;
   const G=GAMES[SES.game];
   hideTabbar();
   app.innerHTML=`<div class="topbar gbar"><button class="link back" id="back" aria-label="Back">←</button><div class="ttl">${G.icon} ${G.title}${SES.mode==='test'&&!SES.sprint?' <span class="tchip">TEST</span>':''}</div><div class="prog" id="prog">${progText()}</div><button class="more" id="more" aria-label="Menu">⋯</button></div>
@@ -4535,7 +4648,7 @@ function play(q){
     <div class="qcard" id="q"></div><div class="foot" id="foot"></div>`;
   $('#more').onclick=gameMenu;
   $('#back').onclick=()=>{if(SES.mode==='test'&&!SES.sprint)askConfirm('Leave the test?','Your score so far will be lost.','Leave test','Keep going',home);else home()};
-  let hintFn=null,finished=false;SES.qHint=false;
+  let hintFn=null,finished=false;SES.qHint=false;const qT0=Date.now();
   const api={
     setHint(f){hintFn=f},
     finish(p,poss,miss,o={}){
@@ -4544,16 +4657,23 @@ function play(q){
       {const tb=document.querySelector('#q > .tbar i');if(tb)tb.style.animationPlayState='paused'}
       if(miss)SES.misses.push(...[].concat(miss));
       if(poss>0&&p<poss){SES.missQ=SES.missQ||[];SES.missQ.push({q,long:SES.lastLong||'',miss:[].concat(miss||[]).join('; ')})}
+      if(poss>0){const pk=pattKey(q);if(pk){SES.keyMiss=SES.keyMiss||{};SES.keyMiss[pk]=p<poss?(SES.keyMiss[pk]||0)+1:Math.max(0,(SES.keyMiss[pk]||0)-1)}}
+      if(poss>0&&p<poss&&canBack(q)){(SES.back=SES.back||[]).push({q,at:SES.i+3});q._backN=(q._backN||0)+1}
       SES.lastLong='';
       if(!q.noAuto&&q.key)record(q.key,p===poss);
       $('#prog').textContent=progText();
       const last=SES.total&&SES.i>=SES.total;
-      $('#foot').innerHTML=`<button class="btn primary wide" id="nx">${last?'See my score card →':'Next →'}</button>`;
-      $('#nx').onclick=next;
+      const quick=!!SES.sprint||SES.game==='gender',learn=SES.mode==='learn',wrongLearn=learn&&!quick&&poss>0&&p<poss&&!q.noAuto,tFin=Date.now(),ansT=tFin-qT0;
+      $('#foot').innerHTML=`<button class="btn primary wide" id="nx">${last?'See my score card →':wrongLearn?'Got it → Next':'Next →'}</button>`;
+      $('#nx').onclick=()=>{if(learn&&!quick){const rd=Date.now()-tFin;
+          if(wrongLearn){if(rd>9000)paceNudge(.06);else if(rd<2500)paceNudge(-.04)}
+          else if(poss>0&&p===poss&&$('#nx')&&$('#nx').classList.contains('filling'))paceNudge(-.03)}
+        next()};
+      if(learn&&!quick&&poss>0){if(ansT>15000)paceNudge(.03);else if(ansT<4000&&p===poss)paceNudge(-.02)}
       const okD=o.okDelay??TEACHER.autoNextSeconds*1000;
-      const quick=!!SES.sprint||SES.game==='gender';
-      if(!o.manual&&poss>0&&p===poss&&(autoOn()||o.always))autoGo(quick?okD:Math.max(okD,SES.mode==='learn'?1300:700),quick);
-      else if(o.badDelay!=null)autoGo(quick?o.badDelay:Math.max(o.badDelay,SES.mode==='learn'?4500:3000),quick);
+      if(!o.manual&&poss>0&&p===poss&&(autoOn()||o.always))autoGo(quick?okD:learn?Math.min(2200,Math.max(okD,1300)*paceF()):Math.max(okD,700),quick);
+      else if(wrongLearn)setTimeout(()=>$('#nx')&&$('#nx').scrollIntoView({behavior:'smooth',block:'nearest'}),50);
+      else if(o.badDelay!=null)autoGo(quick?o.badDelay:Math.max(o.badDelay,learn?4500:3000),quick);
       else setTimeout(()=>$('#nx')&&$('#nx').scrollIntoView({behavior:'smooth',block:'nearest'}),50);
     }
   };
@@ -4566,6 +4686,11 @@ function play(q){
   if($('#auto'))$('#auto').onchange=e=>{ST.autoNextG=ST.autoNextG||{};ST.autoNextG[SES.game]=e.target.checked;save('gk-settings',ST);
     if(e.target.checked&&finished&&$('#nx')&&SES.poss&&!$('.fb.bad.show'))later(next,TEACHER.autoNextSeconds*1000)};
   if($('#hint')){if(hintFn)$('#hint').onclick=()=>{SES.qHint=true;openHint(hintFn(),SES.game)};else $('#hint').remove()}
+  {const qr=$('#q'),pk=pattKey(q);
+    if(SES.mode==='learn'&&hintFn&&pk&&(SES.keyMiss||{})[pk]>=2&&$('#hint')){qr.insertAdjacentHTML('afterbegin','<button class="hintoffer" id="hoffer">💡 This kind tripped you up twice. Look at the help first?</button>');
+      $('#hoffer').onclick=()=>{$('#hoffer').remove();$('#hint').click()}}
+    if(again){qr.insertAdjacentHTML('afterbegin','<p class="againtag">🔁 Again — you missed this a moment ago</p>');const ch=qr.querySelector('.choices');if(ch)[...ch.children].sort(()=>Math.random()-.5).forEach(c=>ch.append(c))}
+    else if(q._warm)qr.insertAdjacentHTML('afterbegin','<p class="warmtag">☀️ Warm-up · from your recent slips</p>')}
   window.scrollTo(0,0);
 }
 
@@ -4597,6 +4722,7 @@ function scoreCard(){
     <div class="sc-code"><span>${esc(devTag())}</span><b>Check: ${code}</b></div>
     ${miss.length?`<div class="sc-miss"><b>To review:</b><ul class="gk">${miss.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>${SES.misses.length>miss.length?`<span class="sub">…and ${SES.misses.length-miss.length} more</span>`:''}</div>`:''}
   </div>
+  ${modeTip(pct)}
   ${(SES.missQ||[]).length?`<button class="btn primary wide" id="retry">🔁 Retry my mistakes (${SES.missQ.length})</button>`:''}
   ${(SES.missQ||[]).length&&SES.game!=='rain'?`<details class="mist scx"><summary><b>See why — the explanations</b></summary>${SES.missQ.map(m=>`<div class="scx-i"><div class="gk scx-m">✗ ${esc(m.miss)}</div><div class="scx-l">${m.long||''}</div></div>`).join('')}</details>`:''}
   <button class="btn primary wide" id="share">📤 Share score card</button>
@@ -4607,6 +4733,8 @@ function scoreCard(){
   const g=SES.game,o=SES.opt,mq=SES.missQ||[];
   $('#again').onclick=()=>start(g,o);$('#hm').onclick=home;
   if($('#retry'))$('#retry').onclick=()=>retryMistakes(mq);
+  if($('#tryTest'))$('#tryTest').onclick=()=>g==='practise'?start('mixed',{}):start(g,Object.assign({},o,{forceTest:1,forceLearn:0}));
+  if($('#tryLearn'))$('#tryLearn').onclick=()=>g==='mixed'?start('practise',{}):start(g,Object.assign({},o,{forceLearn:1,forceTest:0}));
   if(g==='retry')$('#again').style.display='none';
   const card={head:`Biblical Greek 1 · ${wasHw?'Homework · ':''}${SES.mode==='test'?'Score Card':'Practice (Learn mode)'}`,name,
     game:`${G.title}${SES.opt&&SES.opt.spicy?' (with endings)':''}${SES.sprint?` · ${SES.sprint}-second sprint`:''} · ${chapterLabel()}`,
@@ -4838,6 +4966,7 @@ const hwLink=h=>appBase()+'?h='+hwLinkCode(h);
 
 /* ---- short names for the coach's slips (used in results and coach reports) ---- */
 const SLIP_SHORT={wordorder:'word order instead of endings',person:'person endings',question:'missed a question',implied:'looking for a separate “I/you/they”',contract:'contract verbs',gender:'gender from the ending',mixed:'α for η in δοξα nouns',firstparse:'stopped at the first parse',neutfirst:'neuter first taken as subject',neutpl:'neuter plural subject',genitive:'genitive on the wrong noun',autou:'αὐτου as “him”',prepcase:'one meaning for every case',agreecopy:'adjective copies the noun',agreegc:'adjective gender or case',predicate:'“the good word” vs “the word is good”',complement:'subject and complement after εἰμι',adjnoun:'gender of adjective as noun',augforgot:'forgot the augment',aughidden:'missed a hidden augment',augplace:'augment in a compound',sigma:'σ blending',impfaor:'imperfect vs aorist',futimp:'aorist command read as future',moodaug:'augment outside the indicative',whileafter:'“while” vs “after”',negmood:'οὐ with a command or participle',ewimpf:'ε left in a contract verb'};
+Object.assign(SLIP_SHORT,{pgendat:'genitive / dative endings',pnomacc:'nominative / accusative endings',pnum:'singular / plural endings',pgender:'ending from the wrong gender',pneut:'masculine endings on a neuter',palpha:'η for α in ἡμερα nouns',prepconf:'two prepositions mixed up',prepform:'wrong case after a preposition',ptense:'endings of another tense'});
 const SLIP_BY_SHORT=Object.fromEntries(Object.entries(SLIP_SHORT).map(([k,v])=>[normTxt(v),k]));
 const slipName=id=>SLIP_SHORT[id]||(MBY[id]?MBY[id].t:id);
 function slipsSince(t0){const c={};for(const e of HIST)if(e.g&&e.t>=t0&&TAG2M[e.g]){const id=TAG2M[e.g].id;c[id]=(c[id]||0)+1}
