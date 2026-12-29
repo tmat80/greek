@@ -4454,7 +4454,9 @@ function tabbar(){
 const hideTabbar=()=>{document.querySelectorAll('.tabbar').forEach(t=>t.remove());document.body.classList.remove('has-tabs')};
 
 /* ---- HOME (one tab at a time) ---- */
+let ON_HW=false,VID_BACK=null;
 function home(){
+  ON_HW=false;
   if(SES){clearResume();if(SES.opt&&SES.opt.hw)restoreHwChs()}
   clearTimers();stopSprint();removeDock();SES=null;
   if(DEMO)return demoBoot();
@@ -5130,6 +5132,7 @@ function hwRetake(){ST.hwP=hwFresh(ST.hw);HW_MISSQ=[];save('gk-settings',ST);hom
 
 /* the homework screen (from the link or the banner) */
 function homeworkScreen(){
+  ON_HW=true;
   hideTabbar();delete ST.hwOpen;save('gk-settings',ST);
   const h=ST.hw;if(!h)return home();
   const P=hwProg(),d=hwDue(h.d),n=h.p.length,next=h.p.findIndex((_,i)=>!P.res[i]);
@@ -5166,7 +5169,7 @@ function startHwPart(k){
   start(p.g,Object.assign({},p.o||{},{hw:1,hwPart:k,hwN:p.n,forceTest:p.m==='test'?1:undefined,forceLearn:p.m==='learn'?1:undefined}));
 }
 /* called from scoreCard() when a homework part ends */
-function hwPartDone(){
+function hwPartDone(){ON_HW=false;
   clearTimers();stopSprint();removeDock();clearResume();restoreHwChs();
   const h=ST.hw,P=hwProg(),k=SES.opt.hwPart;
   P.res[k]={pts:SES.pts,poss:SES.poss};
@@ -5198,6 +5201,7 @@ function hwPartDone(){
 function hwPractise(k){const p=ST.hw.p[k];if(ST.hwPrevChs===undefined)ST.hwPrevChs=ST.chs;ST.chs=p.c;save('gk-settings',ST);
   start(p.g,Object.assign({},p.o||{},{hw:1,forceLearn:1,qclock:undefined,clock:undefined}))}
 function hwFinalCard(){
+  ON_HW=false;
   hideTabbar();const h=ST.hw,P=hwProg(),L=P.last;if(!L)return homeworkScreen();
   const lines=L.text.split('\n'),low=L.pct<65;
   const sl=(lines.find(l=>l.startsWith('Slips: '))||'').replace('Slips: ','');
@@ -5721,11 +5725,13 @@ function t3Class(M){
       <div class="t3sect"><span class="t3lbl">WEAK SPOTS</span>${cur.sl.list.length?cur.sl.list.map(([id,x])=>`<div class="t3weak"><b>${esc(MBY[id]?MBY[id].t:slipName(id))}</b><small>${x.n}× · ${x.hw&&x.coach?'in homework and in their coach report':x.hw?'in homework mistakes':'from the coach report they sent'}${MBY[id]&&MBY[id].games[0]&&GAMES[MBY[id].games[0]]?' · practise with '+esc(GAMES[MBY[id].games[0]].title):''}</small></div>`).join(''):'<span class="sub">No repeated slips so far.</span>'}
         <small class="sub">${cur.sl.rep?'Last coach report: '+esc(cur.sl.rep.when):'No coach report sent yet. Students send one from Me → My coach.'}</small></div>
       <div class="t3sect"><span class="t3lbl">NOTE</span><textarea id="cnote" rows="2" placeholder="e.g. uses Joel’s phone · iPhone, browser is fine">${esc(B.notes[cur.n]||'')}</textarea><button class="btn primary" data-a="cnotesave" style="align-self:flex-start">${TU.noteSaved?'✓ Saved':'Save note'}</button></div>
-      <div class="t3sect"><span class="t3lbl">ALSO SENDS AS</span>${aliases.length?aliases.map(([k])=>{const [raw,dev]=k.split('|');return `<div class="t3row"><span style="flex:1">“${esc(raw)}” from phone ${esc(dev)}</span><button class="link" data-a="cforget" data-k="${esc(k)}" style="color:var(--red)">Forget</button></div>`}).join(''):'<span class="sub">Only their exact name so far.</span>'}</div>`}
+      <div class="t3sect"><span class="t3lbl">ALSO SENDS AS</span>${aliases.length?aliases.map(([k])=>{const [raw,dev]=k.split('|');return `<div class="t3row"><span style="flex:1">“${esc(raw)}” from phone ${esc(dev)}</span><button class="link" data-a="cforget" data-k="${esc(k)}" style="color:var(--red)">Forget</button></div>`}).join(''):'<span class="sub">Only their exact name so far.</span>'}</div>
+      <div class="t3sect"><button class="btn t3redline" data-a="cremove" data-n="${esc(cur.n)}">Remove ${esc(cur.n)} from this batch</button>
+        <span class="sub">Their results stop counting here. Undo brings everything back.</span></div>`}
   else if(TU.side==='manage'){
     side=`<div class="t3row"><b style="flex:1;font-size:1.15rem">Manage ${esc(B.name)}</b><button class="t3x" data-a="cclose" aria-label="Close">✕</button></div>
       <button class="t3card" data-a="crename" style="text-align:left;font-weight:600">✎ Rename batch</button>
-      ${TU.editList?`<div class="t3col"><span class="sub">One full name per line, as on the register. Students must type the same name in the app.</span>
+      ${TU.editList?`<div class="t3col"><span class="sub">One full name per line, as on the register. Students must type the same name in the app.${TU.listFromRes?' <b>No class list yet: these are the names from the results so far.</b> Delete or correct lines, then Save list.':''}</span>
         <textarea id="clist" data-i="clist" rows="14">${esc(TU.listVal)}</textarea><span class="sub" id="clistwarn" style="color:var(--terra)">${dup.length?'Listed twice: '+esc([...new Set(dup)].join(', ')):single.length?'Only one name: '+esc(single.join(', '))+'. A surname makes similar names easy to tell apart.':''}</span>
         <div class="t3row"><button class="btn primary" data-a="clistsave" style="flex:1">Save list</button><button class="btn" data-a="clistno" style="flex:1">Cancel</button></div></div>`
       :`<button class="t3card" data-a="clist" style="text-align:left;font-weight:600">👥 Edit the class list (${B.students.length} names)</button>`}
@@ -5739,6 +5745,7 @@ function t3Class(M){
         ${TU.switchOpen?`<div class="t3pop t3sw">${Object.entries(T.batches).map(([id,x])=>`<button class="t3item${id===T.cur?' on':''}" data-a="cpick" data-id="${id}"><b>${esc(x.name)}</b><small>${x.students.length} students · ${x.hw.length} homework</small></button>`).join('')}
           <div class="t3row" style="margin-top:6px"><input id="cnew" placeholder="New batch, e.g. BTh 2027–28" style="flex:1"><button class="btn primary" data-a="cadd">Add</button></div></div>`:''}</div>`}
       <button class="t3btn" data-a="cmanage" style="margin-left:auto">⚙ Manage batch</button></div>
+    ${TU.msg&&TU.sec==='cls'?`<div class="t3msg"><span>${TU.msg}</span>${TU.undo?'<button class="btn" data-a="rundo">Undo</button>':''}</div>`:''}
     <div class="t3tiles">${tile('STUDENTS',N,B.students.length?'on the class list':'names from results (no class list yet)')}
       ${tile('HANDED IN',cells?Math.round(handed/cells*100)+'%':'–',`${handed} of ${cells} homework results`,'','Counts homework still open too')}
       ${tile('ON TIME',handed?Math.round((handed-lateN)/handed*100)+'%':'–',`${lateN} late`)}
@@ -5780,7 +5787,7 @@ TA.cforget=el=>{delete tBatch().alias[el.dataset.k];tSave();tRender()};
 TA.crename=()=>{TU.renaming=true;TU.side=null;tRender();const i=$('#cren');if(i){i.focus();i.select()}};
 TA.crensave=()=>{const n=$('#cren').value.trim();if(n){tBatch().name=n;tSave()}TU.renaming=false;tRender()};
 TA.crenno=()=>{TU.renaming=false;tRender()};
-TA.clist=()=>{TU.editList=true;TU.listVal=tBatch().students.join('\n');tRender()};
+TA.clist=()=>{const B=tBatch();TU.editList=true;TU.listFromRes=!B.students.length;TU.listVal=(B.students.length?B.students:tRows(B)).join('\n');tRender()};
 TN.clist=el=>{TU.listVal=el.value;const L=el.value.split('\n').map(x=>x.trim()).filter(Boolean),d=L.filter((x,i)=>L.findIndex(y=>normName(y)===normName(x))!==i),s=L.filter(x=>!/\s/.test(x));
   $('#clistwarn').textContent=d.length?'Listed twice: '+[...new Set(d)].join(', '):s.length?'Only one name: '+s.join(', ')+'. A surname makes similar names easy to tell apart.':''};
 TA.clistsave=()=>{const B=tBatch(),L=$('#clist').value.split('\n').map(x=>x.trim()).filter(Boolean),seen=new Set();B.students=L.filter(x=>{const k=normName(x);if(seen.has(k))return false;seen.add(k);return true});tSave();TU.editList=false;tRender()};
@@ -5848,6 +5855,15 @@ function tSlipFix(){
     <p>${m.fix}</p>${nb.length?`<small class="sub">Revision notes: ${nb.map(n=>esc(n.t||n.title||'')).join(' · ')}</small>`:''}</div>`;
 }
 
+/* remove one student from this batch: off the class list (a list is made from the names so far if there is none),
+   and their results are set aside so they do not come back under “need a name”. Undo restores both. */
+TA.cremove=el=>{const B=tBatch(),n=el.dataset.n,prevS=B.students.slice(),prevI=B.ignored.slice();
+  const mine=B.results.concat(B.coach).filter(r=>tWho(B,r)===n||normName(r.name)===normName(n)).map(rKey);
+  B.students=(B.students.length?B.students:tRows(B)).filter(x=>normName(x)!==normName(n));
+  B.ignored=[...new Set(B.ignored.concat(mine))];tSave();
+  TU.side=null;TU.stu=null;TU.msg=`Removed “${esc(n)}” from this batch.`;
+  TU.undo=()=>{B.students=prevS;B.ignored=prevI;tSave();TU.msg='';TU.undo=null};tRender()};
+
 /* ================= VIDEOS (setup guide + app tour) =================
    Each video is a self-contained page (made from explainer/setup.html and explainer/how-to-use.html),
    shown in a full-screen frame so its styles can't touch the app. The text is filled in at build time. */
@@ -5859,7 +5875,7 @@ const VID_INFO={setup:{t:'Setting up the app',d:'Install it, enter your name, ch
 const QUICK_SCENES=[0,1,2,3,6,11,14];
 function playVideo(kind){
   const src=VIDS[kind==='quick'?'tour':kind];if(!src)return;
-  closeVideo(true);
+  closeVideo(true);VID_BACK=ON_HW&&ST.hw?homeworkScreen:null;
   const theme=ST.theme&&ST.theme!=='auto'?ST.theme:'';
   const inject=`<script>window.EMBED=1;${kind==='quick'?`window.ONLY=${JSON.stringify(QUICK_SCENES)};`:''}<\/script>`;
   let html=src.replace('<head>','<head>'+inject);
@@ -5876,10 +5892,10 @@ function closeVideo(quiet){
   const o=document.getElementById('vidov');if(!o)return;
   o.remove();document.body.style.overflow='';
   if(!quiet&&history.state&&history.state.gkvid){try{history.back()}catch(e){}}
-  if(!SES&&!quiet)home();
+  if(!SES&&!quiet)(VID_BACK||home)();
 }
 addEventListener('message',e=>{if(e.data==='gk-vid-close')closeVideo()});
-addEventListener('popstate',()=>{if(document.getElementById('vidov'))closeVideo(true),(!SES&&home())});
+addEventListener('popstate',()=>{if(document.getElementById('vidov'))closeVideo(true),(!SES&&(VID_BACK||home)())});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('vidov'))closeVideo()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-vid]');if(!b)return;e.stopPropagation();
   const m=b.closest('.modal');if(m)m.remove();playVideo(b.dataset.vid)},true);
