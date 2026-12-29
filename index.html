@@ -2083,13 +2083,40 @@ const FREQ={'ἀγω':67,'ἀκουω':428,'βαλλω':122,'βλεπω':133,'δ
 function flashDeck(kind){
   const isK=w=>kind==='all'||(kind==='noun'?(w.cat==='n'||w.cat==='name'):kind==='prep'?w.cat==='prep':kind==='adj'?w.cat==='a':kind==='other'?w.cat==='x':w.cat==='v');
   let d=vocabPool().filter(isK);
-  if(!d.length&&!['prep','adj','other'].includes(kind))d=VOCAB.filter(w=>chUpTo(w.ch)&&(!ST.star||w.star)&&isK(w)); // e.g. Ch 4 has no nouns
+  let fell=false;if(!d.length&&!['prep','adj','other'].includes(kind)){d=VOCAB.filter(w=>chUpTo(w.ch)&&(!ST.star||w.star)&&isK(w));fell=d.length>0} // e.g. Ch 4 has no nouns
+  d.sort((a,b)=>(FREQ[b.lex]||0)-(FREQ[a.lex]||0));d.fell=fell;return d;
   return d.sort((a,b)=>(FREQ[b.lex]||0)-(FREQ[a.lex]||0));
 }
 function flashcards(opt,deckIn){
   clearTimers();stopSprint();removeDock();
   SES={game:'flash',mode:ST.mode,opt,i:0,total:0,pts:0,poss:0,misses:[],t0:Date.now(),usedF:new Set(),usedW:[]};
-  const deck=deckIn||(opt.kind==='review'?reviewDeck():opt.kind==='starred'?shuffle(starredWords()):flashDeck(opt.kind));
+  const ROUND=20,roundKind=['noun','verb','prep','adj','other','all'].includes(opt.kind);
+  let deck=deckIn||(opt.kind==='review'?reviewDeck().slice(0,ROUND):opt.kind==='starred'?shuffle(starredWords()):null),R=null;
+  if(!deck){   // a main deck: deal the next 20 from where this deck stopped
+    const all=flashDeck(opt.kind),sig=chapterLabel()+'|'+(ST.star?1:0),wid=w=>w.lex+'|'+w.g;
+    ST.fcPos=ST.fcPos||{};let P=ST.fcPos[opt.kind];
+    if(!P||P.sig!==sig)P=ST.fcPos[opt.kind]={sig,pass:1,pos:0,list:null};
+    let L=P.list?P.list.map(id=>all.find(w=>wid(w)===id)).filter(Boolean):all;
+    if(P.pos>=L.length){   // a pass is finished: the next pass is only the words not known yet (or due again)
+      const now=dayNum(),rest=all.filter(w=>{const e=SRS[w.lex];return !(e&&e[0]>=1&&e[1]>now)});
+      if(rest.length){P.pass++;P.pos=0;P.list=rest.map(wid);L=rest}else L=[];
+    }
+    save('gk-settings',ST);
+    R={fell:all.fell,P,n:L.length,start:P.pos,round:Math.floor(P.pos/ROUND)+1,rounds:Math.max(1,Math.ceil(L.length/ROUND))};
+    deck=L.slice(P.pos,P.pos+ROUND);
+    if(!deck.length){
+      app.innerHTML=`<div class="topbar"><button class="link back" id="back" aria-label="Back">←</button><div class="ttl">🃏 Flashcards ${helpBtn('flash')}</div><div></div></div>
+        <div class="qcard center"><div style="font-size:2.4rem">🌟</div><h3>You know every word in this deck for now</h3><p class="sub">Words come back in Today’s review when it is time to see them again.</p></div>
+        <button class="btn primary wide" id="restart">Go through the whole deck again</button><button class="btn ghost wide" id="hm">Home</button>`;
+      $('#back').onclick=home;$('#hm').onclick=home;
+      $('#restart').onclick=()=>{ST.fcPos[opt.kind]={sig,pass:1,pos:0,list:null};save('gk-settings',ST);flashcards(opt)};
+      return;
+    }
+  }
+  const seenR=new Set();
+  const markSeen=w=>{if(!R||seenR.has(w.lex+'|'+w.g))return;seenR.add(w.lex+'|'+w.g);R.P.pos=R.start+seenR.size;save('gk-settings',ST)};
+  const roundLine=()=>R?`${R.P.pass>1?'Words still to learn · ':''}Round ${R.round} of ${R.rounds} · cards ${R.start+1}–${R.start+deck.length} of ${R.n}`:null;
+  const fellNote=k=>`No new ${k==='noun'?'nouns':'verbs'} in your chapters, so these are from earlier chapters`;
   const kindName={starred:'⭐ Starred words',review:'Today’s review',noun:'Nouns',verb:'Verbs',prep:'Prepositions',adj:'Adjectives',other:'Little words',all:'All words'}[opt.kind];
   const F={queue:deck.slice(),known:0,total:deck.length,miss:{}};
   const back=w=>{
@@ -2108,8 +2135,9 @@ function flashcards(opt,deckIn){
     const w=F.queue[0],quick=ST.fcQuick!==false;
     app.innerHTML=`<div class="topbar"><button class="link back" id="back" aria-label="Back">←</button><div class="ttl">🃏 Flashcards · ${kindName} ${helpBtn('flash')}</div><div class="prog">${F.known} / ${F.total}</div></div>
       <div class="bar fcbar"><i style="width:${Math.round(100*F.known/F.total)}%;background:var(--green)"></i></div>
-      <div class="fctop"><span class="sub">${opt.kind==='review'?'due words first':chapterLabel()+' · most common first'}</span>
+      <div class="fctop"><span class="sub">${roundLine()||(opt.kind==='review'?'due words first':chapterLabel()+' · most common first')}</span>
         <label class="qtoggle"><input type="checkbox" id="qk" ${quick?'checked':''}> ⚡ Quick mode</label></div>
+      ${R&&R.fell?`<p class="sub center" style="margin:0 0 8px">ℹ️ ${fellNote(opt.kind)}.</p>`:''}
       <div class="fcard" id="fc"><button class="starb mini ${isStar(w)?'on':''}" data-star="${esc(w.lex+'|'+w.g)}" aria-label="Star this word">${isStar(w)?'⭐':'☆'}</button><div class="fcin">
         <div class="face front"><div class="gk fc-gk">${w.g}</div><div class="sub">${quick?'Not sure? Tap the card to see the meaning':'Tap to turn over'}</div></div>
         <div class="face back">${back(w)}</div></div></div>
@@ -2123,8 +2151,8 @@ function flashcards(opt,deckIn){
     $('#qk').onchange=e=>{ST.fcQuick=e.target.checked;save('gk-settings',ST);show()};
     const fc=$('#fc');let flipped=false;
     const showPara=()=>{const pb=$('#para');if(pb){pb.style.display='';pb.onclick=()=>openHint(wordParadigm(w))}};
-    const knew=()=>{record('Vocab · '+w.g,true);F.queue.shift();F.known++;show()};
-    const missed=()=>{record('Vocab · '+w.g,false);F.miss[w.lex]=(F.miss[w.lex]||0)+1;F.queue.shift();F.queue.splice(Math.min(3,F.queue.length),0,w)};
+    const knew=()=>{markSeen(w);record('Vocab · '+w.g,true);F.queue.shift();F.known++;show()};
+    const missed=()=>{markSeen(w);record('Vocab · '+w.g,false);F.miss[w.lex]=(F.miss[w.lex]||0)+1;F.queue.shift();F.queue.splice(Math.min(3,F.queue.length),0,w)};
     if(quick){
       $('#yes').onclick=knew;
       fc.onclick=()=>{
@@ -2155,13 +2183,14 @@ function flashcards(opt,deckIn){
     const hard=Object.entries(F.miss).sort((a,b)=>b[1]-a[1]);
     const hardWords=deck.filter(w=>F.miss[w.lex]);
     app.innerHTML=`<div class="topbar"><button class="link back" id="back" aria-label="Back">←</button><div class="ttl">🃏 Flashcards ${helpBtn('flash')}</div><div></div></div>
-      <div class="qcard center"><div style="font-size:2.4rem">🎉</div><h3>All ${F.total} cards done!</h3>${srsNextLine()?`<p class="sub">📅 ${srsNextLine()}</p>`:''}
+      <div class="qcard center"><div style="font-size:2.4rem">🎉</div><h3>${R?`Round ${R.round} done!`:`All ${F.total} cards done!`}</h3>${R?`<p class="sub">${R.start+deck.length<R.n?`${R.n-R.start-deck.length} cards left in this deck.`:R.P.pass>1?'That was the last round of words still to learn.':'That was the whole deck! Next time: only the words you are still learning.'}</p>`:''}${srsNextLine()?`<p class="sub">📅 ${srsNextLine()}</p>`:''}
       ${hard.length?`<p>${hard.length} word${hard.length>1?'s':''} needed another try:</p><p class="gk" style="font-size:1.25rem;line-height:1.8">${hard.slice(0,12).map(([l,n])=>`${l}${n>1?` <small>(${n}×)</small>`:''}`).join(' · ')}</p>`:'<p>You knew every one first time. 🌟</p>'}</div>
       ${hardWords.length?'<button class="btn primary wide" id="hard">Practise just the hard ones</button>':''}
-      <button class="btn wide" id="again">Go again (shuffled)</button>
+      ${roundKind?`<button class="btn ${hardWords.length?'':'primary '}wide" id="nextr">${R&&R.start+deck.length<R.n?'Next 20 →':deckIn?'Back to my deck →':'Carry on with the words still to learn →'}</button>`:'<button class="btn wide" id="again">Go again (shuffled)</button>'}
       <button class="btn ghost wide" id="hm">Home</button>`;
     $('#back').onclick=home;$('#hm').onclick=home;
-    $('#again').onclick=()=>flashcards(opt,shuffle(opt.kind==='review'?reviewDeck():flashDeck(opt.kind)));
+    if($('#again'))$('#again').onclick=()=>flashcards(opt,shuffle(opt.kind==='review'?reviewDeck().slice(0,20):flashDeck(opt.kind)));
+    if($('#nextr'))$('#nextr').onclick=()=>flashcards(opt);
     if($('#hard'))$('#hard').onclick=()=>flashcards(opt,hardWords);
   }
   if(!deck.length){app.innerHTML=opt.kind==='review'?'<div class="qcard center"><div style="font-size:2.4rem">✅</div><h3>Nothing due today</h3><p>Every word you know is resting. Come back tomorrow, or learn new words in another deck.</p></div><button class="btn wide" id="hm">Home</button>':'<p>No words match these settings.</p><button class="btn wide" id="hm">Home</button>';$('#hm').onclick=home;return}
@@ -4110,7 +4139,8 @@ const HELP={
   flash:{t:'Flashcards',b:`<p>The most common words come first.</p>
     <p><b>⚡ Quick mode (on):</b></p><ul><li>Know the meaning? Tap <b>✓ I know it</b> → next card.</li><li>Not sure? Tap the <b>card</b> to see the meaning. It counts as “still learning” and the card comes back in a moment.</li></ul>
     <p><b>Quick mode off:</b> turn the card over, then tap ✗ Still learning or ✓ I knew it.</p>
-    <p>In Learn mode, after turning a card you can tap <b>📖 Show the paradigm</b>.</p><p>At the end you can practise just the hard ones.</p>`},
+    <p>In Learn mode, after turning a card you can tap <b>📖 Show the paradigm</b>.</p>
+    <p><b>Rounds of 20:</b> each deck comes 20 cards at a time. You can stop whenever you like: next time the deck carries on where you stopped. After the whole deck, the next pass only has the words you are still learning.</p><p>At the end of a round you can practise just the hard ones.</p>`},
   gender:{t:'Gender Blitz',b:`<p>A noun appears. Tap <b>Masc</b>, <b>Fem</b> or <b>Neut</b> as fast as you can. Right → next word at once.</p>
     <p>Clues: -ος usually masculine (ὁ), -η / -α feminine (ἡ), -ον neuter (το).</p>
     <p><b>🔤 With endings</b> shows other cases (καρδιας, ἐργοις) — you must recognise the word.</p><p>In Test mode each word has a time limit (the shrinking bar).</p>`},
@@ -4240,7 +4270,7 @@ const GAMES={
   flash:{title:'Flashcards',icon:'🃏',desc:'Memorise vocabulary · most common words first',run:flashcards,
     choices:()=>[(()=>{const d=dueWords().length,n=reviewDeck().length;return {label:`📅 Today’s review${d?` — ${d} due`:''}`,sub:d?`${d} word${d>1?'s':''} to review, plus new words · words come back after 1, 3, 7, 16 days`:'New words, most common first · each word comes back just before you forget it',opt:{kind:'review'}}})(),
       ...(starredWords().length?[{label:`⭐ My starred words (${starredWords().length})`,sub:'The words you starred as hard',opt:{kind:'starred'}}]:[]),
-      {label:'Nouns',sub:'With article and gender on the back',opt:{kind:'noun'}},{label:'Verbs',sub:'Including contract and compound verbs',opt:{kind:'verb'}},
+      {label:'Nouns',sub:flashDeck('noun').fell?'No new nouns in your chapters · these are the nouns from earlier chapters':'With article and gender on the back',opt:{kind:'noun'}},{label:'Verbs',sub:flashDeck('verb').fell?'No new verbs in your chapters · these are the verbs from earlier chapters':'Including contract and compound verbs',opt:{kind:'verb'}},
       ...(flashDeck('adj').length?[{label:'Adjectives',sub:'Chapter 5 · ἀγαθος, ἁγιος, πολυς, μεγας…',opt:{kind:'adj'}}]:[]),
       ...(flashDeck('prep').length?[{label:'Prepositions',sub:'Each preposition with each case',opt:{kind:'prep'}}]:[]),
       ...(flashDeck('other').length?[{label:'Little words',sub:'ὁ, αὐτος, οὐ, and the conjunctions and time words',opt:{kind:'other'}}]:[]),
