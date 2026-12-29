@@ -2264,6 +2264,15 @@ const RAIN_KINDS={
         if(FORM_GENDERS[form]&&FORM_GENDERS[form].size===1)return {form,ok:new Set([n.g]),key:'Gender · '+n.lex,note:`<span class="gk">${form}</span> is from <span class="gk">${ART[n.g].sg[0]} ${n.lex}</span> — ${GEN[n.g]}`}}
       const n=pick(genderPool());return {form:n.lex,ok:new Set([n.g]),key:'Gender · '+n.lex,note:`<span class="gk">${ART[n.g].sg[0]} ${n.lex}</span> — ${GEN[n.g]}`}}}
 };
+function rainRetryQ(it,K){return {key:it.key,render(root,api){
+  root.innerHTML=`<p class="prompt">${esc(K.label)}</p><div class="gk big">${it.form}</div>
+    <div class="choices" style="display:grid;gap:8px;grid-template-columns:repeat(${K.cols||(K.buckets.length>4?3:K.buckets.length)},1fr)">${K.buckets.map(b=>`<button class="choice" data-v="${b.v}">${b.t}</button>`).join('')}</div><div class="fb"></div>`;
+  let done=false;
+  root.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{if(done)return;done=true;const ok=it.ok.has(b.dataset.v);
+    root.querySelectorAll('.choice').forEach(x=>{x.disabled=true;if(!ok&&it.ok.has(x.dataset.v))x.classList.add('missed')});b.classList.add(ok?'ok':'bad');
+    if(!ok)showFb(root,false,`<p>${it.note}</p>`,`<p>${it.note}</p>`);
+    api.finish(ok?1:0,1,ok?null:it.note.replace(/<[^>]+>/g,''),{okDelay:300,badDelay:2200,always:true})});
+}}}
 function rainGame(opt){
   clearTimers();stopSprint();removeDock();
   const K=RAIN_KINDS[opt.kind],test=!!opt.forceTest||ST.mode==='test',hwN=opt.hwN||0;
@@ -2304,6 +2313,7 @@ function rainGame(opt){
     }else{
       R.streak=0;R.lives--;
       SES.misses.push(d.it.note.replace(/<[^>]+>/g,'')+(v==null?' (landed)':''));
+      SES.missQ=SES.missQ||[];SES.missQ.push({q:rainRetryQ(d.it,K),long:d.it.note,miss:d.it.form+' — '+d.it.note.replace(/<[^>]+>/g,'')});
       document.querySelectorAll('.bucket').forEach(b=>{if(d.it.ok.has(b.dataset.v)){b.classList.add('hint');setTimeout(()=>b.classList.remove('hint'),900)}});
       say(false,(v==null?'⏱ Too slow! ':'✗ ')+d.it.note);
       box.classList.add('shake');setTimeout(()=>box.classList.remove('shake'),400);
@@ -3592,6 +3602,7 @@ const tagCount=tag=>HIST.filter(e=>e.g===tag&&Date.now()-e.t<WINDOW).length;
 // a game calls this when a wrong answer shows a known pattern; in Learn mode the coach speaks up from the 3rd time
 function slip(root,tag,ex){
   if(!TAG2M[tag])return;
+  if(SES&&SES.qHint)return;   // looked it up first: not a slip of memory
   HIST.push({t:Date.now(),g:tag,x:ex||''});saveHist();
   const m=TAG2M[tag],n=MISTAKES.filter(x=>x===m).flatMap(x=>x.tags).reduce((s,t)=>s+tagCount(t),0);
   if(!SES||SES.mode!=='learn'||n<3||!root)return;
@@ -4515,7 +4526,7 @@ function play(q){
     <div class="qcard" id="q"></div><div class="foot" id="foot"></div>`;
   $('#more').onclick=gameMenu;
   $('#back').onclick=()=>{if(SES.mode==='test'&&!SES.sprint)askConfirm('Leave the test?','Your score so far will be lost.','Leave test','Keep going',home);else home()};
-  let hintFn=null,finished=false;
+  let hintFn=null,finished=false;SES.qHint=false;
   const api={
     setHint(f){hintFn=f},
     finish(p,poss,miss,o={}){
@@ -4523,7 +4534,7 @@ function play(q){
       SES.pts+=p;SES.poss+=poss;
       {const tb=document.querySelector('#q > .tbar i');if(tb)tb.style.animationPlayState='paused'}
       if(miss)SES.misses.push(...[].concat(miss));
-      if(poss>0&&p<poss&&!SES.sprint){SES.missQ=SES.missQ||[];SES.missQ.push({q,long:SES.lastLong||'',miss:[].concat(miss||[]).join('; ')})}
+      if(poss>0&&p<poss){SES.missQ=SES.missQ||[];SES.missQ.push({q,long:SES.lastLong||'',miss:[].concat(miss||[]).join('; ')})}
       SES.lastLong='';
       if(!q.noAuto&&q.key)record(q.key,p===poss);
       $('#prog').textContent=progText();
@@ -4545,7 +4556,7 @@ function play(q){
       api.finish(0,1,'(too slow)',{badDelay:1600})},s2*1000)}
   if($('#auto'))$('#auto').onchange=e=>{ST.autoNextG=ST.autoNextG||{};ST.autoNextG[SES.game]=e.target.checked;save('gk-settings',ST);
     if(e.target.checked&&finished&&$('#nx')&&SES.poss&&!$('.fb.bad.show'))later(next,TEACHER.autoNextSeconds*1000)};
-  if($('#hint')){if(hintFn)$('#hint').onclick=()=>openHint(hintFn(),SES.game);else $('#hint').remove()}
+  if($('#hint')){if(hintFn)$('#hint').onclick=()=>{SES.qHint=true;openHint(hintFn(),SES.game)};else $('#hint').remove()}
   window.scrollTo(0,0);
 }
 
@@ -4577,8 +4588,8 @@ function scoreCard(){
     <div class="sc-code"><span>${esc(devTag())}</span><b>Check: ${code}</b></div>
     ${miss.length?`<div class="sc-miss"><b>To review:</b><ul class="gk">${miss.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>${SES.misses.length>miss.length?`<span class="sub">…and ${SES.misses.length-miss.length} more</span>`:''}</div>`:''}
   </div>
-  ${(SES.missQ||[]).length&&SES.game!=='rain'?`<button class="btn primary wide" id="retry">🔁 Retry my mistakes (${SES.missQ.length})</button>
-    <details class="mist scx"><summary><b>See why — the explanations</b></summary>${SES.missQ.map(m=>`<div class="scx-i"><div class="gk scx-m">✗ ${esc(m.miss)}</div><div class="scx-l">${m.long||''}</div></div>`).join('')}</details>`:''}
+  ${(SES.missQ||[]).length?`<button class="btn primary wide" id="retry">🔁 Retry my mistakes (${SES.missQ.length})</button>`:''}
+  ${(SES.missQ||[]).length&&SES.game!=='rain'?`<details class="mist scx"><summary><b>See why — the explanations</b></summary>${SES.missQ.map(m=>`<div class="scx-i"><div class="gk scx-m">✗ ${esc(m.miss)}</div><div class="scx-l">${m.long||''}</div></div>`).join('')}</details>`:''}
   <button class="btn primary wide" id="share">📤 Share score card</button>
   <p class="center sub" id="sharemsg">${SES.mode==='test'?'Send it to your teacher — or take a screenshot.':''}</p>
   <button class="link copytxt" id="copytxt">📋 Copy the result as text</button>
@@ -5168,12 +5179,17 @@ function tSuggest(B,r,U){const toks=normName(r.name)?String(r.name).toLowerCase(
     const w=toks.filter(t=>nt.some(x=>x.startsWith(t)||t.startsWith(x))).length;if(w){sc+=w*10;why.push('name starts the same')}
     if(U[n]&&U[n]===r.dev){sc+=100;why.push('usually sends from this phone')}
     return {n,sc,why:why.join(' · ')}}).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,3)}
-/* weak spots: slips in homework results + the latest coach report each student sent */
+/* weak spots: the latest coach report a student sent (it already includes their homework slips up to then),
+   plus slips from homework results made after that report. No report: homework slips only. */
+const tWhenT=(w,fb)=>{const m=String(w||'').match(/(\d{1,2}) ([A-Za-z]{3})\w*,? (\d{4}),? (\d{1,2})[:.](\d{2})\s*([ap])\.?m/i);
+  if(!m)return fb||0;const M='janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[2].toLowerCase())/3;let h=+m[4]%12;if(m[6].toLowerCase()==='p')h+=12;
+  return new Date(+m[3],M,+m[1],h,+m[5]).getTime()};
 function tSlips(B,name){
-  const c={};
-  for(const r of B.results)if(r.ok&&r.kind==='hw'&&tWho(B,r)===name)for(const [id,n] of r.slips||[]){c[id]=c[id]||{n:0,hw:0,coach:0};c[id].n+=n;c[id].hw+=n}
-  const rep=B.coach.filter(r=>r.ok&&tWho(B,r)===name).sort((a,b)=>b.at-a.at)[0];
-  if(rep)for(const [id,n] of rep.items){c[id]=c[id]||{n:0,hw:0,coach:0};c[id].n+=n;c[id].coach+=n}
+  const c={},add=(id,n,src)=>{c[id]=c[id]||{n:0,hw:0,coach:0};c[id].n+=n;c[id][src]+=n};
+  const rep=B.coach.filter(r=>r.ok&&tWho(B,r)===name).sort((a,b)=>tWhenT(b.when,b.at)-tWhenT(a.when,a.at))[0];
+  const after=rep?tWhenT(rep.when,rep.at):-1;
+  if(rep)for(const [id,n] of rep.items)add(id,n,'coach');
+  for(const r of B.results)if(r.ok&&r.kind==='hw'&&tWho(B,r)===name&&tWhenT(r.when,r.at)>after)for(const [id,n] of r.slips||[])add(id,n,'hw');
   return {list:Object.entries(c).filter(([,x])=>x.n>=2).sort((a,b)=>b[1].n-a[1].n),rep};
 }
 
