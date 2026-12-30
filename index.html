@@ -756,6 +756,8 @@ body.demo .tabbar{display:none!important}
 
 .t3setnote{margin:-6px 0 0 115px;font-size:.85rem}
 .t3box select{flex:1;min-width:0;max-width:250px}
+
+.t3bkwarn{display:flex;align-items:center;gap:10px;margin-left:18px;padding:5px 6px 5px 12px;border-radius:10px;background:#fbeee6;border:1px solid #e8c3ad;color:var(--terra);font-weight:600;font-size:.92rem}.t3bkwarn .btn{min-height:0;padding:6px 12px;font-size:.88rem}.t3bkwarn .link{font-size:.88rem}
 </style>
 </head>
 <body>
@@ -5469,6 +5471,7 @@ function tRender(){
   const rail=[['hw','Homework'],['res','Results'],['cls','Class and batches']].map(([k,l])=>`<button class="${k===sec?'on':''}" data-a="tsec" data-s="${k}" aria-label="${l}" data-tip="${l}">${TI[k]}</button>`).join('');
   app.innerHTML=`<div class="t3" id="t3">
     <header class="t3h"><span class="t3logo">ΑΩ</span><b>Teacher screen</b><span class="t3sub">· ${esc(B.name)}</span>
+      ${(bd===null||bd>7)&&!TU.bkLater&&tHasData(T)?`<span class="t3bkwarn">💾 ${bd===null?'No backup yet':`No backup for ${bd} days`}<button class="btn primary" data-a="tbkdl">⬇ Download backup</button><button class="link" data-a="tbklater">Later</button></span>`:''}
       <button class="t3btn" data-a="tback" style="margin-left:auto">← Back to the student app</button></header>
     <div class="t3b">
       <nav class="t3rail" aria-label="Teacher sections">${rail}
@@ -5897,6 +5900,10 @@ TA.cremove=el=>{const B=tBatch(),n=el.dataset.n,prevS=B.students.slice(),prevI=B
   B.ignored=[...new Set(B.ignored.concat(mine))];tSave();
   TU.side=null;TU.stu=null;TU.msg=`Removed “${esc(n)}” from this batch.`;
   TU.undo=()=>{B.students=prevS;B.ignored=prevI;tSave();TU.msg='';TU.undo=null};tRender()};
+
+/* the backup reminder: only when there is something to lose (results, homework or a class list) */
+function tHasData(T){return Object.values(T.batches||{}).some(b=>(b.results||[]).length||(b.hw||[]).length||(b.students||[]).length)}
+TA.tbklater=()=>{TU.bkLater=true;tRender()};
 
 /* ================= VIDEOS (setup guide + app tour) =================
    Each video is a self-contained page (made from explainer/setup.html and explainer/how-to-use.html),
