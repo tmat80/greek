@@ -1,7 +1,7 @@
 /* Greek Games — offline support.
    The page itself: network first (so a new version you upload reaches students as soon as they are online),
    falling back to the saved copy when offline. Fonts and icons: saved copy first. */
-const CACHE='greek-games-v9';
+const CACHE='greek-games-v10';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
