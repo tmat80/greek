@@ -905,6 +905,13 @@ NOUNS.push(
 const isTrap=n=>n.d==='o_f'||n.d==='ma_eta'||n.d==='ma_alpha'||n.d==='ma_ou';
 const trapNote=n=>n.d==='o_f'?`<span class="gk">${n.lex}</span> ends like <span class="gk">λογος</span> but is <b>feminine</b> (one of three: ὁδος, ἐρημος, Αἰγυπτος).`
   :`<span class="gk">${n.lex}</span> ends like ${n.d==='ma_eta'?'<span class="gk">ἀρχη</span>':'<span class="gk">ἡμερα</span>'} but is <b>masculine</b> (like ${n.d==='ma_eta'?'προφητης, μαθητης':'Ἰουδας, Βαρναβας'}).`;
+// ---- Chapter 9: four more neuter nouns
+NOUNS.push(
+  N('ἀρνιον','ἀρνι','o_n','n',9,1,['lamb','lambs']),
+  N('δενδρον','δενδρ','o_n','n',9,0,['tree','trees']),
+  N('μυστηριον','μυστηρι','o_n','n',9,0,['mystery','mysteries']),
+  N('ποτηριον','ποτηρι','o_n','n',9,1,['cup','cups'])
+);
 const NBY=Object.fromEntries(NOUNS.map(n=>[n.lex,n]));
 // what kind of thing each noun is — used to build sensible preposition phrases
 const NKIND={place:['οἰκος','οἰκια','ἱερον','πλοιον','θαλασσα','οὐρανος','γη','κοσμος','συναγωγη','τοπος','Γαλιλαια','ἐρημος','Αἰγυπτος'],time:['ἡμερα','ὡρα','σαββατον','καιρος'],
@@ -948,6 +955,24 @@ PREPS.forEach(p=>{if(p.pic==='')p.pic=null});
 const prepsOn=()=>PREPS.filter(p=>chUpTo(p.ch));
 const CI={gen:1,dat:2,acc:3};
 const PRON={m:{lex:'αὐτος',stem:'αὐτ',d:'o_m',g:'m'},f:{lex:'αὐτη',stem:'αὐτ',d:'eta',g:'f'},n:{lex:'αὐτο',stem:'αὐτ',d:'pron_n',g:'n'}};
+// ---- Chapter 9 pronouns (Duff 9.1–9.3)
+const DEM_OUTOS={m:{sg:['οὑτος','τουτου','τουτῳ','τουτον'],pl:['οὑτοι','τουτων','τουτοις','τουτους']},
+  f:{sg:['αὑτη','ταυτης','ταυτῃ','ταυτην'],pl:['αὑται','τουτων','ταυταις','ταυτας']},
+  n:{sg:['τουτο','τουτου','τουτῳ','τουτο'],pl:['ταυτα','τουτων','τουτοις','ταυτα']}};
+const EKEIN={m:{stem:'ἐκειν',d:'o_m',g:'m'},f:{stem:'ἐκειν',d:'eta',g:'f'},n:{stem:'ἐκειν',d:'pron_n',g:'n'}};
+const REFL={m:{stem:'ἑαυτ',d:'o_m',g:'m'},f:{stem:'ἑαυτ',d:'eta',g:'f'},n:{stem:'ἑαυτ',d:'pron_n',g:'n'}};
+const PERS_F={'ἐγω':{sg:['ἐγω','ἐμου','ἐμοι','ἐμε'],pl:['ἡμεις','ἡμων','ἡμιν','ἡμας'],alt:{sg:[[],['μου'],['μοι'],['με']],pl:[[],[],[],[]]},
+    en:{sg:['I','of me, my','to / for me','me'],pl:['we','of us, our','to / for us','us']}},
+  'συ':{sg:['συ','σου','σοι','σε'],pl:['ὑμεις','ὑμων','ὑμιν','ὑμας'],en:{sg:['you','of you, your','to / for you','you'],pl:['you (pl)','of you, your (pl)','to / for you (pl)','you (pl)']}}};
+// a form of οὑτος, ἐκεινος, αὐτος or ὁλος
+const demForm=(w,g,c,num)=>w==='οὑτος'?DEM_OUTOS[g][num][c]:w==='ἐκεινος'?EKEIN[g].stem+DECL[EKEIN[g].d][num][c]
+  :w==='αὐτος'?PRON[g].stem+DECL[PRON[g].d][num][c]:w==='ὁλος'?'ὁλ'+DECL[g==='m'?'o_m':g==='n'?'o_n':'eta'][num][c]:'';
+const DEM_WHO={m:['man','men'],f:['woman','women'],n:['thing','things']};
+const demEn=(w,g,c,num)=>`${c===1?'of ':c===2?'to / for ':''}${w==='οὑτος'?(num==='pl'?'these':'this'):(num==='pl'?'those':'that')} (${DEM_WHO[g][num==='pl'?1:0]})`;
+const demTitle=w=>w==='οὑτος'?'οὑτος αὑτη τουτο':'ἐκεινος ἐκεινη ἐκεινο';
+const demTable=w=>gTable((g,num,c)=>w==='ἐκεινος'?`ἐκειν<span class="end">${DECL[EKEIN[g].d][num][c]}</span>`:demForm(w,g,c,num));
+const persTable=p=>{const E=PERS_F[p];return `<table class="pt"><tr><th></th><th>Singular</th><th>Plural</th></tr>${CO.map(c=>`<tr><th>${CASES[c]}</th>${['sg','pl'].map(num=>`<td><span class="gk">${E[num][c]}${E.alt&&E.alt[num][c].length?' / '+E.alt[num][c].join(' / '):''}</span><br><small>${E.en[num][c]}</small></td>`).join('')}</tr>`).join('')}</table>`};
+const reflTable=()=>{const RC=[3,1,2];return ['sg','pl'].map(num=>`<table class="pt"><tr><th>${num==='sg'?'Singular':'Plural'}</th><th>Masc</th><th>Fem</th><th>Neut</th></tr>${RC.map(c=>`<tr><th>${CASES[c]}</th>${[...'mfn'].map(g=>`<td class="gk">ἑαυτ<span class="end">${DECL[REFL[g].d][num][c]}</span></td>`).join('')}</tr>`).join('')}</table>`).join('')};
 const PRON_EN={
   m:{sg:['he','of him / his','to him','him'],pl:['they','of them / their','to them','them']},
   f:{sg:['she','of her / her','to her','her'],pl:['they','of them / their','to them','them']},
@@ -1073,6 +1098,8 @@ VERBS.push(
   V('ῥυομαι','ῥυ','m',8,['rescue','rescues','rescued','rescuing'],['H'],{fut:'ῥυσ',impf:'ἐρυ',aor:'ἐρυσ',augEnd:1})
 );
 const VBY=Object.fromEntries(VERBS.map(v=>[v.lex,v]));
+[['βλεπω',['ἀρνιον','δενδρον']],['ἐχω',['ποτηριον','ἀρνιον']],['λαμβανω',['ποτηριον']],['δεχομαι',['ποτηριον']],['λαλεω',['μυστηριον']],['ἀποκαλυπτω',['μυστηριον']]]
+  .forEach(([l,o])=>{const v=VBY[l];if(v)o.forEach(x=>{if(!v.obj.includes(x))v.obj.push(x)})});
 const depPool=()=>{const p=verbPool().filter(isDep);return p.length?p:VERBS.filter(isDep)};
 // εἰμι (Ch 5) — its own pattern. No accents: 2nd sg εἶ is written εἰ (same letters as εἰ “if”).
 const EIMI8={fut:{forms:['ἐσομαι','ἐσῃ','ἐσται','ἐσομεθα','ἐσεσθε','ἐσονται'],en:['I will be','you (sg) will be','he/she/it will be','we will be','you (pl) will be','they will be']},
@@ -1527,6 +1554,14 @@ function genDialsNoun(){
         (parses.length>1?`<p class="tip">💡 An adjective has all three genders, so the same form can fit more than one. In a sentence, the noun it agrees with decides.</p>`:'')+
         (a.two&&g==='f'?'<p class="tip">αἰωνιος uses the masculine endings for feminine nouns too.</p>':'')});
   }
+  if(chOK(9)&&Math.random()<0.3){
+    const w=pick(['οὑτος','ἐκεινος']),g=pick(['m','f','n']),num=pick(['sg','pl']),c=rand(4),form=demForm(w,g,c,num);
+    const parses=[];for(const g2 of 'mfn')for(const n2 of ['sg','pl'])for(const c2 of CO)if(demForm(w,g2,c2,n2)===form)parses.push({c:c2,num:n2,g:g2});
+    return dialsQ({word:w+':'+form,display:form,parses:parses.map(toP),rows:NOUN_ROWS,key:'Pronouns · '+w,sub:`a form of <span class="gk">${demTitle(w)}</span> (${w==='οὑτος'?'this':'that'})`,
+      hint:()=>`<h3>${demTitle(w)}</h3>`+demTable(w),
+      explain:()=>`<ul>${parses.map(p=>`<li>${plabel(p.c,p.num,p.g)} → “${demEn(w,p.g,p.c,p.num)}”</li>`).join('')}</ul>`+(parses.length>1?`<p class="tip">💡 More than one answer is possible — context decides.</p>`:'')+
+        (w==='οὑτος'&&/^(αὑτ|οὑτ)/.test(form)?`<p class="tip">No τ here: οὑτος, αὑτη, οὑτοι, αὑται start with a rough breathing instead.${form==='αὑτη'?' Don’t confuse αὑτη (this) with αὐτη (she).':''}</p>`:'')});
+  }
   if(chOK(3)&&Math.random()<0.25){
     const g=pick(['m','f','n']),num=pick(['sg','pl']),c=rand(4),form=nform(PRON[g],c,num);
     const parses=[];for(const g2 of 'mfn')for(const n2 of ['sg','pl'])for(const c2 of CO)if(nform(PRON[g2],c2,n2)===form)parses.push({c:c2,num:n2,g:g2});
@@ -1810,6 +1845,7 @@ const GL={
   'ἀρχομαι':'I begin','ἀσπαζομαι':'I greet','δεχομαι':'I receive','ἐργαζομαι':'I work','εὐαγγελιζομαι':'I proclaim good news','λογιζομαι':'I calculate, consider',
   'προσευχομαι':'I pray','προσκαλεομαι':'I summon','ῥυομαι':'I rescue',
   'Ἡρῳδης':'Herod','Ἰωαννης':'John','μαθητης':'disciple','προφητης':'prophet','στρατιωτης':'soldier','ὑπηρετης':'servant',
+  'ἀρνιον':'lamb, sheep','δενδρον':'tree','μυστηριον':'mystery, secret','ποτηριον':'cup',
   'Βαρναβας':'Barnabas','Ἰουδας':'Judah, Judas','Σατανας':'Satan','Ἠλιας':'Elijah','Αἰγυπτος':'Egypt','ἐρημος':'wilderness, desolate land','ὁδος':'way, road'
 };
 const VOCAB=[
@@ -1837,6 +1873,37 @@ const VOCAB=[
   {lex:'δει',g:'δει',gl:'it is necessary',ch:7,star:1,cat:'x',info:'impersonal verb (only “it …”) · + infinitive: δει λυειν = it is necessary to untie'},
   {lex:'ἐξεστι',g:'ἐξεστι(ν)',gl:'it is permitted',ch:7,star:0,cat:'x',info:'impersonal verb · + infinitive'}
 ];
+// Chapter 9 (Duff p. 107–108): sixteen pronouns or personal adjectives, twelve conjunctions
+VOCAB.push(...[
+  ['ἀλληλος','ἀλληλος','each other, one another',1,'x','pronoun · never nominative: ἀλληλων, ἀλληλοις, ἀλληλους · declines like ἐκεινος'],
+  ['ἀλλος','ἀλλος ἀλλη ἀλλο','other',1,'a','adjective · declines like ἐκεινος (neuter ἀλλο) · normal position: οἱ ἀλλοι μαθηται · with accents, ἄλλα (other things) ≠ ἀλλά (but)'],
+  ['ἑαυτος','ἑαυτον','himself, herself, itself (reflexive)',1,'x','reflexive pronoun · declines like αὐτος · no nominative · plural ἑαυτων, ἑαυτοις, ἑαυτους = ourselves, yourselves, themselves'],
+  ['ἐγω','ἐγω, ἡμεις','I, we',1,'x','pronoun · ἐμε or με, ἐμου or μου, ἐμοι or μοι · the nominative only for emphasis'],
+  ['ἐκεινος','ἐκεινος ἐκεινη ἐκεινο','that (pl. those)',1,'x','pronoun or adjective · with the article, outside it: ἐκεινος ὁ ἀνθρωπος = that man'],
+  ['ἐμαυτος','ἐμαυτον','myself',0,'x','reflexive pronoun · declines like αὐτος · no nominative'],
+  ['ἐμος','ἐμος ἐμη ἐμον','my, mine',0,'a','possessive adjective · like ἀγαθος · with the article: ὁ ἐμος λογος'],
+  ['κἀγω','κἀγω','and I (= και + ἐγω)',1,'x','και + ἐγω run together'],
+  ['ὁλος','ὁλος ὁλη ὁλον','whole, entire',1,'a','adjective · like ἀγαθος, but placed like οὑτος: ὁλος ὁ ὀχλος = the whole crowd'],
+  ['οὑτος','οὑτος αὑτη τουτο','this (pl. these)',1,'x','pronoun or adjective · with the article, outside it: οὑτος ὁ ἀδελφος = this brother · αὑτη (this) ≠ αὐτη (she)'],
+  ['ποιος','ποιος ποια ποιον','of what kind?',0,'a','question word'],
+  ['ποσος','ποσος ποση ποσον','how great? how much?',0,'a','question word'],
+  ['σεαυτος','σεαυτον','yourself',1,'x','reflexive pronoun · declines like αὐτος · no nominative'],
+  ['σος','σος ση σον','your, yours (sg)',0,'a','possessive adjective · like ἀγαθος · with the article: ὁ σος λογος'],
+  ['συ','συ, ὑμεις','you (sg), you (pl)',1,'x','pronoun · σε, σου, σοι · ὑμας, ὑμων, ὑμιν · the nominative only for emphasis'],
+  ['τοιουτος','τοιουτος τοιαυτη τοιουτο','of such a kind, such',0,'a','adjective'],
+  ['ἀρα','ἀρα','so',0,'x','conjunction · “timid”: never first in its clause'],
+  ['γαρ','γαρ','because, for',1,'x','conjunction · “timid”: never first in its clause'],
+  ['γε','γε','indeed',0,'x','conjunction · “timid”: never first in its clause'],
+  ['δε','δε','but',1,'x','conjunction · “timid” · a weak “but”, often left untranslated · ὁ δε = and he (a new subject)'],
+  ['διο','διο','therefore',1,'x','conjunction'],
+  ['διοτι','διοτι','because',0,'x','conjunction'],
+  ['εἰτε','εἰτε','if',1,'x','conjunction · εἰτε … εἰτε = if … if, whether … or'],
+  ['ἐπει','ἐπει','since',0,'x','conjunction'],
+  ['μεν','μεν','on the one hand',1,'x','conjunction · “timid” · μεν … δε = on the one hand … on the other · οἱ μεν … οἱ δε = some … others'],
+  ['μηποτε','μηποτε','never',0,'x','conjunction'],
+  ['οὐν','οὐν','therefore, consequently',1,'x','conjunction · “timid”: never first in its clause'],
+  ['τε','τε','and',1,'x','conjunction · “timid” · τε … και = both … and']
+].map(([lex,g,gl,star,cat,info])=>({lex,g,gl,ch:9,star,cat,info})));
 {const j=VOCAB.find(w=>w.lex==='Ἰωαννης');if(j)j.info='<span class="gk">ὁ Ἰωαννης</span> (also spelled Ἰωανης) · masculine, like προφητης'}
 const STOPW=new Set(['i','the','a','an','in','of','as','later','being','have','he','she','it','they']);
 const toks=s=>new Set(s.toLowerCase().replace(/[^a-z ]/g,' ').split(/\s+/).filter(w=>w&&!STOPW.has(w)));
@@ -2058,7 +2125,13 @@ const PARAS=[
   {id:'eimi_fut',label:'εἰμι: future',sub:'ἐσομαι · ἐσῃ · ἐσται…',ch:8,eimi:'fut'},
   {id:'eimi_impf',label:'εἰμι: imperfect',sub:'ἠμην · ἠς · ἠν…',ch:8,eimi:'impf'},
   {id:'ma_eta',label:'Masculine nouns like προφητης',sub:'προφητης, μαθητης',ch:8,d:'ma_eta'},
-  {id:'o_f',label:'Feminine nouns like λογος',sub:'ὁδος',ch:8,d:'o_f'}
+  {id:'o_f',label:'Feminine nouns like λογος',sub:'ὁδος',ch:8,d:'o_f'},
+  // ---- Chapter 9
+  {id:'outos',label:'οὑτος (this)',sub:'οὑτος αὑτη τουτο',ch:9,dem:'οὑτος'},
+  {id:'ekeinos',label:'ἐκεινος (that)',sub:'ἐκεινος ἐκεινη ἐκεινο',ch:9,dem:'ἐκεινος'},
+  {id:'ego',label:'ἐγω, ἡμεις (I, we)',sub:'ἐγω · ἐμε or με…',ch:9,pers:'ἐγω'},
+  {id:'su',label:'συ, ὑμεις (you)',sub:'συ · σε · σου…',ch:9,pers:'συ'},
+  {id:'heauton',label:'ἑαυτον (himself, herself, itself)',sub:'no nominative',ch:9,refl:1}
 ];
 // which verbs a table takes: 'any' = any normal verb, 'dep' = any deponent verb
 const vtOK=(P,x)=>P.vt==='any'?!isDep(x):P.vt==='dep'?isDep(x):x.type===P.vt;
@@ -2114,6 +2187,28 @@ function genPara(){
     const ans=uniq(cells.map(x=>x.ans));
     tiles=[...ans,...shuffle(NOUN_ENDS.filter(e=>!ans.includes(e))).slice(0,2)];
     hint=()=>`<h3>${adjTitle(a)}</h3>`+adjTable(a)+(a.fd==='alpha'?'<p class="sub">After ε, ι or ρ the feminine singular has α, not η (like ἡμερα).</p>':'');
+  }else if(P.dem){
+    const w=P.dem,full=w==='οὑτος';word=w;dash=!full;
+    title=`<span class="gk">${demTitle(w)}</span> <span class="sub">· ${full?'this, these':'that, those'}</span>`;
+    tables=['Singular','Plural'].map(t=>({title:t,cols:['Masc','Fem','Neut'],rows:CO.map(c=>CASES[c])}));
+    ['sg','pl'].forEach((num,t)=>[...'mfn'].forEach((g,k)=>CO.forEach((c,r)=>{const f=demForm(w,g,c,num);
+      cells.push({t,r,k,art:'',pre:full?'':'ἐκειν',ans:full?f:f.slice('ἐκειν'.length),key:'Pronouns · '+w,lbl:`${CASEN[c]} ${NUMN[num]} ${GEN[g]}`,c,num,g})})));
+    const ans=uniq(cells.map(x=>x.ans));tiles=full?[...ans,'αὐτη','ταυτου','τουτη']:[...ans,'ον','ᾳ'];
+    hint=()=>`<h3>${demTitle(w)}</h3>`+demTable(w)+(full?'<p class="sub">τ in most forms, but a rough breathing in οὑτος, αὑτη, οὑτοι, αὑται. ου before an ο sound in the ending, αυ before η or α.</p>':'<p class="sub">Like αὐτος: neuter ἐκεινο (not -ον).</p>');
+  }else if(P.pers){
+    const E=PERS_F[P.pers];word=P.pers;dash=false;
+    title=`<span class="gk">${P.pers==='ἐγω'?'ἐγω, ἡμεις':'συ, ὑμεις'}</span> <span class="sub">· ${P.pers==='ἐγω'?'I, we':'you (sg), you (pl)'}</span>`;
+    tables=[{cols:['Singular','Plural'],rows:CO.map(c=>CASES[c])}];
+    ['sg','pl'].forEach((num,k)=>CO.forEach((c,r)=>cells.push({t:0,r,k,art:'',pre:'',ans:E[num][c],alt:E.alt?E.alt[num][c]:[],key:'Pronouns · '+P.pers,lbl:`${CASEN[c]} ${NUMN[num]} — ${E.en[num][c]}`,c,num})));
+    tiles=[...E.sg,...E.pl,...(E.alt?E.alt.sg.flat():[]),...(P.pers==='ἐγω'?['ὑμεις','σου']:['ἡμεις','μου'])];
+    hint=()=>`<h3>${P.pers==='ἐγω'?'ἐγω, ἡμεις':'συ, ὑμεις'}</h3>`+persTable(P.pers)+'<p class="sub">The nominative is used only for emphasis: λυομεν already means “we untie”.</p>';
+  }else if(P.refl){
+    word='ἑαυτος';const RC=[3,1,2];
+    title='<span class="gk">ἑαυτον ἑαυτην ἑαυτο</span> <span class="sub">· himself, herself, itself · themselves</span>';
+    tables=['Singular','Plural'].map(t=>({title:t,cols:['Masc','Fem','Neut'],rows:RC.map(c=>CASES[c])}));
+    ['sg','pl'].forEach((num,t)=>[...'mfn'].forEach((g,k)=>RC.forEach((c,r)=>cells.push({t,r,k,art:'',pre:'ἑαυτ',ans:DECL[REFL[g].d][num][c],key:'Pronouns · ἑαυτος',lbl:`${CASEN[c]} ${NUMN[num]} ${GEN[g]}`,c,num,g}))));
+    const ans=uniq(cells.map(x=>x.ans));tiles=[...ans,'ος','η','οι'];
+    hint=()=>'<h3>ἑαυτον — reflexive</h3>'+reflTable()+'<p class="sub">No nominative: “himself” can’t be the subject. ἐμαυτον (myself) and σεαυτον (yourself) go the same way; the plural ἑαυτων, ἑαυτοις, ἑαυτους also means ourselves, yourselves.</p>';
   }else if(P.eimi){
     const E=EIMI8[P.eimi];word='εἰμι';dash=false;
     title=`<span class="gk">εἰμι</span> <span class="sub">· ${P.eimi==='fut'?'future · I will be':'imperfect · I was'}</span>`;
@@ -2220,6 +2315,8 @@ function genPara(){
 
 /* ================= GAME: FLASHCARDS (most frequent first) ================= */
 // How often each word occurs in the NT (the numbers in brackets in Duff's vocab lists)
+const FREQ9={'ἀλληλος':100,'ἀλλος':155,'ἑαυτος':319,'ἐγω':2666,'ἐκεινος':265,'ἐμαυτος':37,'ἐμος':76,'κἀγω':84,'ὁλος':109,'οὑτος':1387,'ποιος':33,'ποσος':27,'σεαυτος':43,'σος':27,'συ':2907,'τοιουτος':57,
+  'ἀρα':49,'γαρ':1041,'γε':25,'δε':2792,'διο':53,'διοτι':23,'εἰτε':65,'ἐπει':26,'μεν':179,'μηποτε':25,'οὐν':499,'τε':215,'ἀρνιον':30,'δενδρον':25,'μυστηριον':28,'ποτηριον':31};
 const FREQ8={'ἐρχομαι':634,'ἀπερχομαι':117,'διερχομαι':43,'εἰσερχομαι':194,'ἐξερχομαι':218,'παρερχομαι':29,'προσερχομαι':86,'συνερχομαι':30,'ἁπτομαι':39,
   'ἀρνεομαι':33,'ἀρχομαι':86,'ἀσπαζομαι':59,'δεχομαι':56,'ἐργαζομαι':41,'εὐαγγελιζομαι':54,'λογιζομαι':40,'προσευχομαι':85,'προσκαλεομαι':29,'ῥυομαι':17,
   'Ἡρῳδης':43,'Ἰωαννης':135,'μαθητης':261,'προφητης':144,'στρατιωτης':26,'ὑπηρετης':20,'Βαρναβας':28,'Ἰουδας':44,'Σατανας':36,'Ἠλιας':29,'Αἰγυπτος':25,'ἐρημος':48,'ὁδος':101};
@@ -2244,7 +2341,7 @@ const FREQ={'ἀγω':67,'ἀκουω':428,'βαλλω':122,'βλεπω':133,'δ
   'δικαιοσυνη':92,'ἐντολη':67,'ἐξουσια':102,'παραβολη':50,'παρρησια':31,'χαρα':59,'ἀποστολος':80,'θανατος':120,'ὀφθαλμος':100,'Φαρισαιος':98,
   'θηριον':46,'ἱματιον':60,'μνημειον':40,'προβατον':39,'μη':1042,'μηδε':56,'μηκετι':22,'μητε':34,'ἀκολουθεω':90,'ἀναγω':23,'δεω':43,'δοκεω':62,
   'ἐλεεω':29,'θελω':208,'θεωρεω':58,'καταργεω':27,'μαρτυρεω':76,'μελλω':109,'μετανοεω':34,'δει':101,'ἐξεστι':31,'ὀπισω':35};
-Object.assign(FREQ,FREQ8);
+Object.assign(FREQ,FREQ8,FREQ9);
 function flashDeck(kind){
   const isK=w=>kind==='all'||(kind==='noun'?(w.cat==='n'||w.cat==='name'):kind==='prep'?w.cat==='prep':kind==='adj'?w.cat==='a':kind==='other'?w.cat==='x':w.cat==='v');
   let d=vocabPool().filter(isK);
@@ -3130,7 +3227,45 @@ function genAgree(){
 /* --- Attributive or predicative? (Duff 5.2, 5.4, 5.8) --- */
 const COMPL=[['υἱος','κυριος','The son is lord','The lord is the son'],['δουλος','ἀδελφος','The slave is a brother','The brother is a slave'],
   ['λογος','νομος','The word is law','The law is the word'],['ἀνθρωπος','δουλος','The man is a slave','The slave is the man']];
+const WHOLE_N=['ὀχλος','κοσμος','οἰκος','οἰκια','γη','ἡμερα','θαλασσα','λαος','ἐκκλησια','συναγωγη','νομος','βιβλιον','ἱερον','πλοιον','ἐρημος'];
+function genPosMean(){
+  const pool0=nounPool().filter(n=>!n.noThe&&n.d!=='iesous'),pool=pool0.length?pool0:NOUNS.filter(x=>!x.noThe&&chUpTo(x.ch));
+  const n=pick(pool),kinds=['this','that','same','self','self'];if(WHOLE_N.includes(n.lex))kinds.push('whole','whole');
+  const k=pick(kinds),num=k==='whole'||n.sgOnly?'sg':pick(nums(n)),c=pick(CO),g=n.g,art=ART[g][num][c],nf=nform(n,c,num),after=Math.random()<0.4;
+  const D=w=>demForm(w,g,c,num);
+  const gk=k==='this'?(after?`${art} ${nf} ${D('οὑτος')}`:`${D('οὑτος')} ${art} ${nf}`):k==='that'?(after?`${art} ${nf} ${D('ἐκεινος')}`:`${D('ἐκεινος')} ${art} ${nf}`)
+    :k==='same'?`${art} ${D('αὐτος')} ${nf}`:k==='self'?(after?`${art} ${nf} ${D('αὐτος')}`:`${D('αὐτος')} ${art} ${nf}`):`${D('ὁλος')} ${art} ${nf}`;
+  const w0=num==='pl'?n.en[1]:n.en[0],selfW=num==='pl'?'themselves':!n.who||GROUPS.includes(n.lex)?'itself':g==='f'?'herself':'himself';
+  const EN={this:`${num==='pl'?'these':'this'} ${w0}`,that:`${num==='pl'?'those':'that'} ${w0}`,same:`the same ${w0}`,self:`the ${w0} ${selfW}`,whole:`the whole ${w0}`};
+  const pre=c===1?'of ':c===2?'to / for ':'',right=pre+EN[k];
+  const others=['this','that','same','self','whole'].filter(x=>x!==k&&(x!=='whole'||num==='sg'));
+  // the classic slip first: “same” ↔ “himself”
+  const ds=(k==='same'?['self']:k==='self'?['same']:[]).concat(shuffle(others.filter(x=>!(k==='same'&&x==='self')&&!(k==='self'&&x==='same'))));
+  const opts=shuffle([right,...uniq(ds).slice(0,3).map(x=>pre+EN[x])]);
+  const WHY={this:`<span class="gk">${D('οὑτος')}</span> (this) stands outside the article and noun — the predicative position — but it still just means “this”. It never goes between the article and the noun.`,
+    that:`<span class="gk">${D('ἐκεινος')}</span> (that) stands outside the article and noun — the predicative position — but it still just means “that”.`,
+    same:`<span class="gk">${D('αὐτος')}</span> sits <b>between</b> the article and the noun (attributive position) → “the <b>same</b> …”.`,
+    self:`<span class="gk">${D('αὐτος')}</span> stands <b>outside</b> the article and noun (predicative position) → emphatic “${selfW}”.`,
+    whole:`<span class="gk">${D('ὁλος')}</span> (whole) is placed like οὑτος, outside the article and noun: “the whole …”.`};
+  return {forms:['pm:'+gk],words:[n.lex],key:'Adjectives · position',render(root,api){
+    api.setHint(()=>`<h3>What the position means</h3><table class="pt"><tr><th>Greek</th><th>English</th></tr>
+      <tr><td class="gk">οὑτος ὁ λογος · ὁ λογος οὑτος</td><td>this word</td></tr><tr><td class="gk">ἐκεινος ὁ λογος · ὁ λογος ἐκεινος</td><td>that word</td></tr>
+      <tr><td class="gk">ὁ αὐτος λογος</td><td>the same word</td></tr><tr><td class="gk">αὐτος ὁ λογος · ὁ λογος αὐτος</td><td>the word itself</td></tr>
+      <tr><td class="gk">ὁλος ὁ ὀχλος</td><td>the whole crowd</td></tr></table><p class="sub">Only αὐτος changes its meaning with its position.</p>`);
+    root.innerHTML=`<p class="prompt">What does it mean?</p><div class="gk big" style="font-size:1.7rem">${gk}</div>
+      <div class="choices">${opts.map(o=>`<button class="choice" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="fb"></div>`;
+    root.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
+      const o=b.dataset.o,ok=o===right;
+      root.querySelectorAll('.choice').forEach(x=>{x.disabled=true;if(!ok&&x.dataset.o===right)x.classList.add('missed')});
+      b.classList.add(ok?'ok':'bad');
+      showFb(root,ok,`<p class="gk" style="font-size:1.3rem">${gk}</p><p>“${esc(right)}”</p><p class="tip">${WHY[k]}</p>`,`<p>Answer: “${esc(right)}”</p>`);
+      if(!ok){const wrongSame=o===pre+EN.same||o===pre+EN.self;slip(root,(k==='same'||k==='self')&&wrongSame?'pos-autos':'attrpred',`${gk} = “${right}”, not “${o}”`)}
+      api.finish(ok?1:0,1,ok?null:`${gk} = ${right} (you chose “${o}”)`);
+    });
+  }};
+}
 function genAttrPred(){
+  if(hasCh(9)&&Math.random()<0.4)return genPosMean();
   const kind=Math.random()<0.22?'compl':'adj';
   if(kind==='compl'){
     const C=pick(COMPL.filter(c=>inPool(c[0])&&inPool(c[1]))||COMPL)||pick(COMPL);
@@ -3778,6 +3913,20 @@ const NOTES=[
   body:()=>`<table class="pt"><tr><th></th><th>προφητης</th><th>Ἰουδας</th></tr>${CO.map(c=>`<tr><th>${CASES[c]}</th><td class="gk">${ART.m.sg[c]} ${nhtml(NBY['προφητης'],c,'sg')}</td><td class="gk">${ART.m.sg[c]} ${nhtml(NBY['Ἰουδας'],c,'sg')}</td></tr>`).join('')}</table>
     <p class="sub">Plural <span class="gk">οἱ προφηται, τους προφητας, των προφητων, τοις προφηταις</span>. Ἠλιας has genitive <span class="gk">Ἠλιου</span>.</p>`,
   more:()=>`<p>Agreement follows the <b>real</b> gender, not the look of the ending: <span class="gk">τον προφητην, της ὁδου, τῳ πιστῳ Βαρναβᾳ</span>. So learn these nouns with their article.</p>`},
+ {id:'dem',ch:9,icon:'👉',title:'This, that, same, himself',game:'attrpred',
+  nut:['<span class="gk">οὑτος</span> = this, <span class="gk">ἐκεινος</span> = that. As adjectives they take the article and stand <b>outside</b> it: <span class="gk">οὑτος ὁ ἀδελφος</span> = this brother. So does <span class="gk">ὁλος</span>: ὁλος ὁ ὀχλος = the whole crowd.',
+    '<span class="gk">ὁ αὐτος λογος</span> = the same word · <span class="gk">αὐτος ὁ λογος</span> = the word itself.'],
+  body:()=>`<h4>οὑτος αὑτη τουτο</h4>${demTable('οὑτος')}<p class="sub">τ in most forms, a rough breathing in οὑτος, αὑτη, οὑτοι, αὑται (like ὁ, ἡ, οἱ, αἱ). ου before an ο sound, αυ before η or α. Don’t confuse <span class="gk">αὑτη</span> (this) with <span class="gk">αὐτη</span> (she).</p><h4>ἐκεινος ἐκεινη ἐκεινο</h4>${demTable('ἐκεινος')}`,
+  more:()=>`<p>As pronouns, supply “man”, “woman” or “thing”: <span class="gk">ἐβλεψα ἐκεινους</span> = I saw those people; <span class="gk">ἀρξεται ταυτα</span> = he will begin these things.</p>
+    <p><span class="gk">ἑαυτον</span> is the reflexive “himself” (<span class="gk">ὁ κυριος σωζει ἑαυτον</span> = the Lord saves himself); <span class="gk">αὐτος</span> before the article is the emphatic “himself” (<span class="gk">αὐτος ὁ κυριος σωζει τον λαον</span> = the Lord himself saves the people). Duff’s test: delete “himself” — if the meaning stays, it was emphatic.</p>`},
+ {id:'pers',ch:9,icon:'🙋',title:'I, you, myself, my',game:'paradigm',
+  nut:['<span class="gk">ἐγω, ἡμεις</span> (I, we) and <span class="gk">συ, ὑμεις</span> (you). The nominative is only for emphasis — the verb ending already says who.','“My words” = <span class="gk">οἱ λογοι μου</span>, not λογοι μου: the article is needed.'],
+  body:()=>`${persTable('ἐγω')}${persTable('συ')}<h4>Reflexives (no nominative)</h4>${reflTable()}<p class="sub">ἐμαυτον = myself · σεαυτον = yourself · plural ἑαυτων, ἑαυτοις, ἑαυτους for ourselves, yourselves, themselves.</p>`,
+  more:()=>`<p>Possessives: <span class="gk">ἐμος</span> (my) and <span class="gk">σος</span> (your, singular) decline like ἀγαθος and also take the article: <span class="gk">ἐκ των προβατων των ἐμων</span> = of my sheep. More often Greek just uses <span class="gk">μου, σου, ἡμων, ὑμων</span>.</p>`},
+ {id:'conj',ch:9,icon:'🔗',title:'Timid words and μεν … δε',game:'vocab',
+  nut:['“Timid” words never come first in their clause: <span class="gk">ἀρα, γαρ, δε, μεν, οὐν, τε</span> (and γε, ποτε). In English, move them one word earlier.','<span class="gk">μεν … δε</span> = on the one hand … on the other · <span class="gk">οἱ μεν … οἱ δε</span> = some … others.'],
+  body:()=>`<ul class="tips"><li><span class="gk">πολλους γαρ ἐθεραπευσεν</span> — because he healed many.</li><li><span class="gk">δε</span> is a weak “but”, often left untranslated; <span class="gk">ἀλλα</span> is the strong “but”. <span class="gk">ὁ δε</span> = and he (a change of subject).</li><li><span class="gk">και</span> = “and”; when “and” isn’t needed, “also” or “even”. <span class="gk">τε … και</span> = both … and.</li></ul>`,
+  more:()=>`<p>Greek links almost every sentence to the one before, usually with δε. English doesn’t need that, so δε is often not translated at all.</p>`},
  {id:'sound',ch:2,icon:'🗣️',title:'Reading aloud (Erasmian)',game:'sound',
   nut:['Each Greek letter has one sound — read every letter.','Two vowels together (αι, ει, οι, ου …) make one sound.'],
   body:()=>soundKeyHtml(),
@@ -3785,11 +3934,11 @@ const NOTES=[
 ];
 const NBYID=Object.fromEntries(NOTES.map(n=>[n.id,n]));
 // which notes help with which game
-const GAME_NOTES={vocab:['vocab'],flash:['vocab','compound'],gender:['gender','decl2','decl1','confgender'],verbs:['verbs','contract','eimi','tenses','dep','eimi8'],article:['confgender','article'],
-  sorter:['map','decl2','decl1','cases'],partner:['article','map'],dials:['map','pron','adj','verbs','tenses','dep'],
-  paradigm:['map','decl2','decl1','article','pron','verbs','contract','adj','adjforms','eimi','tenses','dep','eimi8','confgender'],sound:['sound'],rain:['map','verbs','tenses'],
+const GAME_NOTES={vocab:['vocab','conj'],flash:['vocab','compound'],gender:['gender','decl2','decl1','confgender'],verbs:['verbs','contract','eimi','tenses','dep','eimi8'],article:['confgender','article'],
+  sorter:['map','decl2','decl1','cases'],partner:['article','map'],dials:['map','pron','adj','verbs','tenses','dep','dem'],
+  paradigm:['map','decl2','decl1','article','pron','verbs','contract','adj','adjforms','eimi','tenses','dep','eimi8','confgender','dem','pers'],sound:['sound'],rain:['map','verbs','tenses'],
   preps:['preps','cases'],sentence:['reading','cases','article'],chain:['genitive','reading'],subjobj:['neuter','reading'],why:['reading','cases','verbs','aspect'],
-  agree:['adj','adjforms'],attrpred:['attrpred','eimi'],adjnoun:['adjnoun','adj'],tense:['tenses','augment','sigma'],tmean:['aspect','tenses'],tmachine:['augment','sigma','tenses'],
+  agree:['adj','adjforms'],attrpred:['attrpred','eimi','dem'],adjnoun:['adjnoun','adj'],tense:['tenses','augment','sigma'],tmean:['aspect','tenses'],tmachine:['augment','sigma','tenses'],
   mixed:['map','reading','verbs','tenses'],moodspot:['moods','impinf','ptc'],whileafter:['ptc'],negq:['moods'],home:['map','cases','reading']};
 const notesFor=g=>(GAME_NOTES[g]||[]).map(id=>NBYID[id]).filter(n=>n&&hasCh(n.ch));
 const notesOn=()=>NOTES.filter(n=>hasCh(n.ch)&&(n.id!=='sound'||shownOn('sound')));  // the pronunciation note follows the Sound It Out switch
@@ -3843,7 +3992,10 @@ function chartNouns(){
   return h;
 }
 function chartArticle(){
-  return `<h4 data-k="art">The article ὁ ἡ το</h4>${articleTable([])}${hasCh(3)?`<h4 data-k="pron">αὐτος αὐτη αὐτο — he, she, it</h4>${pronTable([])}`:''}`;
+  return `<h4 data-k="art">The article ὁ ἡ το</h4>${articleTable([])}${hasCh(3)?`<h4 data-k="pron">αὐτος αὐτη αὐτο — he, she, it</h4>${pronTable([])}`:''}`+
+    (hasCh(9)?`<h4 data-k="outos">οὑτος αὑτη τουτο — this</h4>${demTable('οὑτος')}<h4 data-k="ekeinos">ἐκεινος ἐκεινη ἐκεινο — that</h4>${demTable('ἐκεινος')}
+      <h4 data-k="ego">ἐγω, ἡμεις — I, we</h4>${persTable('ἐγω')}<h4 data-k="su">συ, ὑμεις — you</h4>${persTable('συ')}<h4 data-k="heauton">ἑαυτον — himself, herself, itself</h4>${reflTable()}
+      <p class="sub">οὑτος and ἐκεινος go outside the article: οὑτος ὁ λογος (this word). ὁ αὐτος λογος = the same word; αὐτος ὁ λογος = the word itself.</p>`:'');
 }
 function chartAdj(){
   return `<h4 data-k="adj_ἀγαθος">${adjTitle(ABY['ἀγαθος'])} — like most adjectives</h4>${adjTable(ABY['ἀγαθος'])}
@@ -3871,7 +4023,7 @@ function chartVerbs(){
 }
 const PARA_K={art:['art','art'],pron:['art','pron'],w:['verbs','w'],fut:['verbs','w'],impf_w:['verbs','w'],aor:['verbs','w'],ew:['verbs','ew'],impf_ew:['verbs','ew'],
   eimi:['verbs','eimi'],om_w:['verbs','om'],om_ew:['verbs','om_ew'],dep:['verbs','dep'],dep_fut:['verbs','dep'],dep_impf:['verbs','dep'],dep_aor:['verbs','dep'],om_dep:['verbs','om_dep'],
-  eimi_fut:['verbs','eimi8'],eimi_impf:['verbs','eimi8'],adj_eta:['adj','adj_ἀγαθος'],adj_alpha:['adj','adj_ἁγιος'],adj_polus:['adj','adj_πολυς'],adj_megas:['adj','adj_μεγας']};
+  outos:['art','outos'],ekeinos:['art','ekeinos'],ego:['art','ego'],su:['art','su'],heauton:['art','heauton'],eimi_fut:['verbs','eimi8'],eimi_impf:['verbs','eimi8'],adj_eta:['adj','adj_ἀγαθος'],adj_alpha:['adj','adj_ἁγιος'],adj_polus:['adj','adj_πολυς'],adj_megas:['adj','adj_μεγας']};
 const DECL_COL={o_m:'λογος',o_n:'ἐργον',eta:'ἀρχη',alpha:'ἡμερα',mixed:'δοξα',ma_eta:'προφητης',o_f:'ὁδος',ma_alpha:'Ἰουδας',ma_ou:'Ἠλιας',iesous:'Ἰησους'};
 function chartFocus(){
   if(!SES||SES.mode!=='learn'||!SES.curQ)return null;
@@ -3880,6 +4032,8 @@ function chartFocus(){
     if(PARA_K[P.id])return {tab:PARA_K[P.id][0],k:PARA_K[P.id][1]};if(P.d)return {tab:'nouns',k:'nouns',col:DECL_COL[P.d]};return null}
   if(g==='article'||g==='partner'||key.startsWith('Sentences')||key.startsWith('Reading'))return {tab:'art',k:'art'};
   if(w.startsWith('αὐτος:'))return {tab:'art',k:'pron'};
+  if(w.startsWith('οὑτος:')&&hasCh(9))return {tab:'art',k:'outos'};if(w.startsWith('ἐκεινος:')&&hasCh(9))return {tab:'art',k:'ekeinos'};
+  if(key==='Adjectives · position'&&hasCh(9))return {tab:'art',k:'pron'};
   if(key.startsWith('Adjectives')&&hasCh(5)){const a=(q.words||[]).map(x=>ABY[x]).find(Boolean);if(a)return {tab:'adj',k:'adj_'+(a.lex==='πολυς'||a.lex==='μεγας'?a.lex:a.fd==='alpha'?'ἁγιος':'ἀγαθος')}}
   if(w==='εἰμι'){const f=String((q.forms||[])[0]||'').replace('eimi:','');return {tab:'verbs',k:EIMI8.fut.forms.includes(f)||EIMI8.impf.forms.includes(f)?'eimi8':'eimi'}}
   const v=VBY[w];
@@ -3951,6 +4105,7 @@ const MISTAKES=[
 MISTAKES.find(m=>m.id==='prepcase').tags.push('prepcase');
 MISTAKES.push(
  {id:'depend',ch:8,t:'Misreading the deponent endings',bad:'ἐρχεσθε → “he comes”',good:'“you (pl) come” — deponent: -ομαι I · -ῃ you · -εται he · -ομεθα we · -εσθε you (pl) · -ονται they',fix:'Learn ῥυομαι’s table. The 2nd singular is the odd one: -ῃ, -ου, -ω.',notes:['dep'],games:['verbs','paradigm'],tags:['dep-person'],stat:'Verbs ·'},
+ {id:'posautos',ch:9,t:'Mixing up “the same” and “himself”',bad:'ὁ αὐτος κυριος → “the Lord himself”',good:'“the same Lord” — αὐτος between the article and the noun',fix:'αὐτος inside (ὁ αὐτος κυριος) = same. αὐτος outside (αὐτος ὁ κυριος) = himself.',notes:['dem'],games:['attrpred'],tags:['pos-autos'],stat:'Adjectives · position'},
  {id:'artending',ch:8,t:'Choosing the article from the ending, not the gender',bad:'τον ὁδον · την προφητην',good:'την ὁδον (ὁδος is feminine) · τον προφητην (προφητης is masculine)',fix:'The article follows the gender of the noun. Learn these nouns with ὁ / ἡ.',notes:['confgender'],games:['article','gender'],tags:['art-ending'],stat:'Articles ·'});
 MISTAKES.push(
  {id:'pgendat',ch:2,t:'Mixing up genitive and dative endings',bad:'τῳ λογου · της ἀρχῃ',good:'τῳ λογῳ (dative) · της ἀρχης (genitive)',fix:'Genitive = “of”: -ου, -ων, -ης / -ας. Dative = “to, for”: -ῳ, -οις, -ῃ / -ᾳ, -αις. The dative has the little ι (under the vowel, or in -οις / -αις).',notes:['cases','decl2'],games:['paradigm','sorter'],tags:['p-gendat'],stat:'Nouns ·'},
@@ -4409,6 +4564,8 @@ const HELP={
     <ul><li><b>Nouns:</b> case · gender · number. Who does it → nominative; what it is done to → accusative; “of …” → genitive.</li><li><b>Verbs:</b> tense · voice · mood · person · number.</li></ul>`},
   agree:{t:'Make It Agree',b:`<p>An article and a noun with a gap for the adjective. Tap the form that <b>agrees</b> with the noun: same <b>case</b>, <b>number</b> and <b>gender</b>.</p>
     <p>Careful — agreeing doesn't always mean the same ending: <span class="gk">τῃ δοξῃ τῃ ἁγιᾳ</span>, <span class="gk">ἡ αἰωνιος ζωη</span>.</p><p class="sub">The adjective can come before the noun (<span class="gk">ὁ ἀγαθος λογος</span>) or after it with the article repeated (<span class="gk">ὁ λογος ὁ ἀγαθος</span>).</p>`},
+  article:{t:'Which Article?',b:`<p>A noun form appears with its article missing. Tap the article that goes with it.</p><ul><li>First decide the noun’s <b>gender</b> — from the word you learnt, not from the look of the ending.</li><li>Then the <b>case</b> and <b>number</b> from the ending.</li></ul>
+    <p>Watch the Chapter 8 nouns: <span class="gk">ὁ προφητης</span> looks feminine but is masculine (<span class="gk">τον προφητην</span>); <span class="gk">ἡ ὁδος</span> looks masculine but is feminine (<span class="gk">της ὁδου</span>).</p><p class="sub">Some forms fit two articles (ἡμερας: της or τας). Either one counts.</p>`},
   attrpred:{t:'Attributive or Predicative?',b:`<p>Choose the right English.</p><ul><li><b>Article right before the adjective</b> → it describes: <span class="gk">ὁ ἀγαθος λογος</span> = the good word.</li>
     <li><b>No article right before it</b> → it is a statement: <span class="gk">ὁ λογος ἀγαθος</span> = the word is good (“is” is often left out).</li></ul><p>Some questions have two nouns and <span class="gk">ἐστιν</span>: the one <b>with the article</b> is the subject.</p>`},
   adjnoun:{t:'Adjectives as Nouns',b:`<p>Article + adjective with no noun = a person or thing.</p><ul><li>masculine → a man, or people: <span class="gk">οἱ ἀγαθοι</span> = the good people</li><li>feminine → a woman: <span class="gk">ἡ καλη</span> = the beautiful woman</li><li>neuter → thing(s): <span class="gk">τα ἁγια</span> = the holy things</li></ul>`},
@@ -4428,7 +4585,24 @@ const HELP={
     <p><button class="btn wide" data-vid="homework">▶ Watch: Doing your homework (2 min)</button></p>`},
   weak:{t:'My weak spots',b:`<p>Every answer you give is counted on this phone or computer. The list shows the weakest first.</p><p>Tap <b>Practise my weak spots</b> to get a Mixed Challenge aimed at them.</p>`}
 };
-function helpHtml(id){const h=HELP[id]||HELP.home;return `<h3>❓ ${h.t}</h3><div class="help">${h.b}</div>`+(id==='home'||!HELP[id]?`<div class="tilesb" style="margin-top:10px">${vidTiles()}</div>`:`<button class="link nall" data-vid="quick">▶ Watch the quick tour of the app</button>`)}
+// extra help for later chapters: [chapter, html] — shown only when that chapter's grammar has been chosen
+const HELP_X={
+  verbs:[[8,`<p><b>Chapter 8 — deponent verbs</b> have their own endings but mean the same as normal verbs:</p><table class="pt"><tr><td class="gk">-ομαι</td><td>I</td><td class="gk">-ομεθα</td><td>we</td></tr><tr><td class="gk">-ῃ</td><td>you (sg)</td><td class="gk">-εσθε</td><td>you (pl)</td></tr><tr><td class="gk">-εται</td><td>he / she / it</td><td class="gk">-ονται</td><td>they</td></tr></table><p class="sub">Imperfect -ομην, -ου, -ετο… · aorist -αμην, -ω, -ατο… · εἰμι also appears in the future (ἐσομαι) and imperfect (ἠμην).</p>`]],
+  dials:[[6,`<p>From Chapter 6 verbs also have a <b>Tense</b> row: look for ἐ at the front and σ after the stem.</p>`],
+    [8,`<p><b>Chapter 8:</b> verbs get a <b>Voice</b> row. Normal endings (-ω, -ον, -α) → <b>Active</b>; deponent endings (-ομαι, -ομην, -αμην) → <b>Middle (deponent)</b>.</p>`],
+    [9,`<p><b>Chapter 9:</b> some forms are from <span class="gk">οὑτος</span> (this) or <span class="gk">ἐκεινος</span> (that). Parse them like nouns. Watch the forms without τ: οὑτος, αὑτη, οὑτοι, αὑται — and αὑτη (this) is not αὐτη (she).</p>`]],
+  paradigm:[[8,`<p><b>Chapter 8:</b> tables for deponent verbs (like ῥυομαι), εἰμι’s future and imperfect (whole words), προφητης and ὁδος.</p>`],
+    [9,`<p><b>Chapter 9:</b> the οὑτος, ἐγω and συ tables are built from whole words. Where Duff gives two forms (ἐμου or μου), either is right. ἑαυτον has no nominative row — “himself” can’t be the subject.</p>`]],
+  attrpred:[[9,`<p><b>Chapter 9 — what the position means.</b> οὑτος, ἐκεινος and ὁλος stand outside the article but just mean this, that, whole: <span class="gk">οὑτος ὁ λογος</span> = this word. Only αὐτος changes with its position: <span class="gk">ὁ αὐτος λογος</span> = the same word; <span class="gk">αὐτος ὁ λογος</span> = the word itself.</p>`]],
+  gender:[[8,`<p><b>Chapter 8 — watch out:</b> προφητης, μαθητης, Ἰουδας are masculine; ὁδος, ἐρημος, Αἰγυπτος are feminine.</p>`]],
+  tense:[[8,`<p><b>Chapter 8:</b> deponent verbs use the same ἐ and σ: ῥυομαι · ῥυσομαι · ἐρυομην · ἐρυσαμην.</p>`]],
+  tmachine:[[8,`<p><b>Chapter 8:</b> deponent verbs work the same way with their own endings: ῥυομαι → ῥυσομαι, ἐρυομην, ἐρυσαμην.</p>`]],
+  moodspot:[[8,`<p><b>Chapter 8 — deponents:</b> <span class="gk">-ου, -εσθε, -σαι, -σασθε</span> → imperative · <span class="gk">-εσθαι, -σασθαι</span> → infinitive · <span class="gk">-ομενος, -σαμενος</span> → participle. For a deponent, <span class="gk">-σαι</span> is a command, not “to …”.</p>`]],
+  sorter:[[8,`<p><b>Chapter 8:</b> προφητης-type nouns have -ης, -ην, -ου, -ῃ in the singular; Ἰουδας-type -ας, -αν, -α, -ᾳ.</p>`]],
+  vocab:[[9,`<p><b>Chapter 9:</b> many new words are “timid” conjunctions (γαρ, δε, οὐν, μεν, τε…): they never come first in their clause.</p>`]]
+};
+const helpExtra=id=>(HELP_X[id]||[]).filter(([c])=>hasCh(c)).map(([,x])=>x).join('');
+function helpHtml(id){const h=HELP[id]||HELP.home;return `<h3>❓ ${h.t}</h3><div class="help">${h.b}${HELP[id]?helpExtra(id):''}</div>`+(id==='home'||!HELP[id]?`<div class="tilesb" style="margin-top:10px">${vidTiles()}</div>`:`<button class="link nall" data-vid="quick">▶ Watch the quick tour of the app</button>`)}
 const helpBtn=id=>`<button class="helpbtn" data-help="${id}" aria-label="How to play">?</button>`;
 document.addEventListener('click',e=>{const b=e.target.closest('.helpbtn');if(b){e.stopPropagation();openHint(helpHtml(b.dataset.help),b.dataset.help)}});
 // paradigm for a flashcard word
@@ -4568,7 +4742,7 @@ const SECTIONS=[
 // Steps follow the newest chapter chosen: its own game slots in after “Recognise them”.
 function startSteps(){
   const top=Math.max(...selChs());
-  const newest=top>=8?['article','Pick the article']:top>=6?['tense','Spot the tense']:top>=5?['agree','Make adjectives agree']:top>=4?['preps','Prepositions']:null;
+  const newest=top>=9?['dials','Parse the pronouns']:top>=8?['article','Pick the article']:top>=6?['tense','Spot the tense']:top>=5?['agree','Make adjectives agree']:top>=4?['preps','Prepositions']:null;
   return [['notes','Read the notes'],['flash','Learn the words'],['paradigm','Learn the endings'],['sorter','Recognise them'],...(newest?[newest]:[]),
     [top>=6&&shownOn('why')?'why':'sentence','Read sentences'],['mixed','Check yourself']];
 }
@@ -4628,7 +4802,8 @@ function practisePlan(){
   for(const [k] of weakK){const m=KEYGEN.find(([p])=>k.startsWith(p)),g=m&&m[1]();if(g&&works(g)){L.push([g,3]);if(why.length<4)why.push('📊 '+k.replace(/\s*\(.*\)$/,''))}}
   // 3. the newest chapter chosen
   const top=Math.max(...selChs());
-  if(top>=8&&gameOn('article')){L.push([genVerbDep,3],[genWhichArt,3],[genDialsVerb,2],[genMoodSpot,1]);why.push('🆕 Chapter 8 deponents and nouns')}
+  if(top>=9&&gameOn('paradigm')){L.push([genPosMean,3],[genDialsNoun,2],[genPara,2],[genWhichArt,1]);why.push('🆕 Chapter 9 pronouns')}
+  else if(top>=8&&gameOn('article')){L.push([genVerbDep,3],[genWhichArt,3],[genDialsVerb,2],[genMoodSpot,1]);why.push('🆕 Chapter 8 deponents and nouns')}
   else if(top>=7&&gameOn('moodspot')){L.push([genMoodSpot,3],[genWhileAfter,2],[genNeg,2],[genMoodMean,2]);why.push('🆕 Chapter 7 moods')}
   else if(top>=6&&gameOn('tense')){L.push([genTenseSpot,3],[genTenseMean,2],[genTimeMachine,2]);why.push('🆕 Chapter 6 tenses')}
   else if(top>=5&&gameOn('agree')){L.push([genAgree,3],[genAttrPred,2],[genAdjNoun,2]);why.push('🆕 Chapter 5 adjectives')}
@@ -5262,6 +5437,7 @@ const hwLink=h=>appBase()+'?h='+hwLinkCode(h);
 
 /* ---- short names for the coach's slips (used in results and coach reports) ---- */
 const SLIP_SHORT={wordorder:'word order instead of endings',person:'person endings',question:'missed a question',implied:'looking for a separate “I/you/they”',contract:'contract verbs',gender:'gender from the ending',mixed:'α for η in δοξα nouns',firstparse:'stopped at the first parse',neutfirst:'neuter first taken as subject',neutpl:'neuter plural subject',genitive:'genitive on the wrong noun',autou:'αὐτου as “him”',prepcase:'one meaning for every case',agreecopy:'adjective copies the noun',agreegc:'adjective gender or case',predicate:'“the good word” vs “the word is good”',complement:'subject and complement after εἰμι',adjnoun:'gender of adjective as noun',augforgot:'forgot the augment',aughidden:'missed a hidden augment',augplace:'augment in a compound',sigma:'σ blending',impfaor:'imperfect vs aorist',futimp:'aorist command read as future',moodaug:'augment outside the indicative',whileafter:'“while” vs “after”',negmood:'οὐ with a command or participle',ewimpf:'ε left in a contract verb'};
+Object.assign(SLIP_SHORT,{posautos:'“same” vs “himself” (αὐτος)'});
 Object.assign(SLIP_SHORT,{depend:'deponent endings',artending:'article from the ending, not the gender'});
 Object.assign(SLIP_SHORT,{pgendat:'genitive / dative endings',pnomacc:'nominative / accusative endings',pnum:'singular / plural endings',pgender:'ending from the wrong gender',pneut:'masculine endings on a neuter',palpha:'η for α in ἡμερα nouns',prepconf:'two prepositions mixed up',prepform:'wrong case after a preposition',ptense:'endings of another tense'});
 const SLIP_BY_SHORT=Object.fromEntries(Object.entries(SLIP_SHORT).map(([k,v])=>[normTxt(v),k]));
