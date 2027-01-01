@@ -50,7 +50,7 @@ const TEACHER={
     negq:     true,   // 🚫 οὐ or μη? (Ch 7)
     mixed:    true    // 🏆 Mixed Challenge (uses only the games switched on)
   },
-  testLength:{mixed:15, moodspot:12, whileafter:10, negq:12, agree:12, attrpred:10, adjnoun:10, tense:15, tmean:12, tmachine:12, chain:8, subjobj:12, why:10, sound:15, preps:12, vocab:20, gender:20, verbs:10, sorter:10, partner:3, dials:10, paradigm:3, sentence:8},
+  testLength:{article:12, mixed:15, moodspot:12, whileafter:10, negq:12, agree:12, attrpred:10, adjnoun:10, tense:15, tmean:12, tmachine:12, chain:8, subjobj:12, why:10, sound:15, preps:12, vocab:20, gender:20, verbs:10, sorter:10, partner:3, dials:10, paradigm:3, sentence:8},
   sprintSeconds: 60,          // Vocab Quiz & Gender Blitz sprint length
   genderSecondsPerWord: 3,    // Gender Blitz time per word in Test mode
   dialsSecondsPerWord: 15,    // Parsing Dials “beat the clock” time per word
@@ -393,6 +393,9 @@ ol.plan{margin:8px 0;padding-left:20px}ol.plan li{margin:6px 0}
 .coachban .cbi{font-size:1.5rem}.coachban small{display:block;color:var(--muted);font-weight:400;margin-top:2px}
 .gk2{font-family:var(--gkfont,'Gentium Book Plus',serif);font-size:1.02em}
 /* paradigm chart */
+.cfocus{background:color-mix(in srgb,var(--gold) 16%,transparent);border-left:4px solid var(--gold);padding:4px 8px;border-radius:6px}
+.cfchip{font-size:.72rem;vertical-align:middle}
+.chartt td.ccol,.chartt th.ccol,.pt td.ccol,.pt th.ccol{background:color-mix(in srgb,var(--gold) 20%,transparent)}
 .ctabs{display:flex;gap:6px;overflow-x:auto;margin:8px 0 4px;padding-bottom:4px;position:sticky;top:-16px;background:var(--card);z-index:2;padding-top:6px}
 .ctab{flex:0 0 auto;min-height:38px;padding:4px 12px;border-radius:18px;font-size:.88rem}
 .ctab.on{background:var(--btn);color:#fff;border-color:var(--btn)}
@@ -798,7 +801,12 @@ const DECL={
   alpha:{label:'like ἡμερα – α endings',sg:['α','ας','ᾳ','αν'],pl:['αι','ων','αις','ας']},
   mixed:{label:'mixed endings, like δοξα',sg:['α','ης','ῃ','αν'],pl:['αι','ων','αις','ας']},
   pron_n:{label:'neuter of αὐτος',sg:['ο','ου','ῳ','ο'],pl:['α','ων','οις','α']},
-  iesous:{label:'irregular',sg:['ους','ου','ου','ουν'],pl:null}
+  iesous:{label:'irregular',sg:['ους','ου','ου','ουν'],pl:null},
+  // Chapter 8: nouns whose endings mislead (internal order nom, gen, dat, acc)
+  ma_eta:{label:'masculine, like προφητης',sg:['ης','ου','ῃ','ην'],pl:['αι','ων','αις','ας']},
+  ma_alpha:{label:'masculine, like Ἰουδας',sg:['ας','α','ᾳ','αν'],pl:['αι','ων','αις','ας']},
+  ma_ou:{label:'masculine, like Ἰουδας but genitive -ου',sg:['ας','ου','ᾳ','αν'],pl:['αι','ων','αις','ας']},
+  o_f:{label:'feminine, but like λογος',sg:['ος','ου','ῳ','ον'],pl:['οι','ων','οις','ους']}
 };
 const N=(lex,stem,d,g,ch,star,en,o={})=>Object.assign({lex,stem,d,g,ch,star,en},o);
 // who: 'h' = human, 'd' = divine/heavenly (both can be subjects)
@@ -877,9 +885,29 @@ const NOUNS=[
   N('μνημειον','μνημει','o_n','n',7,0,['tomb','tombs']),
   N('προβατον','προβατ','o_n','n',7,1,['sheep','sheep'])
 ];
+// ---- Chapter 8: six masculine nouns like μαθητης, four like Ἰουδας, three feminine nouns like λογος
+NOUNS.push(
+  N('Ἡρῳδης','Ἡρῳδ','ma_eta','m',8,0,['Herod'],{who:'h',sgOnly:1,noThe:1}),
+  N('Ἰωαννης','Ἰωανν','ma_eta','m',8,1,['John'],{who:'h',sgOnly:1,noThe:1}),
+  N('μαθητης','μαθητ','ma_eta','m',8,1,['disciple','disciples'],{who:'h'}),
+  N('προφητης','προφητ','ma_eta','m',8,1,['prophet','prophets'],{who:'h'}),
+  N('στρατιωτης','στρατιωτ','ma_eta','m',8,1,['soldier','soldiers'],{who:'h'}),
+  N('ὑπηρετης','ὑπηρετ','ma_eta','m',8,0,['servant','servants'],{who:'h'}),
+  N('Βαρναβας','Βαρναβ','ma_alpha','m',8,0,['Barnabas'],{who:'h',sgOnly:1,noThe:1}),
+  N('Ἰουδας','Ἰουδ','ma_alpha','m',8,1,['Judas'],{who:'h',sgOnly:1,noThe:1}),
+  N('Σατανας','Σαταν','ma_alpha','m',8,0,['Satan'],{sgOnly:1,noThe:1}),
+  N('Ἠλιας','Ἠλι','ma_ou','m',8,1,['Elijah'],{who:'h',sgOnly:1,noThe:1}),
+  N('Αἰγυπτος','Αἰγυπτ','o_f','f',8,0,['Egypt'],{sgOnly:1,noThe:1}),
+  N('ἐρημος','ἐρημ','o_f','f',8,1,['wilderness'],{sgOnly:1}),
+  N('ὁδος','ὁδ','o_f','f',8,1,['way','ways'])
+);
+// nouns that look like one gender but are another (Duff 8.3)
+const isTrap=n=>n.d==='o_f'||n.d==='ma_eta'||n.d==='ma_alpha'||n.d==='ma_ou';
+const trapNote=n=>n.d==='o_f'?`<span class="gk">${n.lex}</span> ends like <span class="gk">λογος</span> but is <b>feminine</b> (one of three: ὁδος, ἐρημος, Αἰγυπτος).`
+  :`<span class="gk">${n.lex}</span> ends like ${n.d==='ma_eta'?'<span class="gk">ἀρχη</span>':'<span class="gk">ἡμερα</span>'} but is <b>masculine</b> (like ${n.d==='ma_eta'?'προφητης, μαθητης':'Ἰουδας, Βαρναβας'}).`;
 const NBY=Object.fromEntries(NOUNS.map(n=>[n.lex,n]));
 // what kind of thing each noun is — used to build sensible preposition phrases
-const NKIND={place:['οἰκος','οἰκια','ἱερον','πλοιον','θαλασσα','οὐρανος','γη','κοσμος','συναγωγη','τοπος','Γαλιλαια'],time:['ἡμερα','ὡρα','σαββατον','καιρος'],
+const NKIND={place:['οἰκος','οἰκια','ἱερον','πλοιον','θαλασσα','οὐρανος','γη','κοσμος','συναγωγη','τοπος','Γαλιλαια','ἐρημος','Αἰγυπτος'],time:['ἡμερα','ὡρα','σαββατον','καιρος'],
   idea:['λογος','νομος','ἁμαρτια','βασιλεια','εὐαγγελιον','ἀγαπη','δοξα']};
 /* PREPOSITIONS (Chapter 4) — one entry per preposition + case.
    gl = Duff's gloss, short = used in phrases, pic = picture on the chart (null = no picture),
@@ -932,21 +960,30 @@ const PRON_EN={
    If a tense needs a different stem (augment, σ…), add a "stem" function: stem:(v)=>'ἐ'+v.stem */
 const VTENSES=[
   {id:'pres',ch:2,label:'Present active indicative',tense:'present',voice:'active',mood:'indicative',
-   end:{w:['ω','εις','ει','ομεν','ετε','ουσι(ν)'],ew:['ω','εις','ει','ουμεν','ειτε','ουσι(ν)']},
+   end:{w:['ω','εις','ει','ομεν','ετε','ουσι(ν)'],ew:['ω','εις','ει','ουμεν','ειτε','ουσι(ν)'],m:['ομαι','ῃ','εται','ομεθα','εσθε','ονται'],em:['ουμαι','ῃ','ειται','ουμεθα','εισθε','ουνται']},
    endsLine:'-ω I · -εις you · -ει he/she/it · -ομεν we · -ετε you (pl) · -ουσι(ν) they'},
   // ---- Chapter 6 (Duff §6.2–6.8). Each verb carries its own stems: fut (with σ), impf (with ἐ), aor (ἐ + σ).
   // A verb with no stem for a tense (irregular, taught later) is simply never asked in that tense.
   {id:'fut',ch:6,label:'Future active indicative',tense:'future',voice:'active',mood:'indicative',stem:v=>v.fut,
-   end:{w:['ω','εις','ει','ομεν','ετε','ουσι(ν)'],ew:['ω','εις','ει','ομεν','ετε','ουσι(ν)']},
+   end:{w:['ω','εις','ει','ομεν','ετε','ουσι(ν)'],ew:['ω','εις','ει','ομεν','ετε','ουσι(ν)'],m:['ομαι','ῃ','εται','ομεθα','εσθε','ονται'],em:['ομαι','ῃ','εται','ομεθα','εσθε','ονται']},
    endsLine:'σ + present endings: -σω · -σεις · -σει · -σομεν · -σετε · -σουσι(ν)'},
   {id:'impf',ch:6,label:'Imperfect active indicative',tense:'imperfect',voice:'active',mood:'indicative',stem:v=>v.impf,
-   end:{w:['ον','ες','ε(ν)','ομεν','ετε','ον'],ew:['ουν','εις','ει','ουμεν','ειτε','ουν']},
+   end:{w:['ον','ες','ε(ν)','ομεν','ετε','ον'],ew:['ουν','εις','ει','ουμεν','ειτε','ουν'],m:['ομην','ου','ετο','ομεθα','εσθε','οντο'],em:['ουμην','ου','ειτο','ουμεθα','εισθε','ουντο']},
    endsLine:'ἐ + -ον I · -ες you · -ε(ν) he/she/it · -ομεν we · -ετε you (pl) · -ον they'},
   {id:'aor',ch:6,label:'Aorist active indicative',tense:'aorist',voice:'active',mood:'indicative',stem:v=>v.aor,
-   end:{w:['α','ας','ε(ν)','αμεν','ατε','αν'],ew:['α','ας','ε(ν)','αμεν','ατε','αν']},
+   end:{w:['α','ας','ε(ν)','αμεν','ατε','αν'],ew:['α','ας','ε(ν)','αμεν','ατε','αν'],m:['αμην','ω','ατο','αμεθα','ασθε','αντο'],em:['αμην','ω','ατο','αμεθα','ασθε','αντο']},
    endsLine:'ἐ + σ + -α I · -ας you · -ε(ν) he/she/it · -αμεν we · -ατε you (pl) · -αν they'}
 ];
 const VT=Object.fromEntries(VTENSES.map(t=>[t.id,t]));
+// Chapter 8: deponent verbs (Duff 8.1). Same ἐ and σ as λυω, their own endings. Duff: call them “deponent” (technically middle voice).
+const isDep=v=>!!v&&(v.type==='m'||v.type==='em');
+const DEPT={
+  pres:{...VT.pres,ch:8,label:'Present indicative (deponent)',voice:'middle',endsLine:'-ομαι I · -ῃ you · -εται he/she/it · -ομεθα we · -εσθε you (pl) · -ονται they'},
+  fut:{...VT.fut,ch:8,label:'Future indicative (deponent)',voice:'middle',endsLine:'σ + present deponent endings: -σομαι · -σῃ · -σεται · -σομεθα · -σεσθε · -σονται'},
+  impf:{...VT.impf,ch:8,label:'Imperfect indicative (deponent)',voice:'middle',endsLine:'ἐ + -ομην I · -ου you · -ετο he/she/it · -ομεθα we · -εσθε you (pl) · -οντο they'},
+  aor:{...VT.aor,ch:8,label:'Aorist indicative (deponent)',voice:'middle',endsLine:'ἐ + σ + -αμην I · -ω you · -ατο he/she/it · -αμεθα we · -ασθε you (pl) · -αντο they'}
+};
+const VOX={active:'active',middle:'middle (deponent)'};
 const VEND=VT.pres.end;
 const UNCON=['ε + ω → ω','ε + εις → εις','ε + ει → ει','ε + ομεν → ουμεν  (ε+ο = ου)','ε + ετε → ειτε  (ε+ε = ει)','ε + ουσι → ουσι'];
 const PERS=['I','you (sg)','he / she / it','we','you (pl)','they'];
@@ -1014,8 +1051,32 @@ const VERBS=[
   V('μελλω','μελλ','w',7,['intend','intends','intended','intending'],[],{impf:'ἐμελλ'}),
   V('μετανοεω','μετανο','ew',7,['repent','repents','repented','repenting'],[],{pre:'μετα',fut:'μετανοησ',impf:'μετενο',aor:'μετενοησ'})
 ];
+VERBS.push(
+  V('ἐρχομαι','ἐρχ','m',8,['come','comes','came','coming'],[],{impf:'ἠρχ'}),
+  V('ἀπερχομαι','ἀπερχ','m',8,['depart','departs','departed','departing'],[],{pre:'ἀπο',impf:'ἀπηρχ'}),
+  V('διερχομαι','διερχ','m',8,['cross over','crosses over','crossed over','crossing over'],[],{star:0,pre:'δια',impf:'διηρχ'}),
+  V('εἰσερχομαι','εἰσερχ','m',8,['enter','enters','entered','entering'],[],{pre:'εἰς',impf:'εἰσηρχ'}),
+  V('ἐξερχομαι','ἐξερχ','m',8,['go out','goes out','went out','going out'],[],{pre:'ἐκ',impf:'ἐξηρχ'}),
+  V('παρερχομαι','παρερχ','m',8,['pass by','passes by','passed by','passing by'],[],{star:0,pre:'παρα',impf:'παρηρχ'}),
+  V('προσερχομαι','προσερχ','m',8,['approach','approaches','approached','approaching'],[],{pre:'προς',impf:'προσηρχ'}),
+  V('συνερχομαι','συνερχ','m',8,['come together','comes together','came together','coming together'],[],{star:0,pre:'συν',impf:'συνηρχ'}),
+  V('ἁπτομαι','ἁπτ','m',8,['touch','touches','touched','touching'],['H','ἱματιον'],{star:0,gen:1,fut:'ἁψ',impf:'ἡπτ',aor:'ἡψ'}),
+  V('ἀρνεομαι','ἀρν','em',8,['deny','denies','denied','denying'],['P','Σατανας'],{fut:'ἀρνησ',impf:'ἠρν',aor:'ἠρνησ'}),
+  V('ἀρχομαι','ἀρχ','m',8,['begin','begins','began','beginning'],[],{fut:'ἀρξ',impf:'ἠρχ',aor:'ἠρξ'}),
+  V('ἀσπαζομαι','ἀσπαζ','m',8,['greet','greets','greeted','greeting'],['H'],{fut:'ἀσπασ',impf:'ἠσπαζ',aor:'ἠσπασ'}),
+  V('δεχομαι','δεχ','m',8,['receive','receives','received','receiving'],['H','λογος','εὐαγγελιον','βιβλιον'],{fut:'δεξ',impf:'ἐδεχ',aor:'ἐδεξ'}),
+  V('ἐργαζομαι','ἐργαζ','m',8,['work','works','worked','working'],[],{fut:'ἐργασ',impf:'ἠργαζ',aor:'ἠργασ'}),
+  V('εὐαγγελιζομαι','εὐαγγελιζ','m',8,['proclaim good news','proclaims good news','proclaimed good news','proclaiming good news'],[],{euIn:1,fut:'εὐαγγελισ',impf:'εὐηγγελιζ',aor:'εὐηγγελισ'}),
+  V('λογιζομαι','λογιζ','m',8,['consider','considers','considered','considering'],[],{star:0,fut:'λογισ',impf:'ἐλογιζ',aor:'ἐλογισ'}),
+  V('προσευχομαι','προσευχ','m',8,['pray','prays','prayed','praying'],[],{pre:'προς',fut:'προσευξ',impf:'προσηυχ',aor:'προσηυξ'}),
+  V('προσκαλεομαι','προσκαλ','em',8,['summon','summons','summoned','summoning'],['H'],{star:0,pre:'προς',fut:'προσκαλεσ',impf:'προσεκαλ',aor:'προσεκαλεσ'}),
+  V('ῥυομαι','ῥυ','m',8,['rescue','rescues','rescued','rescuing'],['H'],{fut:'ῥυσ',impf:'ἐρυ',aor:'ἐρυσ',augEnd:1})
+);
 const VBY=Object.fromEntries(VERBS.map(v=>[v.lex,v]));
+const depPool=()=>{const p=verbPool().filter(isDep);return p.length?p:VERBS.filter(isDep)};
 // εἰμι (Ch 5) — its own pattern. No accents: 2nd sg εἶ is written εἰ (same letters as εἰ “if”).
+const EIMI8={fut:{forms:['ἐσομαι','ἐσῃ','ἐσται','ἐσομεθα','ἐσεσθε','ἐσονται'],en:['I will be','you (sg) will be','he/she/it will be','we will be','you (pl) will be','they will be']},
+  impf:{forms:['ἠμην','ἠς','ἠν','ἠμεν','ἠτε','ἠσαν'],alt:[[],['ἠσθα'],[],['ἠμεθα'],[],[]],en:['I was','you (sg) were','he/she/it was','we were','you (pl) were','they were']}};
 const EIMI={lex:'εἰμι',ch:5,forms:['εἰμι','εἰ','ἐστι(ν)','ἐσμεν','ἐστε','εἰσι(ν)'],en:['I am','you (sg) are','he/she/it is','we are','you (pl) are','they are']};
 
 /* ADJECTIVES (Chapter 5). fd = feminine endings ('eta' like ἀρχη, 'alpha' like ἡμερα — after ε, ι, ρ).
@@ -1083,7 +1144,7 @@ function vEn(v,tid,third,one){
 }
 const verbEn=(v,i,tid='pres')=>PERS[i].replace(' / ','/')+' '+vEn(v,tid,i===2,i===0||i===2);
 // the tenses a verb can be asked in (taught so far, and not irregular)
-const tensesOf=v=>activeTenses().filter(t=>t.id==='pres'||v[t.id]);
+const tensesOf=v=>activeTenses().filter(t=>t.id==='pres'||v[t.id]).map(t=>isDep(v)?DEPT[t.id]:t);
 const pickTense=v=>{const ts=tensesOf(v);if(ts.length===1)return ts[0];
   // when past/future tenses are on, show them more often than the present
   return Math.random()<0.25?ts[0]:pick(ts.slice(1))};
@@ -1095,10 +1156,10 @@ function diffSpan(a,b){let p=0;while(p<a.length&&p<b.length&&a[p]===b[p])p++;
 function tenseHtml(v,i,tid){
   const st=vstem(v,tid),end=VT[tid].end[v.type][i];
   const marks=[];
-  if(tid==='impf'&&!v.euNo){const [a,b]=diffSpan(st,v.stem);if(b>a)marks.push([a,b,'aug'])}
+  if(tid==='impf'&&!v.euNo){const [a,b]=v.augEnd?[0,v.augEnd]:diffSpan(st,v.stem);if(b>a)marks.push([a,b,'aug'])}
   if(tid==='fut'){const [a,b]=diffSpan(st,v.stem);if(b>a)marks.push([a,b,'sig'])}
   if(tid==='aor'){
-    if(!v.euNo){const [a,b]=diffSpan(st,v.fut);if(b>a)marks.push([a,b,'aug'])}
+    if(!v.euNo){const [a,b]=v.augEnd?[0,v.augEnd]:diffSpan(st,v.fut);if(b>a)marks.push([a,b,'aug'])}
     const [a,b]=diffSpan(v.fut,v.stem),off=st.length-v.fut.length;if(b>a)marks.push([a+off,b+off,'sig'])}
   let h='',k=0;marks.sort((x,y)=>x[0]-y[0]);
   for(const [a,b,c] of marks){if(a<k)continue;h+=st.slice(k,a)+`<span class="${c}">${st.slice(a,b)}</span>`;k=b}
@@ -1122,7 +1183,9 @@ function contractTip(v,tid,i){
 function tenseNotes(v,tid){
   const N=[],aug=tid==='impf'||tid==='aor',sig=tid==='fut'||tid==='aor';
   if(aug){
-    if(v.euNo)N.push(`Verbs beginning εὐ- usually take <b>no</b> augment: <span class="gk">${vstem(v,tid)}…</span>`);
+    if(v.euIn)N.push(`A compound of εὐ + ἀγγελιζομαι: the augment goes inside, after εὐ → <span class="gk">${vstem(v,tid)}…</span>`);
+    else if(v.euNo)N.push(`Verbs beginning εὐ- usually take <b>no</b> augment: <span class="gk">${vstem(v,tid)}…</span>`);
+    else if(v.lex==='ῥυομαι')N.push('ἐ + ῥυ- → <span class="gk">ἐρυ-</span> (the ῥ loses its breathing inside the word).');
     else if(v.lex==='ἐχω')N.push('ἐχω is unusual: its imperfect is <span class="gk">εἰχον</span> (ἐ augments to εἰ, not η).');
     else if(v.pre){const p=v.pre.replace(/[οαι]$/,'');N.push(`Compound verb: the augment goes <b>after</b> the preposition ${v.pre} → <span class="gk">${vstem(v,tid)}…</span>`)}
     else if(startsVowel(v.lex)){const dip=/^(αἰ|οἰ|αὐ|εὐ|εἰ)/.test(v.lex);
@@ -1130,7 +1193,7 @@ function tenseNotes(v,tid){
   }
   if(sig){
     const f=v.fut,last=f.slice(-1),pl=v.stem.slice(-1);
-    if(v.type==='ew')N.push(v.lex.endsWith('καλεω')?'καλεω keeps its ε before σ: <span class="gk">καλεσ-</span>':'The weak ε lengthens to η before σ: <span class="gk">'+f+'-</span>');
+    if(v.type==='ew'||v.type==='em')N.push(/καλε(ω|ομαι)$/.test(v.lex)?'καλεω keeps its ε before σ: <span class="gk">καλεσ-</span>':'The weak ε lengthens to η before σ: <span class="gk">'+f+'-</span>');
     else if(v.lex==='ἐχω')N.push('Future <span class="gk">ἑξω</span>: χ + σ → ξ, and the breathing becomes rough.');
     else if(v.lex==='κραζω')N.push('κραζω acts as if it were κρασσω: σσ + σ → ξ.');
     else if(last==='ψ')N.push(`${v.stem.slice(-2)==='πτ'?'πτ':pl} + σ → ψ`);
@@ -1204,6 +1267,7 @@ function verbTable(v,hi,tid='pres'){
   for(let i=0;i<6;i++)r+=`<tr><th>${PNAME[i]}</th><td class="gk ${i===hi?'hl':''}">${tid==='pres'?verbHtml(v,i,tid):tenseHtml(v,i,tid)}</td><td>${verbEn(v,i,tid)}</td></tr>`;
   r+='</table>';
   if(v.type==='ew'&&(tid==='pres'||tid==='impf'))r+=`<p class="sub">Contract verb (like φιλεω): the stem's ε merges with the ending.</p>`;
+  if(isDep(v))r+=`<p class="sub">Deponent verb (like ῥυομαι): its own endings, but it means the same as a normal verb.${v.type==='em'&&(tid==='pres'||tid==='impf')?' The stem’s ε merges with the ending, as in φιλεω.':''}</p>`;
   if(tid!=='pres')r+=`<p class="sub"><span class="aug">ἐ</span> = augment (past) · <span class="sig">σ</span> = σ suffix (future, aorist)</p>`;
   return r;
 }
@@ -1244,9 +1308,10 @@ function showFb(root,ok,longHtml,shortHtml=''){
 }
 
 /* ================= GAME 1: WHO'S DOING IT? (verbs) ================= */
-function genVerb(){
-  if(hasCh(5)&&Math.random()<0.12)return genEimi();
-  const v=pick(verbPool()),i=rand(6),T=pickTense(v),tid=T.id,form=verbForm(v,i,tid);
+function genVerbDep(){return genVerb(1)}
+function genVerb(depOnly){
+  if(depOnly!==1&&hasCh(5)&&Math.random()<0.12)return genEimi();
+  const v=pick(depOnly===1?depPool():verbPool()),i=rand(6),T=pickTense(v),tid=T.id,form=verbForm(v,i,tid);
   const html=tid==='pres'?verbHtml(v,i):tenseHtml(v,i,tid);
   return {forms:[form],words:[v.lex],key:`Verbs · ${PNAME[i]} (${PERS[i]})`,render(root,api){
     api.setHint(()=>`<h3>${v.lex} — ${T.label.toLowerCase()}</h3>`+verbTable(v,i,tid));
@@ -1261,15 +1326,19 @@ function genVerb(){
       b.classList.add(ok?'ok':'bad');if(!ok)root.querySelector(`[data-j="${i}"]`).classList.add('missed');
       const exp=`<p><span class="gk">${html}</span> → ${okSet.map(k=>`<b>${PERS[k]}</b> (${PNAME[k]}): “${verbEn(v,k,tid)}”`).join(', or ')}</p><p class="parse">Full parse: ${okSet.map(k=>fullVerbParse(T,k)).join(', or ')}</p>`+
         (okSet.length>1?`<p class="tip">💡 In the ${TNAME[tid].toLowerCase()}, 1st singular and 3rd plural look the same — the sentence tells you which.</p>`:'')+
-        (v.type==='ew'&&tid==='impf'?contractTip(v,tid,i):'')+(v.type==='ew'&&tid==='pres'?`<p class="tip">Contract verb: ${UNCON[i]}</p>`:'')+
+        (v.type==='ew'&&tid==='impf'?contractTip(v,tid,i):'')+(v.type==='ew'&&tid==='pres'?`<p class="tip">Contract verb: ${UNCON[i]}</p>`:'')+depTip(v,tid)+
         `<p class="sub">${T.label} endings: ${T.endsLine}</p>`;
       showFb(root,ok,exp,`<p>Answer: <b>${PERS[i]}</b></p>`);
-      if(!ok)slip(root,'person',`${form} = ${PERS[i]}, not ${PERS[j]}`);
+      if(!ok)slip(root,isDep(v)?'dep-person':'person',`${form} = ${PERS[i]}, not ${PERS[j]}`);
       api.finish(ok?1:0,1,ok?null:`${form} = ${PERS[i]} (${PNAME[i]}); you chose “${PERS[j]}”`);
     });
   }};
 }
+// a short note on deponent verbs (Duff 8.1.2): different endings, same meaning
+function depTip(v,tid){if(!isDep(v))return '';
+  return `<p class="tip">Deponent verb: its endings are different (${tid==='aor'?'-αμην, -ω, -ατο…':tid==='impf'?'-ομην, -ου, -ετο…':'-ομαι, -ῃ, -εται…'}), but it means the same as a normal verb.${v.type==='em'&&(tid==='pres'||tid==='impf')?' The stem’s ε merges with the ending, as in φιλεω.':''}${v.lex==='ἀρχομαι'&&tid==='impf'?' Careful: the imperfect of ἀρχομαι (ἠρχ-) looks just like the imperfect of ἐρχομαι.':''}</p>`}
 function genEimi(){
+  if(hasCh(8)&&Math.random()<0.6)return genEimi8();
   const i=rand(6),form=EIMI.forms[i];
   return {forms:['eimi:'+form],words:['εἰμι'],key:`Verbs · εἰμι ${PNAME[i]}`,render(root,api){
     api.setHint(()=>'<h3>εἰμι — I am</h3>'+eimiTable(i));
@@ -1281,6 +1350,24 @@ function genEimi(){
       b.classList.add(ok?'ok':'bad');if(!ok)root.querySelector(`[data-j="${i}"]`).classList.add('missed');
       showFb(root,ok,`<p><span class="gk">${form}</span> = “${EIMI.en[i]}” (${PNAME[i]})</p><p class="sub">εἰμι has its own pattern: εἰμι · εἰ · ἐστι(ν) · ἐσμεν · ἐστε · εἰσι(ν)</p>`,`<p>Answer: <b>${PERS[i]}</b></p>`);
       api.finish(ok?1:0,1,ok?null:`${form} = ${EIMI.en[i]}`);
+    });
+  }};
+}
+
+// εἰμι future and imperfect (Duff 8.2)
+const eimi8Table=(tid,hi)=>{const E=EIMI8[tid];return `<table class="pt"><tr><th></th><th>Form</th><th>Meaning</th></tr>${E.forms.map((f,i)=>`<tr><th>${PNAME[i]}</th><td class="gk ${i===hi?'hl':''}">${f}${E.alt&&E.alt[i].length?' <span class="sub">(or '+E.alt[i].join(', ')+')</span>':''}</td><td>${E.en[i]}</td></tr>`).join('')}</table>`};
+function genEimi8(){
+  const tid=pick(['fut','impf']),E=EIMI8[tid],i=rand(6),form=E.forms[i];
+  return {forms:['eimi:'+form],words:['εἰμι'],key:`Verbs · εἰμι ${PNAME[i]}`,render(root,api){
+    api.setHint(()=>`<h3>εἰμι — ${tid==='fut'?'future':'imperfect'}</h3>`+eimi8Table(tid,i));
+    root.innerHTML=`<p class="prompt">Who is it about?</p><div class="gk big">${form}</div><p class="sub center">from <span class="gk">εἰμι</span> (I am) · <span class="chip">${tid==='fut'?'future':'imperfect'}</span></p>
+      <div class="choices g3">${PERS.map((p,j)=>`<button class="choice" data-j="${j}">${p}<small>${PNAME[j]}</small></button>`).join('')}</div><div class="fb"></div>`;
+    root.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
+      const j=+b.dataset.j,ok=j===i;
+      root.querySelectorAll('.choice').forEach(x=>x.disabled=true);
+      b.classList.add(ok?'ok':'bad');if(!ok)root.querySelector(`[data-j="${i}"]`).classList.add('missed');
+      showFb(root,ok,`<p><span class="gk">${form}</span> = “${E.en[i]}” (${PNAME[i]})</p><p class="sub">${tid==='fut'?'Future of εἰμι: ἐσ + deponent endings (ἐσομαι, ἐσῃ, but ἐσται not ἐσεται).':'Imperfect of εἰμι: ἠμην · ἠς · ἠν · ἠμεν · ἠτε · ἠσαν — ἠ at the front (the augment on ἐ).'}</p>`,`<p>Answer: <b>${PERS[i]}</b></p>`);
+      api.finish(ok?1:0,1,ok?null:`${form} = ${E.en[i]}`);
     });
   }};
 }
@@ -1394,18 +1481,18 @@ const NOUN_ROWS=[
   {k:'n',name:'Number',vals:['sg','pl'],labels:['Singular','Plural'],full:['singular','plural']}];
 const VDIMS=[{k:'t',f:'tense',name:'Tense'},{k:'v',f:'voice',name:'Voice'},{k:'m',f:'mood',name:'Mood'}];
 function verbRowsInfo(){
-  const ts=activeTenses();
+  const ts=activeTenses().concat(hasCh(8)?activeTenses().map(t=>DEPT[t.id]):[]);
   const rows=[],fixed=[];
   for(const D of VDIMS){const vals=uniq(ts.map(t=>t[D.f]));
-    if(vals.length>1)rows.push({k:D.k,name:D.name,vals,labels:vals.map(x=>x==='imperfect'?'Imperf.':cap(x)),full:vals});else fixed.push(vals[0])}
+    if(vals.length>1)rows.push({k:D.k,name:D.name,vals,labels:vals.map(x=>x==='imperfect'?'Imperf.':x==='middle'?'Middle (dep.)':cap(x)),full:vals.map(x=>VOX[x]||x)});else fixed.push(vals[0])}
   rows.push({k:'p',name:'Person',vals:['1','2','3'],labels:['1st','2nd','3rd'],full:['1st person','2nd person','3rd person']},
     {k:'n',name:'Number',vals:['sg','pl'],labels:['Singular','Plural'],full:['singular','plural']});
   return {rows,fixed:fixed.join(' ')};
 }
 // the full verb parse, always in this order: tense, voice, mood, person, number
 const ORD={1:'1st',2:'2nd',3:'3rd'};
-const fullVerbParse=(T,i)=>`${T.tense} ${T.voice} ${T.mood} · ${ORD[i%3+1]} person · ${i<3?'singular':'plural'}`;
-const fullVerbFromP=p=>`${p.t} ${p.v} ${p.m} · ${ORD[p.p]} person · ${NUMN[p.n]}`;
+const fullVerbParse=(T,i)=>`${T.tense} ${VOX[T.voice]||T.voice} ${T.mood} · ${ORD[i%3+1]} person · ${i<3?'singular':'plural'}`;
+const fullVerbFromP=p=>`${p.t} ${VOX[p.v]||p.v} ${p.m} · ${ORD[p.p]} person · ${NUMN[p.n]}`;
 const rowLabel=(rows,p)=>rows.map(R=>R.full[R.vals.indexOf(p[R.k])]||'—').join(' · ');
 
 function genDials(){
@@ -1420,11 +1507,11 @@ function genDialsVerb(){
   for(const t2 of ts)for(let j=0;j<6;j++)if(verbForm(v,j,t2.id)===form)
     parses.push({p:String(j%3+1),n:j<3?'sg':'pl',t:t2.tense,v:t2.voice,m:t2.mood,_i:j,_t:t2});
   return dialsQ({verb:1,word:v.lex,display:form,parses,rows,key:`Verbs · ${PNAME[i]} (${PERS[i]})`,
-    sub:`from <span class="gk">${v.lex}</span>`+(fixed?` · <span class="chip">${fixed.includes('present')?'present ':''}active indicative</span>`:''),
+    sub:`from <span class="gk">${v.lex}</span>`+(fixed?` · <span class="chip">${fixed}</span>`:''),
     hint:()=>`<h3>${v.lex}</h3>`+verbTables(v),
     explain:()=>`<p><span class="gk">${T.id==='pres'?verbHtml(v,i):tenseHtml(v,i,T.id)}</span> — ${parses.map(p=>`<b>${fullVerbParse(p._t,p._i)}</b> → “${verbEn(v,p._i,p._t.id)}”`).join(', or ')}.</p>`+
       (ts.length>1?`<p class="tip">Tense: ${TRULE[T.id]} → <b>${TNAME[T.id]}</b>.${tenseNotes(v,T.id).map(x=>' '+x).join('')}</p>`:'')+
-      (v.type==='ew'&&T.id==='impf'?contractTip(v,'impf',i):'')+(v.type==='ew'&&T.id==='pres'?`<p class="tip">Contract verb: ${UNCON[i]}</p>`:'')+
+      (v.type==='ew'&&T.id==='impf'?contractTip(v,'impf',i):'')+(v.type==='ew'&&T.id==='pres'?`<p class="tip">Contract verb: ${UNCON[i]}</p>`:'')+depTip(v,T.id)+
       `<p class="sub">${T.label} endings: ${T.endsLine}</p>`});
 }
 function genDialsNoun(){
@@ -1509,7 +1596,7 @@ function dialsQ(q){
 }
 
 // “where to look” under each row (Learn mode)
-const DTIPS={c:'look at the ending (and the article)',g:'the article or the word itself tells you',n:'one, or more than one?',t:'look for ἐ at the front and σ after the stem',p:'look at the last letters of the ending'};
+const DTIPS={v:'normal endings (-ω, -ον, -α) = active · deponent endings (-ομαι, -ομην, -αμην) = middle',c:'look at the ending (and the article)',g:'the article or the word itself tells you',n:'one, or more than one?',t:'look for ἐ at the front and σ after the stem',p:'look at the last letters of the ending'};
 /* ================= MIXED ONLY: PICK THE ARTICLE ================= */
 function genArticle(){
   if(hasCh(5)&&!genArticle.inner&&Math.random()<0.5){genArticle.inner=1;try{return genArticleAdj()}finally{genArticle.inner=0}}
@@ -1534,6 +1621,42 @@ function genArticle(){
   }};
 }
 
+/* ================= GAME: WHICH ARTICLE? (Chapter 8) =================
+   A noun form with its article missing. Half the nouns are the Chapter 8 ones whose endings mislead. */
+function genWhichArt(){
+  const chosen=nounPool(),traps=NOUNS.filter(n=>isTrap(n)&&chUpTo(n.ch)),plain=NOUNS.filter(n=>!isTrap(n)&&chUpTo(n.ch)&&n.d!=='iesous');
+  const n=traps.length&&Math.random()<0.55?pick(traps.filter(x=>chosen.includes(x)).length?traps.filter(x=>chosen.includes(x)):traps):pick(plain.length?plain:chosen);
+  const num=pick(nums(n)),c=rand(4),form=nform(n,c,num),parses=parsesOf(n,form);
+  const valid=new Set(parses.map(p=>ART[n.g][p.num][p.c])),correct=ART[n.g][num][c];
+  // the trap: the article the ending seems to ask for (ὁδον → τον, προφητην → την)
+  const lookG=n.d==='o_f'?'m':isTrap(n)?'f':null;
+  const lookD=n.d==='o_f'?'o_m':n.d==='ma_eta'?'eta':n.d==='ma_alpha'||n.d==='ma_ou'?'alpha':null;
+  const look=lookG?uniq(parsesOfEnding(lookD,form.slice(n.stem.length)).map(p=>ART[lookG][p.num][p.c])).filter(a=>!valid.has(a)):[];
+  const same=shuffle(uniq([...ART[n.g].sg,...ART[n.g].pl]).filter(a=>!valid.has(a)&&!look.includes(a)));
+  const other=shuffle(ALLART.filter(a=>!valid.has(a)&&!same.includes(a)&&!look.includes(a)));
+  const opts=shuffle(uniq([correct,...look.slice(0,1),...same.slice(0,2),...other]).slice(0,4));
+  return {forms:['wa:'+form],words:[n.lex],key:'Articles · '+(isTrap(n)?'tricky gender':'gender and case'),render(root,api){
+    api.setHint(()=>`<h3>${n.lex} — ${GEN[n.g]}</h3>`+nounTable(n,[])+(isTrap(n)?`<p class="sub">${trapNote(n)}</p>`:''));
+    root.innerHTML=`<p class="prompt">Which article goes with this noun?</p>
+      <div class="gk big"><span style="color:var(--muted)">___</span> ${form}</div><p class="sub center">from <span class="gk">${n.lex}</span>${SES.mode==='learn'?` · ${esc(GL[n.lex]||n.en[0])}`:''}</p>
+      <div class="choices g2">${opts.map(a=>`<button class="choice gk" style="font-size:1.5rem" data-a="${a}">${a}</button>`).join('')}</div><div class="fb"></div>`;
+    root.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
+      const a=b.dataset.a,ok=valid.has(a);
+      root.querySelectorAll('.choice').forEach(x=>{x.disabled=true;if(!ok&&valid.has(x.dataset.a))x.classList.add('missed')});
+      b.classList.add(ok?'ok':'bad');
+      const exp=`<p><span class="gk">${ART[n.g].sg[0]} ${n.lex}</span> is <b>${GEN[n.g]}</b>. <span class="gk">${nhtml(n,c,num)}</span> is ${parses.map(p=>plabel(p.c,p.num).toLowerCase()).join(' or ')}.</p>
+        <p>So: ${parses.map(p=>`<span class="gk">${ART[n.g][p.num][p.c]} ${form}</span>`).join(' or ')}</p>`+
+        (isTrap(n)?`<p class="tip">💡 ${trapNote(n)} The article goes by the gender, not by how the ending looks.</p>`:'')+
+        (ok?'':`<p class="sub"><span class="gk">${a}</span> is ${describeArt(a)}.</p>`);
+      showFb(root,ok,exp,`<p>Answer: <span class="gk">${[...valid].join(' / ')} ${form}</span></p>`);
+      if(!ok)slip(root,look.includes(a)?'art-ending':artParses(a).some(p=>p.g===n.g)?'firstparse':'gender',`${[...valid].join(' / ')} ${form}, not ${a} ${form}`);
+      api.finish(ok?1:0,1,ok?null:`___ ${form} → ${[...valid].join(' / ')} (you chose ${a})`);
+    });
+  }};
+}
+// the case/number readings an ending has in a noun pattern (used for the trap article)
+const parsesOfEnding=(d,e)=>{const r=[];for(const num of ['sg','pl'])for(const c of CO)if(DECL[d][num]&&DECL[d][num][c]===e)r.push({c,num});return r};
+
 /* ================= GAME 5: WHO DID WHAT TO WHOM? ================= */
 function np(n,num){const w=num==='pl'?n.en[1]:n.en[0];return n.noThe||n.enNoThe?w:'the '+w}   // enNoThe: abstract nouns (“death”, “joy”) take no “the” in English
 function sentEn(S,sn,v,O,on){return cap(np(S,sn)+' '+(sn==='sg'?v.en[1]:v.en[0])+' '+np(O,on))}
@@ -1546,12 +1669,12 @@ function genSentence(){
     if(!objAll.length)break;
     const O=pick(objAll),v=pick(vp.filter(x=>fits(x,O)));
     const persons=pool.filter(n=>n.who&&!n.noSubj);
-    const subs=v.dat?persons.filter(n=>n.who==='h'):persons;
+    const subs=v.dat||v.gen?persons.filter(n=>n.who==='h'):persons;
     if(!subs.length)continue;
     const S=pick(subs);
     if(S===O||(S.g==='n'&&O.g==='n'))continue;
     if(S.who==='d'&&O.who==='d')continue; // avoid e.g. "the Lord loves God"
-    const sn=S.sgOnly||S.g==='n'||sNums(S).length===1?'sg':pick(['sg','sg','pl']),on=pick(sNums(O,v)),oc=v.dat?2:3;
+    const sn=S.sgOnly||S.g==='n'||sNums(S).length===1?'sg':pick(['sg','sg','pl']),on=pick(sNums(O,v)),oc=v.dat?2:v.gen?1:3;
     return buildSentence(S,sn,v,O,on,oc);
   }
   return genVerb();
@@ -1561,7 +1684,7 @@ function sentQ(S,sn,v,O,on){return `${sn==='sg'?'Does':'Do'} ${np(S,sn)} ${v.en[
 function buildSentence(S,sn,v,O,on,oc){
   const Q=Math.random()<0.3;   // about a third are questions: Greek ; = English ?
   const sArt=ART[S.g][sn][0],oArt=ART[O.g][on][oc],vi=sn==='sg'?2:5;
-  const vTxt=v.stem+(vi===5?'ουσιν':VEND[v.type][vi]);
+  const vTxt=isDep(v)?verbForm(v,vi):v.stem+(vi===5?'ουσιν':VEND[v.type][vi]);
   const sTxt=`${sArt} ${nform(S,0,sn)}`,oTxt=`${oArt} ${nform(O,oc,on)}`;
   const chunks=shuffle([{r:'S',t:sTxt},{r:'V',t:vTxt},{r:'O',t:oTxt}]);
   const greek=chunks.map(c=>c.t).join(' ')+(Q?';':'');
@@ -1575,9 +1698,9 @@ function buildSentence(S,sn,v,O,on,oc){
   extra.push(E(S,sn,pick(VERBS.filter(x=>x!==v&&chUpTo(x.ch))),O,on));
   const opts=shuffle(uniq([correct,...(stmt?[stmt]:[]),swapped,...shuffle(extra)]).slice(0,Q?4:3));
   const sExp=`<p><span class="gk">${sTxt}</span> is <b>nominative</b> ${NUMN[sn]} (article <span class="gk">${sArt}</span>, ending <span class="gk">-${ending(S,0,sn)}</span>) → the <b>subject</b>. The verb <span class="gk">${vTxt}</span> is 3rd person ${NUMN[sn]}, so they agree.</p>`;
-  const oExp=`<p><span class="gk">${oTxt}</span> is <b>${v.dat?'dative':'accusative'}</b> ${NUMN[on]} (article <span class="gk">${oArt}</span>) → the <b>object</b>.${v.dat?` <span class="gk">${v.lex}</span> takes its object in the dative.`:''}</p>`;
+  const oExp=`<p><span class="gk">${oTxt}</span> is <b>${v.dat?'dative':v.gen?'genitive':'accusative'}</b> ${NUMN[on]} (article <span class="gk">${oArt}</span>) → the <b>object</b>.${v.dat?` <span class="gk">${v.lex}</span> takes its object in the dative.`:v.gen?` <span class="gk">${v.lex}</span> takes its object in the genitive.`:''}</p>`;
   return {forms:[greek],words:[v.lex,S.lex,O.lex],key:'Sentences · finding subject & object',render(root,api){
-    api.setHint(()=>'<h3>Nominative = subject · Accusative = object</h3>'+articleTable([])+'<p class="sub">Verb: -ει = he/she/it · -ουσι(ν) = they</p>');
+    api.setHint(()=>'<h3>Nominative = subject · Accusative = object</h3>'+articleTable([])+'<p class="sub">Verb: -ει = he/she/it · -ουσι(ν) = they</p>'+(hasCh(8)?'<p class="sub">Deponent verb: -εται = he/she/it · -ονται = they</p>':''));
     root.innerHTML=`<p class="prompt" id="sp"></p>
       <div class="sent">${chunks.map((c,i)=>`<button class="choice chunk gk" data-i="${i}">${c.t}</button>`).join('')}${Q?'<span class="gk gpunct">;</span>':''}</div>
       <div class="opts"></div><div class="fb"></div><div class="stepnav"></div>`;
@@ -1600,7 +1723,7 @@ function buildSentence(S,sn,v,O,on,oc){
           else if(!ok&&b.dataset.o===swapped)exp+=`<p class="tip">💡 You swapped subject and object. Word order doesn't decide in Greek — the endings do.</p>`;
           else if(!ok)exp+=`<p class="tip">💡 Check singular vs plural, and the meaning of the verb.</p>`;
           if(Q&&ok)exp+=`<p class="sub"><span class="gk">;</span> = ? → “${sn==='sg'?'Does':'Do'} …?”</p>`;
-          if(v.dat)exp+=`<p class="sub"><span class="gk">${v.lex}</span> + dative → “${v.en[0]} …”.</p>`;
+          if(v.dat||v.gen)exp+=`<p class="sub"><span class="gk">${v.lex}</span> + dative → “${v.en[0]} …”.</p>`;
           exp+=`<p class="sub">Word order here: ${chunks.map(c=>c.r==='S'?'Subject':c.r==='O'?'Object':'Verb').join(' – ')}. Greek can put these in any order.</p>`;
           showFb(root,ok,exp,`<p>Answer: “${esc(correct)}”</p>`);
           if(!ok&&b.dataset.o===swapped)slip(root,'wordorder',`${greek} = “${correct}”`);
@@ -1680,10 +1803,17 @@ const GL={
   'δικαιοσυνη':'righteousness','ἐντολη':'commandment','ἐξουσια':'authority','παραβολη':'parable','παρρησια':'outspokenness, boldness','χαρα':'joy',
   'ἀποστολος':'apostle','θανατος':'death','ὀφθαλμος':'eye','Φαρισαιος':'Pharisee','θηριον':'animal, beast','ἱματιον':'garment','μνημειον':'tomb, monument','προβατον':'sheep',
   'ἀκολουθεω':'I follow','ἀναγω':'I lead up, restore','δοκεω':'I think, seem','ἐλεεω':'I have mercy on, pity','θελω':'I wish, want','θεωρεω':'I look at',
-  'καταργεω':'I make ineffective, abolish','μαρτυρεω':'I bear witness, testify','μελλω':'I intend, am about (to)','μετανοεω':'I repent, change my mind'
+  'καταργεω':'I make ineffective, abolish','μαρτυρεω':'I bear witness, testify','μελλω':'I intend, am about (to)','μετανοεω':'I repent, change my mind',
+  // Chapter 8 (Duff p. 97–98)
+  'ἐρχομαι':'I come, go','ἀπερχομαι':'I depart, go away','διερχομαι':'I cross over','εἰσερχομαι':'I go into, enter','ἐξερχομαι':'I go out, go away',
+  'παρερχομαι':'I go by, pass by','προσερχομαι':'I come to, go to, approach','συνερχομαι':'I come together','ἁπτομαι':'I touch','ἀρνεομαι':'I refuse, deny',
+  'ἀρχομαι':'I begin','ἀσπαζομαι':'I greet','δεχομαι':'I receive','ἐργαζομαι':'I work','εὐαγγελιζομαι':'I proclaim good news','λογιζομαι':'I calculate, consider',
+  'προσευχομαι':'I pray','προσκαλεομαι':'I summon','ῥυομαι':'I rescue',
+  'Ἡρῳδης':'Herod','Ἰωαννης':'John','μαθητης':'disciple','προφητης':'prophet','στρατιωτης':'soldier','ὑπηρετης':'servant',
+  'Βαρναβας':'Barnabas','Ἰουδας':'Judah, Judas','Σατανας':'Satan','Ἠλιας':'Elijah','Αἰγυπτος':'Egypt','ἐρημος':'wilderness, desolate land','ὁδος':'way, road'
 };
 const VOCAB=[
-  ...VERBS.map(v=>({lex:v.lex,verb:v,g:v.lex+(v.dat?' + dat.':''),gl:GL[v.lex],ch:v.ch,star:v.star??1,cat:'v'})),
+  ...VERBS.map(v=>({lex:v.lex,verb:v,g:v.lex+(v.dat?' + dat.':v.gen?' + gen.':''),gl:GL[v.lex],ch:v.ch,star:v.star??1,cat:'v'})),
   ...PREPS.map(p=>({lex:p.lex,prep:p,g:`${p.lex} + ${p.c}.`,gl:p.gl,ch:p.ch,star:p.star,cat:'prep'})),
   {lex:'πως',g:'πως',gl:'how?',ch:4,star:1,cat:'x'},{lex:'που',g:'που',gl:'where?',ch:4,star:0,cat:'x'},
   {lex:'οὐ',g:'οὐ, οὐκ, οὐχ',gl:'not',ch:4,star:1,cat:'x'},
@@ -1707,6 +1837,7 @@ const VOCAB=[
   {lex:'δει',g:'δει',gl:'it is necessary',ch:7,star:1,cat:'x',info:'impersonal verb (only “it …”) · + infinitive: δει λυειν = it is necessary to untie'},
   {lex:'ἐξεστι',g:'ἐξεστι(ν)',gl:'it is permitted',ch:7,star:0,cat:'x',info:'impersonal verb · + infinitive'}
 ];
+{const j=VOCAB.find(w=>w.lex==='Ἰωαννης');if(j)j.info='<span class="gk">ὁ Ἰωαννης</span> (also spelled Ἰωανης) · masculine, like προφητης'}
 const STOPW=new Set(['i','the','a','an','in','of','as','later','being','have','he','she','it','they']);
 const toks=s=>new Set(s.toLowerCase().replace(/[^a-z ]/g,' ').split(/\s+/).filter(w=>w&&!STOPW.has(w)));
 function clash(a,b){if(a.gl===b.gl)return true;const B=toks(b.gl);for(const w of toks(a.gl))if(B.has(w))return true;return false}
@@ -1792,7 +1923,7 @@ function genGender(){
     const timed=SES.opt&&SES.opt.hw?!!SES.opt.clock:(SES.mode==='test'&&!SES.sprint),secs=(SES.opt&&SES.opt.clock)||TEACHER.genderSecondsPerWord;
     api.setHint(()=>`<h3>Gender clues</h3><table class="pt"><tr><th>Ending</th><th>Usually</th><th>Article</th></tr>
       <tr><td class="gk">-ος</td><td>masculine</td><td class="gk">ὁ</td></tr><tr><td class="gk">-η, -α</td><td>feminine</td><td class="gk">ἡ</td></tr>
-      <tr><td class="gk">-ον</td><td>neuter</td><td class="gk">το</td></tr></table><p class="sub">Names: Ἰησους, Παυλος, Πετρος are masculine; Μαρια is feminine.</p>`);
+      <tr><td class="gk">-ον</td><td>neuter</td><td class="gk">το</td></tr></table><p class="sub">Names: Ἰησους, Παυλος, Πετρος are masculine; Μαρια is feminine.</p>${hasCh(8)?'<p class="sub"><b>Watch out (Chapter 8):</b> προφητης, μαθητης and Ἰουδας are masculine; ὁδος, ἐρημος, Αἰγυπτος are feminine.</p>':''}`);
     root.innerHTML=`<p class="prompt">${spicy?'Which gender is the word this form comes from?':'Masculine, feminine or neuter?'}</p><div class="gk big">${form}</div>
       ${timed?`<div class="tbar"><i style="animation-duration:${secs}s"></i></div>`:''}
       <div class="choices g3">${['m','f','n'].map(g=>`<button class="choice gbtn" data-g="${g}">${GABBR[g]}<small class="gk">${ART[g].sg[0]}</small></button>`).join('')}</div><div class="fb"></div>`;
@@ -1803,8 +1934,8 @@ function genGender(){
       root.querySelectorAll('.gbtn').forEach(x=>{x.disabled=true;if(!ok&&x.dataset.g===n.g)x.classList.add('missed');if(x.dataset.g===g)x.classList.add(ok?'ok':'bad')});
       const bar=root.querySelector('.tbar i');if(bar)bar.style.animationPlayState='paused';
       const line=`<p>${g===null?'⏱ Too slow! ':''}${form!==n.lex?`<span class="gk">${ART[n.g][num][c]} ${nhtml(n,c,num)}</span> (${plabel(c,num).toLowerCase()}) comes from `:''}<span class="gk">${ART[n.g].sg[0]} ${n.lex}</span> — ${GEN[n.g]}.</p>`;
-      if(!ok)showFb(root,false,line,line);
-      if(!ok&&g!==null)slip(null,'gender',`${n.lex} is ${GEN[n.g]}`);
+      if(!ok)showFb(root,false,line+(isTrap(n)?`<p class="tip">💡 ${trapNote(n)}</p>`:''),line);
+      if(!ok&&g!==null)slip(null,isTrap(n)?'art-ending':'gender',`${n.lex} is ${GEN[n.g]}`);
       api.finish(ok?1:0,1,ok?null:`${form}${form!==n.lex?' ('+n.lex+')':''} = ${GEN[n.g]}${g===null?' (too slow)':''}`,{okDelay:250,badDelay:form!==n.lex?2200:1500,always:true});
     };
     root.querySelectorAll('.gbtn').forEach(b=>b.onclick=()=>answer(b.dataset.g));
@@ -1917,8 +2048,20 @@ const PARAS=[
   {id:'impf_ew',label:'Imperfect, contract verb',sub:'like ἐφιλουν',ch:6,vt:'ew',tid:'impf'},
   {id:'aor',label:'Aorist',sub:'like ἐλυσα',ch:6,vt:'any',tid:'aor'},
   {id:'om_w',label:'Other moods',sub:'λυε, λυειν, λυων · λυσον, λυσαι, λυσας',ch:7,om:'w'},
-  {id:'om_ew',label:'Other moods, contract verb',sub:'φιλει, φιλειν, φιλων · φιλησον…',ch:7,om:'ew'}
+  {id:'om_ew',label:'Other moods, contract verb',sub:'φιλει, φιλειν, φιλων · φιλησον…',ch:7,om:'ew'},
+  // ---- Chapter 8
+  {id:'dep',label:'Deponent verb',sub:'like ῥυομαι',ch:8,vt:'m'},
+  {id:'dep_fut',label:'Future, deponent',sub:'like ῥυσομαι',ch:8,vt:'dep',tid:'fut'},
+  {id:'dep_impf',label:'Imperfect, deponent',sub:'like ἐρυομην',ch:8,vt:'m',tid:'impf'},
+  {id:'dep_aor',label:'Aorist, deponent',sub:'like ἐρυσαμην',ch:8,vt:'dep',tid:'aor'},
+  {id:'om_dep',label:'Other moods, deponent',sub:'ῥυου, ῥυεσθαι, ῥυομενος · ῥυσαι…',ch:8,om:'m'},
+  {id:'eimi_fut',label:'εἰμι: future',sub:'ἐσομαι · ἐσῃ · ἐσται…',ch:8,eimi:'fut'},
+  {id:'eimi_impf',label:'εἰμι: imperfect',sub:'ἠμην · ἠς · ἠν…',ch:8,eimi:'impf'},
+  {id:'ma_eta',label:'Masculine nouns like προφητης',sub:'προφητης, μαθητης',ch:8,d:'ma_eta'},
+  {id:'o_f',label:'Feminine nouns like λογος',sub:'ὁδος',ch:8,d:'o_f'}
 ];
+// which verbs a table takes: 'any' = any normal verb, 'dep' = any deponent verb
+const vtOK=(P,x)=>P.vt==='any'?!isDep(x):P.vt==='dep'?isDep(x):x.type===P.vt;
 const paraPool=()=>{const p=PARAS.filter(x=>chOK(x.ch));return p.length?p:PARAS.filter(x=>chUpTo(x.ch))};
 const NOUN_ENDS=['ος','ου','ῳ','ον','οι','ων','οις','ους','η','ης','ῃ','ην','αι','αις','ας','α','ᾳ','αν','ο'];
 function genPara(){
@@ -1934,20 +2077,20 @@ function genPara(){
     ['sg','pl'].forEach((num,k)=>CO.forEach((c,r)=>cells.push({t:0,r,k,art:ART[n.g][num][c],pre:n.stem,ans:ending(n,c,num),key:nkey(c,num,n.g),lbl:`${CASEN[c]} ${NUMN[num]}`,c,num,g:n.g})));
     const ans=uniq(cells.map(x=>x.ans));
     tiles=[...ans,...shuffle(NOUN_ENDS.filter(e=>!ans.includes(e))).slice(0,3)];
-    hint=()=>`<h3>${P.label} (${P.sub})</h3>`+nounTable(NOUNS.find(x=>x.lex===({o_m:'λογος',o_n:'ἐργον',eta:'ἀρχη',alpha:'ἡμερα',mixed:'θαλασσα'})[P.d]));
+    hint=()=>`<h3>${P.label} (${P.sub})</h3>`+nounTable(NOUNS.find(x=>x.lex===({o_m:'λογος',o_n:'ἐργον',eta:'ἀρχη',alpha:'ἡμερα',mixed:'θαλασσα',ma_eta:'προφητης',o_f:'ὁδος'})[P.d]))+(isTrap(n)?`<p class="sub">${trapNote(n)} The article follows the real gender.</p>`:'');
   }else if(P.tid){
     // Chapter 6 tables: the stem (with augment / σ) is given — build the endings
     const T=VT[P.tid];
-    let cands=verbPool().filter(x=>(P.vt==='any'||x.type===P.vt)&&x[P.tid]);
-    if(!cands.length)cands=VERBS.filter(x=>(P.vt==='any'||x.type===P.vt)&&x[P.tid]&&chUpTo(x.ch));
-    const v=pick(cands);word=v.lex;
-    title=`<span class="gk">${v.lex}</span> <span class="sub">· ${T.label.toLowerCase()} · “${vEn(v,P.tid,false,true).replace(/^was /,'was ')}”</span>`;
+    let cands=verbPool().filter(x=>vtOK(P,x)&&x[P.tid]);
+    if(!cands.length)cands=VERBS.filter(x=>vtOK(P,x)&&x[P.tid]&&chUpTo(x.ch));
+    const v=pick(cands);word=v.lex;const TL=(isDep(v)?DEPT:VT)[P.tid];
+    title=`<span class="gk">${v.lex}</span> <span class="sub">· ${TL.label.toLowerCase()} · “${vEn(v,P.tid,false,true).replace(/^was /,'was ')}”</span>`;
     tables=[{cols:['Form'],rows:PNAME.map((p,i)=>`${p}<small>${PERS[i]}</small>`)}];
     for(let i=0;i<6;i++)cells.push({t:0,r:i,k:0,art:'',pre:vstem(v,P.tid),ans:T.end[v.type][i],key:`Verbs · ${PNAME[i]} (${PERS[i]})`,lbl:`${PNAME[i]} — ${verbEn(v,i,P.tid)}`,pi:i});
     const ans=uniq(cells.map(x=>x.ans));
-    const pool=uniq(VTENSES.filter(t=>t.ch<=6).flatMap(t=>[...t.end.w,...t.end.ew])).filter(e=>!ans.includes(e));
+    const pool=uniq(isDep(v)?[...VTENSES.flatMap(t=>t.end.m),'ω','ομεν','αμεν']:VTENSES.filter(t=>t.ch<=6).flatMap(t=>[...t.end.w,...t.end.ew])).filter(e=>!ans.includes(e));
     tiles=[...ans,...shuffle(pool).slice(0,Math.max(3,9-ans.length))];
-    hint=()=>`<h3>${T.label}</h3>`+verbTable(VBY[P.vt==='ew'?'φιλεω':'λυω'],-1,P.tid);
+    hint=()=>`<h3>${TL.label}</h3>`+verbTable(VBY[isDep(v)?'ῥυομαι':P.vt==='ew'?'φιλεω':'λυω'],-1,P.tid);
   }else if(P.om){
     // Ch 7: imperative, infinitive, participle — present and aorist; the stem is given
     let cands=verbPool().filter(x=>x.type===P.om&&x.aor);if(!cands.length)cands=VERBS.filter(x=>x.type===P.om&&x.aor&&chUpTo(x.ch));
@@ -1958,8 +2101,8 @@ function genPara(){
     RW.forEach((r,ri)=>['pres','aor'].forEach((tid,k)=>{const f=F.find(x=>x.mood===r[0]&&x.n===r[1]&&x.tid===tid);
       cells.push({t:0,r:ri,k,art:'',pre:f.stem,ans:f.end,key:'Moods · forming',lbl:`${tid==='pres'?'Present':'Aorist'} ${r[2].toLowerCase()} — ${f.en}`})}));
     const ans=uniq(cells.map(x=>x.ans));
-    tiles=[...ans,...shuffle(['ω','ομεν','ετε','α','αμεν','ουσι(ν)'].filter(e=>!ans.includes(e))).slice(0,3)];
-    hint=()=>`<h3>The other moods</h3>`+moodTable(VBY[P.om==='ew'?'φιλεω':'λυω']);
+    tiles=[...ans,...shuffle((P.om==='m'?['ε','ετε','ειν','ων','ον','ας']:['ω','ομεν','ετε','α','αμεν','ουσι(ν)']).filter(e=>!ans.includes(e))).slice(0,3)];
+    hint=()=>`<h3>The other moods</h3>`+moodTable(VBY[P.om==='m'?'ῥυομαι':P.om==='ew'?'φιλεω':'λυω']);
   }else if(P.adj){
     const a=P.adj==='eta'||P.adj==='alpha'?pick(adjPool().filter(x=>x.fd===P.adj&&!x.short&&!x.two&&!x.sgOnly)):ABY[P.adj];word=a.lex;
     title=`<span class="gk">${adjTitle(a)}</span> <span class="sub">· “${a.lex==='πολυς'?'much, many':a.en}”</span>`;
@@ -1971,6 +2114,13 @@ function genPara(){
     const ans=uniq(cells.map(x=>x.ans));
     tiles=[...ans,...shuffle(NOUN_ENDS.filter(e=>!ans.includes(e))).slice(0,2)];
     hint=()=>`<h3>${adjTitle(a)}</h3>`+adjTable(a)+(a.fd==='alpha'?'<p class="sub">After ε, ι or ρ the feminine singular has α, not η (like ἡμερα).</p>':'');
+  }else if(P.eimi){
+    const E=EIMI8[P.eimi];word='εἰμι';dash=false;
+    title=`<span class="gk">εἰμι</span> <span class="sub">· ${P.eimi==='fut'?'future · I will be':'imperfect · I was'}</span>`;
+    tables=[{cols:['Form'],rows:PNAME.map((p,i)=>`${p}<small>${PERS[i]}</small>`)}];
+    for(let i=0;i<6;i++)cells.push({t:0,r:i,k:0,art:'',pre:'',ans:E.forms[i],alt:E.alt?E.alt[i]:[],key:`Verbs · εἰμι ${PNAME[i]}`,lbl:`${PNAME[i]} — ${E.en[i]}`,pi:i});
+    tiles=[...E.forms,...(P.eimi==='fut'?['ἐσεται','ἐστε']:['ἠσθα','ἐσμεν'])];
+    hint=()=>`<h3>εἰμι — ${P.eimi==='fut'?'future':'imperfect'}</h3>`+eimi8Table(P.eimi,-1);
   }else if(P.id==='eimi'){
     word='εἰμι';dash=false;
     title='<span class="gk">εἰμι</span> <span class="sub">· I am</span>';
@@ -1979,12 +2129,12 @@ function genPara(){
     tiles=[...EIMI.forms];
     hint=()=>'<h3>εἰμι</h3>'+eimiTable(-1);
   }else if(P.vt){
-    const v=pick(verbPool().filter(x=>x.type===P.vt));word=v.lex;
+    let vc=verbPool().filter(x=>x.type===P.vt);if(!vc.length)vc=VERBS.filter(x=>x.type===P.vt&&chUpTo(x.ch));const v=pick(vc);word=v.lex;
     title=`<span class="gk">${v.lex}</span> <span class="sub">· “${v.en[0]}” · ${P.sub}</span>`;
     tables=[{cols:['Form'],rows:PNAME.map((p,i)=>`${p}<small>${PERS[i]}</small>`)}];
     for(let i=0;i<6;i++)cells.push({t:0,r:i,k:0,art:'',pre:v.stem,ans:VEND[v.type][i],alt:v.type==='ew'&&i===0?['εω']:[],key:`Verbs · ${PNAME[i]} (${PERS[i]})`,lbl:`${PNAME[i]} — ${PERS[i]}`,pi:i});
-    tiles=[...VEND[P.vt],...(P.vt==='w'?['ουμεν','ειτε','ες']:['ομεν','ετε','εω'])]; // -εω accepted for 1st sg of contract verbs (dictionary form)
-    hint=()=>verbTable(VERBS.find(x=>x.lex===(P.vt==='w'?'λυω':'φιλεω')),-1);
+    tiles=[...VEND[P.vt],...(P.vt==='w'?['ουμεν','ειτε','ες']:P.vt==='m'?['ομην','ετο','ουσι(ν)']:['ομεν','ετε','εω'])]; // -εω accepted for 1st sg of contract verbs (dictionary form)
+    hint=()=>verbTable(VERBS.find(x=>x.lex===(P.vt==='w'?'λυω':P.vt==='m'?'ῥυομαι':'φιλεω')),-1);
   }else{
     const pron=P.id==='pron';word=P.id;dash=pron;
     title=pron?'<span class="gk">αὐτος αὐτη αὐτο</span> <span class="sub">· he, she, it</span>':'The article <span class="gk">ὁ ἡ το</span>';
@@ -2070,6 +2220,9 @@ function genPara(){
 
 /* ================= GAME: FLASHCARDS (most frequent first) ================= */
 // How often each word occurs in the NT (the numbers in brackets in Duff's vocab lists)
+const FREQ8={'ἐρχομαι':634,'ἀπερχομαι':117,'διερχομαι':43,'εἰσερχομαι':194,'ἐξερχομαι':218,'παρερχομαι':29,'προσερχομαι':86,'συνερχομαι':30,'ἁπτομαι':39,
+  'ἀρνεομαι':33,'ἀρχομαι':86,'ἀσπαζομαι':59,'δεχομαι':56,'ἐργαζομαι':41,'εὐαγγελιζομαι':54,'λογιζομαι':40,'προσευχομαι':85,'προσκαλεομαι':29,'ῥυομαι':17,
+  'Ἡρῳδης':43,'Ἰωαννης':135,'μαθητης':261,'προφητης':144,'στρατιωτης':26,'ὑπηρετης':20,'Βαρναβας':28,'Ἰουδας':44,'Σατανας':36,'Ἠλιας':29,'Αἰγυπτος':25,'ἐρημος':48,'ὁδος':101};
 const FREQ={'ἀγω':67,'ἀκουω':428,'βαλλω':122,'βλεπω':133,'διδασκω':97,'ἐχω':708,'λαμβανω':258,'λεγω':2354,'λυω':42,
   'ζητεω':117,'καλεω':148,'λαλεω':296,'ποιεω':568,'τηρεω':70,'φιλεω':25,'πιστευω':241,
   'ἀγγελος':175,'ἀδελφος':343,'ἀρτος':97,'δουλος':124,'θεος':1317,'κοσμος':186,'κυριος':717,'λογος':330,'νομος':194,
@@ -2091,6 +2244,7 @@ const FREQ={'ἀγω':67,'ἀκουω':428,'βαλλω':122,'βλεπω':133,'δ
   'δικαιοσυνη':92,'ἐντολη':67,'ἐξουσια':102,'παραβολη':50,'παρρησια':31,'χαρα':59,'ἀποστολος':80,'θανατος':120,'ὀφθαλμος':100,'Φαρισαιος':98,
   'θηριον':46,'ἱματιον':60,'μνημειον':40,'προβατον':39,'μη':1042,'μηδε':56,'μηκετι':22,'μητε':34,'ἀκολουθεω':90,'ἀναγω':23,'δεω':43,'δοκεω':62,
   'ἐλεεω':29,'θελω':208,'θεωρεω':58,'καταργεω':27,'μαρτυρεω':76,'μελλω':109,'μετανοεω':34,'δει':101,'ἐξεστι':31,'ὀπισω':35};
+Object.assign(FREQ,FREQ8);
 function flashDeck(kind){
   const isK=w=>kind==='all'||(kind==='noun'?(w.cat==='n'||w.cat==='name'):kind==='prep'?w.cat==='prep':kind==='adj'?w.cat==='a':kind==='other'?w.cat==='x':w.cat==='v');
   let d=vocabPool().filter(isK);
@@ -2134,7 +2288,7 @@ function flashcards(opt,deckIn){
     let info='';
     if(w.noun)info=`<span class="gk">${ART[w.noun.g].sg[0]} ${w.lex}</span> · ${GEN[w.noun.g]}${w.noun.d!=='iesous'?` · ${DECL[w.noun.d].label}`:''}`;
     else if(w.prep)info=`${sceneSvg(w.prep.pic,'mini')}${caseChip(w.prep.c)} ${CASE_FULL[w.prep.c]}`;
-    else if(w.verb)info=`verb${w.verb.type==='ew'?' · contract verb, like φιλεω':''}${w.verb.dat?' · takes the dative':''}`;
+    else if(w.verb)info=`verb${w.verb.type==='ew'?' · contract verb, like φιλεω':w.verb.type==='em'?' · deponent, like ῥυομαι · contract (ε)':w.verb.type==='m'?' · deponent, like ῥυομαι':''}${w.verb.dat?' · takes the dative':w.verb.gen?' · takes the genitive':''}${w.verb.type==='m'&&!w.verb.fut&&w.verb.impf?' · future and aorist come later':''}`;
     else if(w.adj)info=`${w.g===adjTitle(w.adj)?'':`<span class="gk">${adjTitle(w.adj)}</span> · `}adjective${w.adj.two?' · masculine endings for feminine too':w.adj.short?' · slightly irregular':w.adj.fd==='alpha'?' · feminine in -α':''}`;
     else if(w.eimi)info='verb · its own pattern';
     else if(w.info)info=w.info;
@@ -2699,7 +2853,7 @@ function capTok(T){if(T.length)T[0]={...T[0],t:cap(T[0].t)};return T}
 const PRO_EN=['I','you','he','we','you','they'];
 /* build a whole sentence: {S (phrase or null), pi (person 0-5), v, O (phrase), chunks (Greek, in order), en(question?) tokens} */
 function makeSentence(o={}){
-  const pool=nounPool(),vp=verbPool().filter(v=>!v.dat&&v.obj.length&&(!o.tense||tensesOf(v).length>1||activeTenses().length===1));
+  const pool=nounPool(),vp=verbPool().filter(v=>!v.dat&&!v.gen&&v.obj.length&&(!o.tense||tensesOf(v).length>1||activeTenses().length===1));
   for(let t=0;t<300;t++){
     const O=o.O||(()=>{const cand=pool.filter(n=>vp.some(v=>fitsV(v,n)));const n=pick(cand);return {n,num:pick(sNums(n)),gens:[]}})();
     const vs=vp.filter(v=>fitsV(v,O.n)&&sNums(O.n,v).includes(O.num));if(!vs.length)continue;const v=o.v||pick(vs);
@@ -2743,7 +2897,7 @@ function genChainQ(){
       sent=makeSentence({S:{n:h,num:h.lex==='υἱος'||h.g==='n'?'sg':pick(nums(h)),gens:[]},gensS:depth});if(!sent||!sent.S.gens.length)continue;
       ph=sent.S;chunks=sent.chunks;T=sent.stmt;
     }else{
-      const vp=verbPool().filter(v=>!v.dat);const objHeads=heads.filter(l=>vp.some(v=>fitsV(v,NBY[l])));if(!objHeads.length)continue;
+      const vp=verbPool().filter(v=>!v.dat&&!v.gen);const objHeads=heads.filter(l=>vp.some(v=>fitsV(v,NBY[l])));if(!objHeads.length)continue;
       const h=NBY[pick(objHeads)];sent=makeSentence({O:{n:h,num:h.sgOnly?'sg':pick(nums(h)),gens:[]},gensO:depth});if(!sent||!sent.O.gens.length)continue;
       ph=sent.O;chunks=sent.chunks;T=sent.stmt;
     }
@@ -2822,7 +2976,7 @@ function genSubjObj(){
   for(let t=0;t<300;t++){
     const kind=pick(['obj','obj','subj','subjpl']);let s,target;
     if(kind==='obj'){
-      const vp=verbPool().filter(v=>!v.dat);
+      const vp=verbPool().filter(v=>!v.dat&&!v.gen);
       const neut=pool.filter(n=>n.g==='n'&&vp.some(v=>fitsV(v,n)));if(!neut.length)continue;
       const fav=neut.filter(n=>NEUT_FAV.includes(n.lex));const n=pick(fav.length&&Math.random()<0.7?fav:neut);
       s=makeSentence({O:{n,num:pick(sNums(n)),gens:[]},subjFilter:x=>x.g!=='n',gensS:Math.random()<0.4?1:0});
@@ -2831,7 +2985,7 @@ function genSubjObj(){
       const subj=pool.filter(n=>n.g==='n'&&n.who||['δαιμονιον'].includes(n.lex)&&n.g==='n');
       const cand=subj.length?subj:NOUNS.filter(n=>n.lex==='τεκνον');const n=pick(cand);
       const num=kind==='subjpl'?'pl':pick(['sg','pl']);
-      const vp=verbPool().filter(v=>!v.dat);
+      const vp=verbPool().filter(v=>!v.dat&&!v.gen);
       const objs=pool.filter(x=>x.g!=='n'&&vp.some(v=>fitsV(v,x)));if(!objs.length)continue;
       const O=pick(objs);
       s=makeSentence({S:{n,num,gens:[]},O:{n:O,num:pick(sNums(O)),gens:[]},allowNeutPl:true});
@@ -2880,10 +3034,10 @@ function genWhy(){
     const enWord=s.stmt.find(x=>x.ref===tg.ref).t;
     let rows,parse,explain,label;
     if(tg.ref==='V'){
-      const T=VT[s.tid||'pres'],R=whyVerbRows();rows=R.rows;
+      const T=(isDep(s.v)?DEPT:VT)[s.tid||'pres'],R=whyVerbRows();rows=R.rows;
       parse={t:T.tense,v:T.voice,m:T.mood,p:String(tg.pi%3+1),n:tg.pi<3?'sg':'pl'};
       const subj=s.S?tokStr(phTokens(s.S,'S')):PRO_EN[tg.pi];
-      explain=()=>`<p class="parse">Full parse: ${fullVerbParse(T,tg.pi)}</p><ul><li><b>${TNAME[T.id]}</b> — ${TMEAN[T.id]}: “${esc(enWord)}”.${T.id==='pres'?'':` <span class="sub">(${TRULE[T.id]})</span>`}</li><li><b>Active</b> — the subject does it.</li><li><b>Indicative</b> — a plain statement.</li>
+      explain=()=>`<p class="parse">Full parse: ${fullVerbParse(T,tg.pi)}</p><ul><li><b>${TNAME[T.id]}</b> — ${TMEAN[T.id]}: “${esc(enWord)}”.${T.id==='pres'?'':` <span class="sub">(${TRULE[T.id]})</span>`}</li><li>${isDep(s.v)?'<b>Middle (deponent)</b> — a deponent verb: its own endings, but the subject does it, just as with a normal verb.':'<b>Active</b> — the subject does it.'}</li><li><b>Indicative</b> — a plain statement.</li>
         <li><b>${PNAME[tg.pi]}</b> — the subject is “${esc(subj)}”.</li></ul>`+(s.S&&s.S.n.g==='n'&&s.S.num==='pl'?`<p class="tip">💡 “${esc(subj)}” is plural, but a neuter plural subject takes a <b>singular</b> verb in Greek.</p>`:'');
       label=`<span class="gk">${tg.gk}</span>`;
     }else{
@@ -3080,7 +3234,7 @@ const tLegend='<p class="sub legend"><span class="aug">ἐ</span> augment (past)
 const tenseHintHtml=()=>`<h3>Spotting the tense</h3><table class="pt"><tr><th></th><th>Prefix</th><th>Suffix</th><th>1st sg</th></tr>
   <tr><th>Present</th><td>—</td><td>—</td><td class="gk">λυω</td></tr><tr><th>Future</th><td>—</td><td class="gk">σ</td><td class="gk">λυ<span class="sig">σ</span>ω</td></tr>
   <tr><th>Imperfect</th><td class="gk">ἐ</td><td>—</td><td class="gk"><span class="aug">ἐ</span>λυον</td></tr><tr><th>Aorist</th><td class="gk">ἐ</td><td class="gk">σ</td><td class="gk"><span class="aug">ἐ</span>λυ<span class="sig">σ</span>α</td></tr></table>
-  <p class="sub">Watch out: ἐ + vowel merges (ἀκουω → ἠκουον); in compounds the ἐ goes after the preposition (ἀπ<b>ε</b>λυον); σ joins a consonant (π+σ → ψ, κ+σ → ξ, ζ+σ → σ).</p>`;
+  <p class="sub">Watch out: ἐ + vowel merges (ἀκουω → ἠκουον); in compounds the ἐ goes after the preposition (ἀπ<b>ε</b>λυον); σ joins a consonant (π+σ → ψ, κ+σ → ξ, ζ+σ → σ).</p>${hasCh(8)?'<p class="sub">Deponent verbs work the same way, with their own endings: <span class="gk">ῥυομαι · ῥυ<span class="sig">σ</span>ομαι · <span class="aug">ἐ</span>ρυομην · <span class="aug">ἐ</span>ρυ<span class="sig">σ</span>αμην</span>.</p>':''}`;
 function genTenseSpot(){
   const v=pick(t6Verbs()),i=rand(6),T=pick(tensesOf(v)),form=verbForm(v,i,T.id);
   const ok=new Set(tensesOf(v).filter(t=>[0,1,2,3,4,5].some(k=>verbForm(v,k,t.id)===form)).map(t=>t.id));
@@ -3202,6 +3356,9 @@ const OM={
   inf:{pres:{w:'ειν',ew:'ειν'},aor:'αι'},
   ptc:{pres:{w:['ων','οντες'],ew:['ων','ουντες']},aor:['ας','αντες']}
 };
+// Chapter 8: deponent other moods. Present: ῥυου / ῥυεσθε, ῥυεσθαι, ῥυομενος. Aorist: ῥυσαι / ῥυσασθε, ῥυσασθαι, ῥυσαμενος.
+Object.assign(OM.impv.pres,{m:['ου','εσθε'],em:['ου','εισθε']});Object.assign(OM.inf.pres,{m:'εσθαι',em:'εισθαι'});Object.assign(OM.ptc.pres,{m:['ομενος','ομενοι'],em:['ουμενος','ουμενοι']});
+const OM_AOR=v=>isDep(v)?{impv:['αι','ασθε'],inf:'ασθαι',ptc:['αμενος','αμενοι']}:{impv:OM.impv.aor,inf:OM.inf.aor,ptc:OM.ptc.aor};
 const MOODN={ind:'Indicative',impv:'Imperative',inf:'Infinitive',ptc:'Participle'};
 // every other-mood form of a verb taught so far: {mood,tid,n (0 sg / 1 pl / null), stem, end, form, parse, en}
 function moodForms(v){
@@ -3210,18 +3367,18 @@ function moodForms(v){
   [0,1].forEach(n=>add('impv','pres',n,v.stem,OM.impv.pres[v.type][n]));
   add('inf','pres',null,v.stem,OM.inf.pres[v.type]);
   [0,1].forEach(n=>add('ptc','pres',n,v.stem,OM.ptc.pres[v.type][n]));
-  if(aor){[0,1].forEach(n=>add('impv','aor',n,v.fut,OM.impv.aor[n]));add('inf','aor',null,v.fut,OM.inf.aor);[0,1].forEach(n=>add('ptc','aor',n,v.fut,OM.ptc.aor[n]))}
-  L.forEach(f=>{f.parse=moodParse(f);f.en=moodEn(v,f)});
+  if(aor){const A=OM_AOR(v);[0,1].forEach(n=>add('impv','aor',n,v.fut,A.impv[n]));add('inf','aor',null,v.fut,A.inf);[0,1].forEach(n=>add('ptc','aor',n,v.fut,A.ptc[n]))}
+  L.forEach(f=>{f.dep=isDep(v);f.parse=moodParse(f);f.en=moodEn(v,f)});
   return L;
 }
-const moodParse=f=>`${f.tid==='pres'?'present':'aorist'} active ${MOODN[f.mood].toLowerCase()}`+(f.mood==='impv'?` · 2nd person · ${f.n?'plural':'singular'}`:f.mood==='ptc'?` · masculine nominative ${f.n?'plural':'singular'}`:'');
+const moodParse=f=>`${f.tid==='pres'?'present':'aorist'} ${f.dep?'middle (deponent)':'active'} ${MOODN[f.mood].toLowerCase()}`+(f.mood==='impv'?` · 2nd person · ${f.n?'plural':'singular'}`:f.mood==='ptc'?` · masculine nominative ${f.n?'plural':'singular'}`:'');
 function moodEn(v,f){
   if(f.mood==='impv')return `${cap(v.en[0])}! (${f.n?'to more than one':'to one person'})`;
   if(f.mood==='inf')return `to ${v.en[0]}`;
   return `${f.n?'(they)':'(he)'} ${f.tid==='pres'?'':'having '}${f.tid==='pres'?v.en[3]:pastPart(v)}`;
 }
 // English past participle for “having …”
-const PP={saw:'seen',taught:'taught',wrote:'written',spoke:'spoken',did:'done',threw:'thrown',took:'taken',gave:'given','gave thanks':'given thanks',bore:'borne','bore witness':'borne witness',sent:'sent',led:'led',heard:'heard',had:'had',said:'said',kept:'kept',sought:'sought',built:'built',dwelt:'dwelt',thought:'thought'};
+const PP={began:'begun',saw:'seen',taught:'taught',wrote:'written',spoke:'spoken',did:'done',threw:'thrown',took:'taken',gave:'given','gave thanks':'given thanks',bore:'borne','bore witness':'borne witness',sent:'sent',led:'led',heard:'heard',had:'had',said:'said',kept:'kept',sought:'sought',built:'built',dwelt:'dwelt',thought:'thought'};
 const pastPart=v=>{const p=v.en[2];if(PP[p])return PP[p];const w=p.split(' ');if(PP[w[0]])return [PP[w[0]],...w.slice(1)].join(' ');return p};
 const moodHtml=f=>{const st=f.stem;let h=st;
   if(f.tid==='aor'){const v0=f.v;h=st.slice(0,-1)+`<span class="sig">${st.slice(-1)}</span>`}
@@ -3229,6 +3386,7 @@ const moodHtml=f=>{const st=f.stem;let h=st;
 const m7Verbs=()=>{const p=verbPool();return p.length?p:VERBS.filter(v=>chUpTo(v.ch))};
 
 /* --- Mood Spotter: which mood and which tense? (uses the dials, two rows) --- */
+const MOOD_ROWS_DEP=()=>[{...MOOD_ROWS[0],tip:'deponent: -ου/-σαι = command · -εσθαι/-σασθαι = “to …” · -ομενος/-σαμενος = participle'},MOOD_ROWS[1]];
 const MOOD_ROWS=[
   {k:'m',name:'Mood',tip:'ending: -ε/-σον = command · -ειν/-σαι = “to …” · -ων/-σας = participle',vals:['ind','impv','inf','ptc'],labels:['Indic.','Imper.','Infin.','Partic.'],full:['indicative','imperative','infinitive','participle']},
   {k:'t',name:'Tense',tip:'σ after the stem? ἐ at the front?',vals:['pres','fut','impf','aor'],labels:['Present','Future','Imperf.','Aorist'],full:['present','future','imperfect','aorist']}];
@@ -3245,9 +3403,11 @@ function genMoodSpot(){
   const P=uniq(parses.map(p=>p.m+p.t)).map(k=>parses.find(p=>p.m+p.t===k));
   const notes=[];
   if(P.some(p=>p.m!=='ind'&&p.t==='aor'))notes.push('No augment outside the indicative — the aorist keeps only its σ.');
-  if(P.some(p=>p.m==='impv'&&p.t==='aor'))notes.push(`Looks like a future (σ, no ἐ)? Check the ending: <span class="gk">-σον / -σατε</span> is an aorist command; the future would be <span class="gk">${v.fut}ω, ${v.fut}ετε</span>.`);
+  if(P.some(p=>p.m==='impv'&&p.t==='aor'))notes.push(isDep(v)?`Looks like a future (σ, no ἐ)? Check the ending: <span class="gk">-σαι / -σασθε</span> is an aorist command; the future would be <span class="gk">${v.fut}ομαι, ${v.fut}εσθε</span>.`:`Looks like a future (σ, no ἐ)? Check the ending: <span class="gk">-σον / -σατε</span> is an aorist command; the future would be <span class="gk">${v.fut}ω, ${v.fut}ετε</span>.`);
+  if(isDep(v)&&P.some(p=>p.m==='impv'&&p.t==='aor')&&form.endsWith('σαι'))notes.push(`For a deponent verb, <span class="gk">-σαι</span> is the command (“${esc(cap(v.en[0]))}!”); “to ${esc(v.en[0])}” is <span class="gk">${v.fut}ασθαι</span>.`);
+  if(isDep(v))notes.push('Deponent verb: the same moods and tenses as λυω, with the deponent endings.');
   if(P.length>1&&P.some(p=>p.m==='ind')&&P.some(p=>p.m==='impv'))notes.push('The 2nd plural present imperative looks exactly like the indicative: “you untie” or “untie!” — the context decides.');
-  return dialsQ({word:v.lex,display:form,formKey:'ms:'+form,parses:P,rows:MOOD_ROWS,key:'Moods · '+(MOODN[src.mood]),
+  return dialsQ({word:v.lex,display:form,formKey:'ms:'+form,parses:P,rows:isDep(v)?MOOD_ROWS_DEP():MOOD_ROWS,key:'Moods · '+(MOODN[src.mood]),
     prompt:'Which mood and which tense?',sub:`from <span class="gk">${v.lex}</span> (${esc(GL[v.lex]||'')})`,
     hint:()=>`<h3>${v.lex}: the other moods</h3>`+moodTable(v),
     explain:()=>`<p>${P.map(p=>`<b>${p._d}</b> → “${esc(p._en)}”`).join('<br>or ')}</p>`+(notes.length?`<ul class="tips">${notes.map(x=>`<li>${x}</li>`).join('')}</ul>`:'')});
@@ -3260,7 +3420,7 @@ function moodTable(v){
     <tr><th>Infinitive</th><td class="gk">${g('inf','pres',null)}</td><td class="gk">${g('inf','aor',null)}</td></tr>
     <tr><th>Participle sg</th><td class="gk">${g('ptc','pres',0)}</td><td class="gk">${g('ptc','aor',0)}</td></tr>
     <tr><th>Participle pl</th><td class="gk">${g('ptc','pres',1)}</td><td class="gk">${g('ptc','aor',1)}</td></tr></table>
-    <p class="sub">No augment in these moods. Present = a process (“keep on …”), aorist = the default. ${v.aor?'':'(This verb’s aorist comes in a later chapter.)'}</p>`;
+    <p class="sub">No augment in these moods. Present = a process (“keep on …”), aorist = the default. ${v.aor?'':'(This verb’s aorist comes in a later chapter.)'}${isDep(v)?' Deponent endings: the participles have a distinctive -μεν-.':''}</p>`;
 }
 
 /* --- While or After? participles with a main verb (Duff 7.4–7.5) --- */
@@ -3274,10 +3434,10 @@ function genWhileAfter(){
     const mains=MAINV.map(l=>VBY[l]).filter(v=>v&&chUpTo(v.ch)&&v.aor);if(!mains.length)break;
     const M=pick(mains),mEn=M.en[2];
     // the participle's verb, with an object it suits
-    const pv=pick(verbPool().filter(v=>v.aor&&!v.dat&&v.obj.length&&v!==M));if(!pv)continue;
+    const pv=pick(verbPool().filter(v=>v.aor&&!v.dat&&!v.gen&&v.obj.length&&v!==M));if(!pv)continue;
     const objs=pool.filter(n=>pv.obj.some(o=>o==='P'?!!n.who:o==='H'?n.who==='h':o===n.lex)&&n!==S&&!n.noThe);if(!objs.length)continue;
     const O=pick(objs),on=pick(sNums(O,pv)),tid=pick(['pres','aor']),asNoun=Math.random()<0.3;
-    const n=num==='pl'?1:0,ptc=(tid==='pres'?pv.stem+OM.ptc.pres[pv.type][n]:pv.fut+OM.ptc.aor[n]);
+    const n=num==='pl'?1:0,ptc=(tid==='pres'?pv.stem+OM.ptc.pres[pv.type][n]:pv.fut+OM_AOR(pv).ptc[n]);
     const obj=`${ART[O.g][on][3]} ${nform(O,3,on)}`,objEn=np(O,on);
     const mainF=verbForm(M,num==='pl'?5:2,'aor').replace('(ν)','ν');
     const subjGk=`${ART[S.g][num][0]} ${nform(S,0,num)}`,subjEn=np(S,num);
@@ -3312,7 +3472,7 @@ function genWhileAfter(){
         const ok=b.dataset.o===right;
         root.querySelectorAll('.choice').forEach(x=>{x.disabled=true;if(!ok&&x.dataset.o===right)x.classList.add('missed')});
         b.classList.add(ok?'ok':'bad');
-        const ptcLine=`<span class="gk">${tid==='pres'?pv.stem+'<span class="end">'+OM.ptc.pres[pv.type][n]+'</span>':pv.fut.slice(0,-1)+'<span class="sig">'+pv.fut.slice(-1)+'</span><span class="end">'+OM.ptc.aor[n]+'</span>'}</span>`;
+        const ptcLine=`<span class="gk">${tid==='pres'?pv.stem+'<span class="end">'+OM.ptc.pres[pv.type][n]+'</span>':pv.fut.slice(0,-1)+'<span class="sig">'+pv.fut.slice(-1)+'</span><span class="end">'+OM_AOR(pv).ptc[n]+'</span>'}</span>`;
         const exp=`<p>“${esc(right)}”</p><p>${ptcLine} is a <b>${tid==='pres'?'present':'aorist'} participle</b> (masculine nominative ${num==='pl'?'plural':'singular'}) of <span class="gk">${pv.lex}</span>.</p>`+
           (asNoun?`<p>With the article <span class="gk">${ART.m[num][0]}</span> it acts as a noun: “${num==='pl'?'those who':'the one who'} …”. ${tid==='pres'?'Present → “who hears”':'Aorist → “who heard”'}.</p>`
                  :`<p>${tid==='pres'?'Present = <b>at the same time</b> as the main verb → “while …”.':'Aorist = <b>before</b> the main verb → “after …”.'} It agrees with the subject <span class="gk">${subjGk}</span> (${num==='pl'?'plural':'singular'}).</p>`);
@@ -3328,7 +3488,7 @@ function genWhileAfter(){
 /* --- οὐ or μη? (Duff 7.1) --- */
 function genNeg(){
   for(let t=0;t<100;t++){
-    const v=pick(verbPool().filter(x=>x.obj.length&&!x.dat));if(!v)break;
+    const v=pick(verbPool().filter(x=>x.obj.length&&!x.dat&&!x.gen));if(!v)break;
     const objs=nounPool().filter(n=>v.obj.some(o=>o==='P'?!!n.who:o==='H'?n.who==='h':o===n.lex)&&!n.noThe);if(!objs.length)continue;
     const O=pick(objs),on=pick(sNums(O,v)),obj=`${ART[O.g][on][3]} ${nform(O,3,on)}`,objEn=np(O,on);
     const kind=pick(['ind','ind','impv','impv','ptc','longer']);
@@ -3406,9 +3566,11 @@ function genMoodMachine(){
     const label=f.mood==='impv'?`an aorist command to ${f.n?'more than one':'one person'}`:f.mood==='inf'?`the ${f.tid==='pres'?'present':'aorist'} infinitive`:`the aorist participle (${f.n?'plural':'singular'})`;
     const right=f.form,ds=[];
     if(f.tid==='aor'){ds.push(v.aor+f.end);                                              // augment added (ἐλυσον)
-      if(f.mood==='impv')ds.push(v.fut+(f.n?'ετε':'ω'));                                  // the future
+      if(f.mood==='impv')ds.push(v.fut+(isDep(v)?(f.n?'εσθε':'ομαι'):(f.n?'ετε':'ω')));              // the future
+      if(isDep(v))ds.push(v.fut+(f.mood==='impv'?(f.n?'ατε':'ον'):f.mood==='inf'?'αι':(f.n?'αντες':'ας')));  // normal (active) endings
       ds.push(v.stem+f.end);                                                              // no σ
       if(f.mood==='impv')ds.push(v.fut+(f.n?'ετε':'α'))}
+    else if(isDep(v)){ds.push(v.fut+'ασθαι',v.stem+'ειν',v.stem+'εσθε',v.aor+'ασθαι')}
     else{ds.push(f.tid==='pres'?v.fut+'αι':v.stem+'ειν',v.aor+'αι',v.stem+'ειν'.replace('ειν','ε'))}
     const clean=uniq(ds).filter(d=>d!==right);if(clean.length<3)continue;
     const opts=shuffle([right,...clean.slice(0,3)]);
@@ -3600,6 +3762,22 @@ const NOTES=[
   body:()=>`<table class="pt"><tr><th></th><th>Present</th><th>Aorist</th></tr><tr><th>Singular</th><td class="gk">λυων</td><td class="gk">λυ<span class="sig">σ</span>ας</td></tr><tr><th>Plural</th><td class="gk">λυοντες</td><td class="gk">λυ<span class="sig">σ</span>αντες</td></tr></table>
     <p><span class="gk">ἀκουσας τον λογον ὁ ἀποστολος ἐπιστευσεν</span> — After hearing the word, the apostle believed.</p><p><span class="gk">ὁ πιστευων</span> — the one who believes · <span class="gk">οἱ ἀκουσαντες</span> — those who heard.</p>`,
   more:()=>`<p>Start from the wooden version (“having heard, the apostle believed”), then turn it into good English with while / as (present) or after / when (aorist).</p><p>A participle can have its own object: in <span class="gk">ἀκουσας τον λογον</span>, “the word” belongs to the participle, not the main verb.</p>`},
+ {id:'dep',ch:8,icon:'🪞',title:'Deponent verbs',game:'verbs',
+  nut:['A second family of verbs with their <b>own endings</b> — but the meaning is just like a normal verb: <span class="gk">ἐρχεται</span> = he comes.','In the word list they end in <b>-ομαι</b> (<span class="gk">ῥυομαι</span>), not -ω. Same ἐ and σ as λυω.'],
+  body:()=>`<table class="pt" style="font-size:.88em"><tr><th></th><th>Pres.</th><th>Fut.</th><th>Impf.</th><th>Aor.</th></tr>${[0,1,2,3,4,5].map(i=>`<tr><th>${PNAME[i]}</th>${['pres','fut','impf','aor'].map(t=>`<td class="gk">${tenseHtml(VBY['ῥυομαι'],i,t)}</td>`).join('')}</tr>`).join('')}</table>
+    <ul class="tips"><li>The future has the same endings as the present, with σ: <span class="gk">ῥυσομαι</span>.</li><li>The aorist has ‘α’ sounds: <span class="gk">ἐρυσαμην, ἐρυσατο</span>.</li><li>Watch the 2nd singular: <span class="gk">-ῃ, -ου, -ω</span>.</li></ul>`,
+  more:()=>moodTable(VBY['ῥυομαι'])+`<p>Parsing: Duff says you can call them <b>middle</b> or <b>deponent</b>. For now, think of two kinds of verb, normal and deponent, each with its own endings.</p>
+    <p><span class="gk">ἐρχομαι</span> and its compounds are only used in the present and imperfect for now (their future and aorist are irregular). Careful: <span class="gk">ἠρχομην</span> can be from ἀρχομαι (I began) or ἐρχομαι (I was coming).</p>
+    <p><span class="gk">ἁπτομαι</span> takes its object in the genitive: <span class="gk">ἁπτεται του ἱματιου</span> = he touches the garment.</p>`},
+ {id:'eimi8',ch:8,icon:'🔹',title:'εἰμι: future and imperfect',game:'verbs',
+  nut:['Future: <span class="gk">ἐσομαι, ἐσῃ, ἐσται, ἐσομεθα, ἐσεσθε, ἐσονται</span> — ἐσ + deponent endings (but ἐσται).','Imperfect: <span class="gk">ἠμην, ἠς, ἠν, ἠμεν, ἠτε, ἠσαν</span> — ἠ at the front. There is no aorist.'],
+  body:()=>`<h4>Future</h4>`+eimi8Table('fut',-1)+`<h4>Imperfect</h4>`+eimi8Table('impf',-1)+`<p class="sub">Infinitive <span class="gk">εἰναι</span> (to be) · participle <span class="gk">ὠν / ὀντες</span> (being).</p>`,
+  more:()=>`<p>The imperfect starts with η because the augment ἐ on ἐ- gives ἠ. There is no aorist: “being” in the past is a continuing state, so Greek uses the imperfect.</p>`},
+ {id:'confgender',ch:8,icon:'🏷️',title:'Nouns that look like another gender',game:'article',
+  nut:['<span class="gk">ὁ προφητης, ὁ μαθητης, ὁ Ἰουδας</span> are <b>masculine</b>, with endings like ἀρχη / ἡμερα.','<span class="gk">ἡ ὁδος, ἡ ἐρημος, ἡ Αἰγυπτος</span> are <b>feminine</b>, with the endings of λογος.'],
+  body:()=>`<table class="pt"><tr><th></th><th>προφητης</th><th>Ἰουδας</th></tr>${CO.map(c=>`<tr><th>${CASES[c]}</th><td class="gk">${ART.m.sg[c]} ${nhtml(NBY['προφητης'],c,'sg')}</td><td class="gk">${ART.m.sg[c]} ${nhtml(NBY['Ἰουδας'],c,'sg')}</td></tr>`).join('')}</table>
+    <p class="sub">Plural <span class="gk">οἱ προφηται, τους προφητας, των προφητων, τοις προφηταις</span>. Ἠλιας has genitive <span class="gk">Ἠλιου</span>.</p>`,
+  more:()=>`<p>Agreement follows the <b>real</b> gender, not the look of the ending: <span class="gk">τον προφητην, της ὁδου, τῳ πιστῳ Βαρναβᾳ</span>. So learn these nouns with their article.</p>`},
  {id:'sound',ch:2,icon:'🗣️',title:'Reading aloud (Erasmian)',game:'sound',
   nut:['Each Greek letter has one sound — read every letter.','Two vowels together (αι, ει, οι, ου …) make one sound.'],
   body:()=>soundKeyHtml(),
@@ -3607,9 +3785,9 @@ const NOTES=[
 ];
 const NBYID=Object.fromEntries(NOTES.map(n=>[n.id,n]));
 // which notes help with which game
-const GAME_NOTES={vocab:['vocab'],flash:['vocab','compound'],gender:['gender','decl2','decl1'],verbs:['verbs','contract','eimi','tenses'],
-  sorter:['map','decl2','decl1','cases'],partner:['article','map'],dials:['map','pron','adj','verbs','tenses'],
-  paradigm:['map','decl2','decl1','article','pron','verbs','contract','adj','adjforms','eimi','tenses'],sound:['sound'],rain:['map','verbs','tenses'],
+const GAME_NOTES={vocab:['vocab'],flash:['vocab','compound'],gender:['gender','decl2','decl1','confgender'],verbs:['verbs','contract','eimi','tenses','dep','eimi8'],article:['confgender','article'],
+  sorter:['map','decl2','decl1','cases'],partner:['article','map'],dials:['map','pron','adj','verbs','tenses','dep'],
+  paradigm:['map','decl2','decl1','article','pron','verbs','contract','adj','adjforms','eimi','tenses','dep','eimi8','confgender'],sound:['sound'],rain:['map','verbs','tenses'],
   preps:['preps','cases'],sentence:['reading','cases','article'],chain:['genitive','reading'],subjobj:['neuter','reading'],why:['reading','cases','verbs','aspect'],
   agree:['adj','adjforms'],attrpred:['attrpred','eimi'],adjnoun:['adjnoun','adj'],tense:['tenses','augment','sigma'],tmean:['aspect','tenses'],tmachine:['augment','sigma','tenses'],
   mixed:['map','reading','verbs','tenses'],moodspot:['moods','impinf','ptc'],whileafter:['ptc'],negq:['moods'],home:['map','cases','reading']};
@@ -3652,24 +3830,26 @@ document.addEventListener('click',e=>{
 
 /* ================= PARADIGM CHART (one-stop reference) =================
    Every table taught so far, grouped in tabs. Chapter-aware. Prints on paper too. */
-const CH_NOUNS=[['λογος',2,'masc'],['ἐργον',3,'neut'],['ἀρχη',3,'fem, η'],['ἡμερα',3,'fem, α'],['δοξα',3,'fem, mixed']];
+const CH_NOUNS=[['λογος',2,'masc'],['ἐργον',3,'neut'],['ἀρχη',3,'fem, η'],['ἡμερα',3,'fem, α'],['δοξα',3,'fem, mixed'],['προφητης',8,'masc, like ἀρχη'],['ὁδος',8,'fem, like λογος']];
 function chartNouns(){
   const L=CH_NOUNS.filter(([,c])=>hasCh(c));
-  let h=`<h4>${L.length>1?'Nouns side by side':'λογος — 2nd declension masculine'}</h4><div class="scrollx"><table class="pt chartt"><tr><th></th>${L.map(([l,,s])=>`<th>${l}<small>${s}</small></th>`).join('')}</tr>`;
-  for(const num of ['sg','pl'])for(const c of CO)h+=`<tr${c===0&&num==='pl'?' class="sep"':''}><th>${CASES[c]}${num==='pl'?' pl':''}</th>${L.map(([l])=>`<td class="gk">${nhtml(NBY[l],c,num)}</td>`).join('')}</tr>`;
+  let h=`<h4 data-k="nouns">${L.length>1?'Nouns side by side':'λογος — 2nd declension masculine'}</h4><div class="scrollx"><table class="pt chartt"><tr><th></th>${L.map(([l,,s])=>`<th data-col="${l}">${l}<small>${s}</small></th>`).join('')}</tr>`;
+  for(const num of ['sg','pl'])for(const c of CO)h+=`<tr${c===0&&num==='pl'?' class="sep"':''}><th>${CASES[c]}${num==='pl'?' pl':''}</th>${L.map(([l])=>`<td class="gk" data-col="${l}">${nhtml(NBY[l],c,num)}</td>`).join('')}</tr>`;
   h+=`</table></div>`;
   if(hasCh(3))h+=`<p class="sub">Genitive plural is always -ων · the dative always has an ι · neuter nom = acc · the 1st declension plural is the same for all three.</p>`;
-  if(hasCh(3))h+=`<h4>Names</h4><table class="pt"><tr><th></th><th>Ἰησους</th></tr>${CO.map(c=>`<tr><th>${CASES[c]}</th><td class="gk">${nhtml(NBY['Ἰησους'],c,'sg')}</td></tr>`).join('')}</table>`;
+  const NM=['Ἰησους',...(hasCh(8)?['Ἰουδας','Ἠλιας']:[])];
+  if(hasCh(3))h+=`<h4 data-k="names">Names</h4><table class="pt"><tr><th></th>${NM.map(l=>`<th data-col="${l}">${l}</th>`).join('')}</tr>${CO.map(c=>`<tr><th>${CASES[c]}</th>${NM.map(l=>`<td class="gk" data-col="${l}">${nhtml(NBY[l],c,'sg')}</td>`).join('')}</tr>`).join('')}</table>`;
+  if(hasCh(8))h+=`<p class="sub">προφητης and Ἰουδας are masculine; ὁδος (like ἐρημος, Αἰγυπτος) is feminine. The article follows the gender: τον προφητην, της ὁδου.</p>`;
   return h;
 }
 function chartArticle(){
-  return `<h4>The article ὁ ἡ το</h4>${articleTable([])}${hasCh(3)?`<h4>αὐτος αὐτη αὐτο — he, she, it</h4>${pronTable([])}`:''}`;
+  return `<h4 data-k="art">The article ὁ ἡ το</h4>${articleTable([])}${hasCh(3)?`<h4 data-k="pron">αὐτος αὐτη αὐτο — he, she, it</h4>${pronTable([])}`:''}`;
 }
 function chartAdj(){
-  return `<h4>${adjTitle(ABY['ἀγαθος'])} — like most adjectives</h4>${adjTable(ABY['ἀγαθος'])}
-    <h4>${adjTitle(ABY['ἁγιος'])} — α after ε, ι, ρ</h4>${adjTable(ABY['ἁγιος'])}
-    <h4>${adjTitle(ABY['πολυς'])} — much, many</h4>${adjTable(ABY['πολυς'])}
-    <h4>${adjTitle(ABY['μεγας'])} — large, great</h4>${adjTable(ABY['μεγας'])}
+  return `<h4 data-k="adj_ἀγαθος">${adjTitle(ABY['ἀγαθος'])} — like most adjectives</h4>${adjTable(ABY['ἀγαθος'])}
+    <h4 data-k="adj_ἁγιος">${adjTitle(ABY['ἁγιος'])} — α after ε, ι, ρ</h4>${adjTable(ABY['ἁγιος'])}
+    <h4 data-k="adj_πολυς">${adjTitle(ABY['πολυς'])} — much, many</h4>${adjTable(ABY['πολυς'])}
+    <h4 data-k="adj_μεγας">${adjTitle(ABY['μεγας'])} — large, great</h4>${adjTable(ABY['μεγας'])}
     <p class="sub"><span class="gk">αἰωνιος</span> (eternal) uses the masculine endings for feminine nouns too: <span class="gk">ἡ αἰωνιος ζωη</span>.</p>`;
 }
 function chartVerbTable(v){
@@ -3679,18 +3859,41 @@ function chartVerbTable(v){
 }
 function chartVerbs(){
   const six=hasCh(6);
-  let h=`<h4>λυω — I untie</h4>${chartVerbTable(VBY['λυω'])}<h4>φιλεω — I love (contract verb)</h4>${chartVerbTable(VBY['φιλεω'])}`;
+  let h=`<h4 data-k="w">λυω — I untie</h4>${chartVerbTable(VBY['λυω'])}<h4 data-k="ew">φιλεω — I love (contract verb)</h4>${chartVerbTable(VBY['φιλεω'])}`;
+  if(hasCh(8))h+=`<h4 data-k="dep">ῥυομαι — I rescue (deponent verb)</h4>${chartVerbTable(VBY['ῥυομαι'])}<p class="sub">Deponent verbs: own endings, same meaning. Contract deponents (ἀρνεομαι) merge the ε: ἀρνουμαι, ἠρνουμην.</p>`;
   if(six)h+=`<p class="sub"><span class="aug">ἐ</span> augment (past) · <span class="sig">σ</span> σ suffix (future, aorist). In every tense, -μεν = we and -τε = you (pl).</p>`;
   else h+=`<p class="sub">-ω I · -εις you · -ει he/she/it · -ομεν we · -ετε you (pl) · -ουσι(ν) they</p>`;
-  if(hasCh(7))h+=`<h4>Other moods — λυω</h4>${moodTable(VBY['λυω'])}<h4>Other moods — φιλεω</h4>${moodTable(VBY['φιλεω'])}<p class="sub">Negative with these moods: <span class="gk">μη</span> (not οὐ).</p>`;
-  if(hasCh(5))h+=`<h4>εἰμι — I am</h4>${eimiTable(-1)}`;
+  if(hasCh(7))h+=`<h4 data-k="om">Other moods — λυω</h4>${moodTable(VBY['λυω'])}<h4 data-k="om_ew">Other moods — φιλεω</h4>${moodTable(VBY['φιλεω'])}${hasCh(8)?`<h4 data-k="om_dep">Other moods — ῥυομαι (deponent)</h4>${moodTable(VBY['ῥυομαι'])}`:''}<p class="sub">Negative with these moods: <span class="gk">μη</span> (not οὐ).</p>`;
+  if(hasCh(5))h+=`<h4 data-k="eimi">εἰμι — I am</h4>${eimiTable(-1)}`;
+  if(hasCh(8))h+=`<h4 data-k="eimi8">εἰμι — future and imperfect</h4><div class="scrollx"><table class="pt chartt vt"><tr><th></th><th>Future</th><th>Imperfect</th></tr>${[0,1,2,3,4,5].map(i=>`<tr${i===3?' class="sep"':''}><th>${PNAME[i]}</th><td class="gk">${EIMI8.fut.forms[i]}</td><td class="gk">${EIMI8.impf.forms[i]}${EIMI8.impf.alt[i].length?' <span class="sub">('+EIMI8.impf.alt[i].join(', ')+')</span>':''}</td></tr>`).join('')}</table></div>`;
   if(six)h+=`<h4>English for each tense</h4><table class="pt"><tr><th>Present</th><td>I untie / am untying</td></tr><tr><th>Future</th><td>I will untie</td></tr><tr><th>Imperfect</th><td>I was untying</td></tr><tr><th>Aorist</th><td>I untied</td></tr></table>`;
   return h;
 }
+const PARA_K={art:['art','art'],pron:['art','pron'],w:['verbs','w'],fut:['verbs','w'],impf_w:['verbs','w'],aor:['verbs','w'],ew:['verbs','ew'],impf_ew:['verbs','ew'],
+  eimi:['verbs','eimi'],om_w:['verbs','om'],om_ew:['verbs','om_ew'],dep:['verbs','dep'],dep_fut:['verbs','dep'],dep_impf:['verbs','dep'],dep_aor:['verbs','dep'],om_dep:['verbs','om_dep'],
+  eimi_fut:['verbs','eimi8'],eimi_impf:['verbs','eimi8'],adj_eta:['adj','adj_ἀγαθος'],adj_alpha:['adj','adj_ἁγιος'],adj_polus:['adj','adj_πολυς'],adj_megas:['adj','adj_μεγας']};
+const DECL_COL={o_m:'λογος',o_n:'ἐργον',eta:'ἀρχη',alpha:'ἡμερα',mixed:'δοξα',ma_eta:'προφητης',o_f:'ὁδος',ma_alpha:'Ἰουδας',ma_ou:'Ἠλιας',iesous:'Ἰησους'};
+function chartFocus(){
+  if(!SES||SES.mode!=='learn'||!SES.curQ)return null;
+  const q=SES.curQ,w=String((q.words||[])[0]||''),key=q.key||'',g=SES.game;
+  if(w.startsWith('p:')){const P=PARAS.find(p=>p.id===w.slice(2));if(!P)return null;
+    if(PARA_K[P.id])return {tab:PARA_K[P.id][0],k:PARA_K[P.id][1]};if(P.d)return {tab:'nouns',k:'nouns',col:DECL_COL[P.d]};return null}
+  if(g==='article'||g==='partner'||key.startsWith('Sentences')||key.startsWith('Reading'))return {tab:'art',k:'art'};
+  if(w.startsWith('αὐτος:'))return {tab:'art',k:'pron'};
+  if(key.startsWith('Adjectives')&&hasCh(5)){const a=(q.words||[]).map(x=>ABY[x]).find(Boolean);if(a)return {tab:'adj',k:'adj_'+(a.lex==='πολυς'||a.lex==='μεγας'?a.lex:a.fd==='alpha'?'ἁγιος':'ἀγαθος')}}
+  if(w==='εἰμι'){const f=String((q.forms||[])[0]||'').replace('eimi:','');return {tab:'verbs',k:EIMI8.fut.forms.includes(f)||EIMI8.impf.forms.includes(f)?'eimi8':'eimi'}}
+  const v=VBY[w];
+  if(v){if(key.startsWith('Moods')||['moodspot','whileafter','negq'].includes(g))return {tab:'verbs',k:isDep(v)?'om_dep':v.type==='ew'?'om_ew':'om'};
+    return {tab:'verbs',k:isDep(v)?'dep':v.type==='ew'||v.type==='em'&&!hasCh(8)?'ew':'w'}}
+  const n=NBY[w];if(n){const col=DECL_COL[n.d];return {tab:'nouns',k:['Ἰησους','Ἰουδας','Ἠλιας'].includes(col)?'names':'nouns',col}}
+  const a=ABY[w];if(a&&hasCh(5))return {tab:'adj',k:'adj_'+(a.lex==='πολυς'||a.lex==='μεγας'?a.lex:a.fd==='alpha'?'ἁγιος':'ἀγαθος')};
+  return null;
+}
 const CHART_TABS=[{id:'nouns',t:'Nouns',f:chartNouns},{id:'art',t:'Article & αὐτος',f:chartArticle},{id:'adj',t:'Adjectives',ch:5,f:chartAdj},{id:'verbs',t:'Verbs',f:chartVerbs}];
-function openChart(tab){
+function openChart(tab,focus){
   document.querySelectorAll('.modal').forEach(m=>m.remove());
   const T=CHART_TABS.filter(x=>!x.ch||hasCh(x.ch));
+  if(focus&&!tab)tab=focus.tab;
   const cur=T.find(x=>x.id===tab)||T[0];
   openHint(`<div class="chart"><h3>📋 Paradigm chart <span class="chip">${esc(chapterLabel())}</span></h3>
     <div class="ctabs">${T.map(x=>`<button class="ctab ${x===cur?'on':''}" data-tab="${x.id}">${x.t}</button>`).join('')}</div>
@@ -3701,6 +3904,12 @@ function openChart(tab){
   sh.querySelectorAll('.ctab').forEach(b=>b.onclick=()=>{sh.querySelectorAll('.ctab').forEach(x=>x.classList.toggle('on',x===b));
     sh.querySelectorAll('.cpanel').forEach(p=>p.classList.toggle('on',p.dataset.p===b.dataset.tab));sh.scrollTop=0});
   sh.querySelector('.cprint').onclick=()=>{document.body.classList.add('printing');window.print();setTimeout(()=>document.body.classList.remove('printing'),500)};
+  // Learn mode: jump to the table for the question on screen and mark it
+  const el=focus&&sh.querySelector(`.cpanel.on [data-k="${focus.k}"]`);
+  if(el){el.classList.add('cfocus');el.insertAdjacentHTML('beforeend',' <span class="chip cfchip">📍 this question</span>');
+    if(focus.col)sh.querySelectorAll(`.cpanel.on [data-col="${focus.col}"]`).forEach(x=>x.classList.add('ccol'));
+    requestAnimationFrame(()=>{const tabs=sh.querySelector('.ctabs');sh.scrollTop+=el.getBoundingClientRect().top-sh.getBoundingClientRect().top-(tabs?tabs.offsetHeight:0)-16;
+      if(focus.col){const c=sh.querySelector(`.cpanel.on th[data-col="${focus.col}"]`),sx=c&&c.closest('.scrollx');if(sx)sx.scrollLeft=Math.max(0,c.offsetLeft-sx.clientWidth/2+c.offsetWidth/2)}})}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-chart]');if(b){e.stopPropagation();openChart(b.dataset.chart)}},true);
 
@@ -3740,6 +3949,9 @@ const MISTAKES=[
  {id:'ewimpf',ch:6,t:'Leaving the ε in a contract verb',bad:'ἐφιλεον · ἐφιλεσα',good:'ἐφιλουν (ε + ο → ου) · ἐφιλησα (ε → η before σ)',fix:'Imperfect: ε merges as in the present. Future / aorist: ε becomes η (καλεω keeps ε).',notes:['contract','sigma'],games:['tmachine'],tags:['contract-ew'],stat:'Tenses · forming'}
 ];
 MISTAKES.find(m=>m.id==='prepcase').tags.push('prepcase');
+MISTAKES.push(
+ {id:'depend',ch:8,t:'Misreading the deponent endings',bad:'ἐρχεσθε → “he comes”',good:'“you (pl) come” — deponent: -ομαι I · -ῃ you · -εται he · -ομεθα we · -εσθε you (pl) · -ονται they',fix:'Learn ῥυομαι’s table. The 2nd singular is the odd one: -ῃ, -ου, -ω.',notes:['dep'],games:['verbs','paradigm'],tags:['dep-person'],stat:'Verbs ·'},
+ {id:'artending',ch:8,t:'Choosing the article from the ending, not the gender',bad:'τον ὁδον · την προφητην',good:'την ὁδον (ὁδος is feminine) · τον προφητην (προφητης is masculine)',fix:'The article follows the gender of the noun. Learn these nouns with ὁ / ἡ.',notes:['confgender'],games:['article','gender'],tags:['art-ending'],stat:'Articles ·'});
 MISTAKES.push(
  {id:'pgendat',ch:2,t:'Mixing up genitive and dative endings',bad:'τῳ λογου · της ἀρχῃ',good:'τῳ λογῳ (dative) · της ἀρχης (genitive)',fix:'Genitive = “of”: -ου, -ων, -ης / -ας. Dative = “to, for”: -ῳ, -οις, -ῃ / -ᾳ, -αις. The dative has the little ι (under the vowel, or in -οις / -αις).',notes:['cases','decl2'],games:['paradigm','sorter'],tags:['p-gendat'],stat:'Nouns ·'},
  {id:'pnomacc',ch:2,t:'Mixing up nominative and accusative endings',bad:'τον λογος · ὁ λογον',good:'τον λογον (accusative) · ὁ λογος (nominative)',fix:'Nominative = the subject: -ος, -οι, -η, -αι. Accusative = the object: -ον, -ους, -ην, -ας. The article changes too: ὁ / τον, ἡ / την.',notes:['cases','decl2'],games:['paradigm','sorter'],tags:['p-nomacc'],stat:'Nouns ·'},
@@ -4247,7 +4459,7 @@ const teacherOn=id=>TEACHER.games[id]!==false;
 // on = switched on by the teacher AND its chapter is among / before the chapters chosen
 const gameOn=id=>teacherOn(id)&&(!GAMES[id]||!GAMES[id].ch||hasCh(GAMES[id].ch));
 /* the main games every student sees; the others wait under "More games" unless the student picks All games in Me */
-const APP_CORE=['flash','vocab','gender','verbs','sorter','rain','partner','paradigm','dials','preps','agree','tense','tmachine','moodspot','sentence','why','tmean','mixed'];
+const APP_CORE=['flash','vocab','gender','verbs','sorter','rain','partner','paradigm','dials','preps','agree','tense','tmachine','moodspot','sentence','why','tmean','mixed','article'];
 const shownOn=id=>gameOn(id)&&(ST.games==='all'||APP_CORE.includes(id));
 let MORE_OPEN=false;
 function mixList(){
@@ -4327,6 +4539,7 @@ const GAMES={
   agree:{title:'Make It Agree',icon:'🎨',ch:5,desc:'Chapter 5 · pick the adjective form that agrees with the noun',gen:genAgree},
   attrpred:{title:'Attributive or Predicative?',icon:'🔎',ch:5,desc:'Chapter 5 · “the good word” or “the word is good”?',gen:genAttrPred},
   adjnoun:{title:'Adjectives as Nouns',icon:'👤',ch:5,desc:'Chapter 5 · οἱ ἀγαθοι = the good people · the gender tells you who',gen:genAdjNoun},
+  article:{title:'Which Article?',icon:'🏷️',ch:8,desc:'Chapter 8 · pick the article: go by the gender, not the look of the ending',gen:genWhichArt},
   tense:{title:'Tense Spotter',icon:'⏳',ch:6,desc:'Chapter 6 · present, future, imperfect or aorist? Look for ἐ and σ',gen:genTenseSpot},
   tmean:{title:'What Does It Mean?',icon:'💬',ch:6,desc:'Chapter 6 · “we untie”, “we were untying”, “we untied”, “we will untie”',gen:genTenseMean},
   tmachine:{title:'Time Machine',icon:'🕰️',ch:6,desc:'Chapter 6 · put a present verb into another tense',gen:genTimeMachine},
@@ -4345,7 +4558,7 @@ const app=document.getElementById('app');
 /* ---- home screen groups ---- */
 const SECTIONS=[
   {id:'vocab',icon:'📚',title:'Vocabulary',sub:'Learn what the words mean',games:['flash','vocab']},
-  {id:'endings',icon:'🧩',title:'Endings & parsing',sub:'Learn the endings, then recognise them',games:['paradigm','sorter','verbs','partner','dials']},
+  {id:'endings',icon:'🧩',title:'Endings & parsing',sub:'Learn the endings, then recognise them',games:['paradigm','sorter','verbs','partner','dials','article']},
   {id:'adj',icon:'🎨',title:'Adjectives',sub:'Chapter 5 · agreement and word order',games:['agree','attrpred','adjnoun']},
   {id:'tenses',icon:'⏳',title:'Tenses',sub:'Chapter 6 · future, imperfect, aorist',games:['tense','tmean','tmachine']},
   {id:'reading',icon:'📖',title:'Reading sentences',sub:'Use the endings to read Greek',games:['sentence','subjobj','chain','why','preps']},
@@ -4355,7 +4568,7 @@ const SECTIONS=[
 // Steps follow the newest chapter chosen: its own game slots in after “Recognise them”.
 function startSteps(){
   const top=Math.max(...selChs());
-  const newest=top>=6?['tense','Spot the tense']:top>=5?['agree','Make adjectives agree']:top>=4?['preps','Prepositions']:null;
+  const newest=top>=8?['article','Pick the article']:top>=6?['tense','Spot the tense']:top>=5?['agree','Make adjectives agree']:top>=4?['preps','Prepositions']:null;
   return [['notes','Read the notes'],['flash','Learn the words'],['paradigm','Learn the endings'],['sorter','Recognise them'],...(newest?[newest]:[]),
     [top>=6&&shownOn('why')?'why':'sentence','Read sentences'],['mixed','Check yourself']];
 }
@@ -4379,7 +4592,7 @@ const HUBS={
 const hubOn=h=>HUBS[h].subs.some(shownOn);
 const GROUPS_B=[
   {t:'Words',items:['flash','vocab']},
-  {t:'Endings',items:['paradigm','sorter','hub:parse']},
+  {t:'Endings',items:['paradigm','sorter','hub:parse','article']},
   {t:'Reading',items:['hub:read','preps']},
   {t:'Chapters 5–7',items:['hub:adj','hub:tenses','hub:moods']},
   {t:'Speed & fun',items:['gender','rain','mixed']},
@@ -4388,7 +4601,7 @@ const GROUPS_B=[
 const itemOn=x=>x.startsWith('hub:')?hubOn(x.slice(4)):!!GAMES[x]&&shownOn(x);
 const itemInfo=x=>x.startsWith('hub:')?HUBS[x.slice(4)]:GAMES[x];
 const SHORT={flash:'Learn the words, most common first',vocab:'Pick the English for each word',paradigm:'Build whole paradigm tables',sorter:'Case and number from the ending',
-  preps:'Prepositions and their cases',gender:'Masculine, feminine or neuter? Fast',rain:'Arcade: sort endings against the clock',mixed:'Practise now as a test · 15 questions · score card',sound:'Read Greek aloud (Erasmian)'};
+  preps:'Prepositions and their cases',article:'Chapter 8 · the article goes by the gender',gender:'Masculine, feminine or neuter? Fast',rain:'Arcade: sort endings against the clock',mixed:'Practise now as a test · 15 questions · score card',sound:'Read Greek aloud (Erasmian)'};
 const tileB=x=>{const g=itemInfo(x),hub=x.startsWith('hub:');const n=hub?HUBS[x.slice(4)].subs.filter(shownOn).length:0;
   return `<button class="tileb" data-item="${x}"><span class="ic">${g.icon}</span><span class="tt"><b>${g.title}</b><small>${hub?g.desc:(SHORT[x]||g.desc)}</small></span>${hub?`<span class="hubn">${n} game${n===1?'':'s'} ›</span>`:'<span class="chevr">›</span>'}</button>`};
 
@@ -4399,10 +4612,10 @@ function rememberGame(game,opt,mode){
 }
 
 /* ---- ▶ Practise now: 10 questions picked for this student ---- */
-const KEYGEN=[['Moods · participles',()=>genWhileAfter],['Moods · οὐ',()=>genNeg],['Moods · meaning',()=>genMoodMean],['Moods · forming',()=>genMoodMachine],['Moods ·',()=>genMoodSpot],['Verbs ·',()=>genVerb],['Nouns ·',()=>genSorter],['Gender ·',()=>genGender],['Vocab',()=>genVocab],['Tenses · meaning',()=>genTenseMean],
+const KEYGEN=[['Articles ·',()=>genWhichArt],['Moods · participles',()=>genWhileAfter],['Moods · οὐ',()=>genNeg],['Moods · meaning',()=>genMoodMean],['Moods · forming',()=>genMoodMachine],['Moods ·',()=>genMoodSpot],['Verbs ·',()=>genVerb],['Nouns ·',()=>genSorter],['Gender ·',()=>genGender],['Vocab',()=>genVocab],['Tenses · meaning',()=>genTenseMean],
   ['Tenses · forming',()=>genTimeMachine],['Tenses ·',()=>genTenseSpot],['Adjectives · agreement',()=>genAgree],['Adjectives · used',()=>genAdjNoun],['Adjectives ·',()=>genAttrPred],
   ['Sentences',()=>genSentence],['Reading · neuter',()=>genSubjObj],['Reading · genitive',()=>genChainQ],['Prepositions',()=>genPrep]];
-const GAMEGEN={verbs:'genVerb',sorter:'genSorter',gender:'genGender',vocab:'genVocab',sentence:'genSentence',subjobj:'genSubjObj',chain:'genChainQ',
+const GAMEGEN={article:'genWhichArt',verbs:'genVerb',sorter:'genSorter',gender:'genGender',vocab:'genVocab',sentence:'genSentence',subjobj:'genSubjObj',chain:'genChainQ',
   moodspot:'genMoodSpot',whileafter:'genWhileAfter',negq:'genNeg',agree:'genAgree',attrpred:'genAttrPred',adjnoun:'genAdjNoun',tense:'genTenseSpot',tmean:'genTenseMean',tmachine:'genTimeMachine',dials:'genDialsMix',preps:'genPrep',partner:'genArticle',why:'genWhy'};
 function genDialsMix(){return Math.random()<0.5?genDialsNoun():genDialsVerb()}
 const genOf=game=>{const n=GAMEGEN[game];return n&&shownOn(game)?window[n]||eval(n):null};
@@ -4415,7 +4628,8 @@ function practisePlan(){
   for(const [k] of weakK){const m=KEYGEN.find(([p])=>k.startsWith(p)),g=m&&m[1]();if(g&&works(g)){L.push([g,3]);if(why.length<4)why.push('📊 '+k.replace(/\s*\(.*\)$/,''))}}
   // 3. the newest chapter chosen
   const top=Math.max(...selChs());
-  if(top>=7&&gameOn('moodspot')){L.push([genMoodSpot,3],[genWhileAfter,2],[genNeg,2],[genMoodMean,2]);why.push('🆕 Chapter 7 moods')}
+  if(top>=8&&gameOn('article')){L.push([genVerbDep,3],[genWhichArt,3],[genDialsVerb,2],[genMoodSpot,1]);why.push('🆕 Chapter 8 deponents and nouns')}
+  else if(top>=7&&gameOn('moodspot')){L.push([genMoodSpot,3],[genWhileAfter,2],[genNeg,2],[genMoodMean,2]);why.push('🆕 Chapter 7 moods')}
   else if(top>=6&&gameOn('tense')){L.push([genTenseSpot,3],[genTenseMean,2],[genTimeMachine,2]);why.push('🆕 Chapter 6 tenses')}
   else if(top>=5&&gameOn('agree')){L.push([genAgree,3],[genAttrPred,2],[genAdjNoun,2]);why.push('🆕 Chapter 5 adjectives')}
   else if(top>=4&&chOK(4)){L.push([genPrep,3]);why.push('🆕 Chapter 4 prepositions')}
@@ -4628,11 +4842,11 @@ function gameMenu(){
     ${hint?'<button data-m="table">📖 Show the table</button>':''}
     ${auto?`<label class="mrowt"><span>⏩ Auto-next after a right answer</span><input type="checkbox" id="mAuto" ${auto.checked?'checked':''}></label>`:''}
     ${notesFor(game).length?'<button data-m="notes">📚 Notes for this game</button>':''}
-    <button data-m="chart">📋 Paradigm chart</button>
+    <button data-m="chart">📋 Paradigm chart${learn&&chartFocus()?'<small style="margin-left:auto;padding-left:8px;font-weight:400;opacity:.75;white-space:nowrap">📍 at this question</small>':''}</button>
     <button data-m="home" class="danger">⏏ Leave the game</button></div>`);
   const sh=document.querySelector('.modal:last-of-type'),close=()=>sh.remove();
   sh.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m;close();
-    if(m==='help')openHint(helpHtml(game),game);else if(m==='table')hint.click();else if(m==='chart')openChart();
+    if(m==='help')openHint(helpHtml(game),game);else if(m==='table')hint.click();else if(m==='chart')openChart(null,chartFocus());
     else if(m==='notes')openHint(`<h3>📚 Notes for this game</h3>${noteChips(game)}`);
     else if(m==='home')$('#back').click()});
   const ma=sh.querySelector('#mAuto');if(ma)ma.onchange=()=>{auto.checked=ma.checked;auto.dispatchEvent(new Event('change'))};
@@ -4719,7 +4933,7 @@ function progText(){
 }
 function removeDock(){document.querySelectorAll('.dock').forEach(d=>d.remove());document.body.classList.remove('has-dock')}
 function play(q){
-  clearTimers();removeDock();const again=q._again;q._again=0;
+  SES.curQ=q;clearTimers();removeDock();const again=q._again;q._again=0;
   const G=GAMES[SES.game];
   hideTabbar();
   app.innerHTML=`<div class="topbar gbar"><button class="link back" id="back" aria-label="Back">←</button><div class="ttl">${G.icon} ${G.title}${SES.mode==='test'&&!SES.sprint?' <span class="tchip">TEST</span>':''}</div><div class="prog" id="prog">${progText()}</div><button class="more" id="more" aria-label="Menu">⋯</button></div>
@@ -4983,11 +5197,12 @@ const HWCAT={
   tmean:['wm','r',6,'Pick the right English for a verb in any tense.','tense meanings','verbs',12,'questions',15],
   whileafter:['wa','r',7,'Translate a participle phrase as “while …” or “after …”.','present and aorist participles','verbs',10,'questions',20],
   negq:['ng','r',7,'Choose the right negative for the mood.','negatives with each mood','verbs',12,'questions',12],
+  article:['ar','e',8,'See a noun form and pick its article. Some nouns look like one gender but are another (προφητης, ὁδος).','choosing the article by gender','nouns',12,'questions',8],
   mixed:['mt','m',2,'A mix of everything up to the chapter, weighted to the newest.','revision of everything so far','nouns + verbs',15,'questions',18]
 };
 const HW_GROUPS=[['w','Words'],['e','Endings and forms'],['r','Reading sentences'],['m','Revision']];
 const HW_CODE=Object.fromEntries(Object.entries(HWCAT).map(([g,c])=>[c[0],g]));
-const HW_CORE_DEF=['vocab','gender','verbs','sorter','rain','partner','paradigm','dials','preps','agree','tense','tmachine','moodspot','sentence','why','tmean','mixed'];
+const HW_CORE_DEF=['vocab','gender','verbs','sorter','rain','partner','paradigm','dials','preps','agree','tense','tmachine','moodspot','sentence','why','tmean','mixed','article'];
 const HW_STEP={questions:[5,30,5],boards:[1,6,1],tables:[1,4,1],drops:[20,60,10]};
 const HW_SEC={vocab:8,gender:4,dials:20};
 const chUpToList=ch=>CHAPTERS.filter(c=>c<=ch);
@@ -5034,7 +5249,7 @@ function hwFromLink(s){
   const p=parts.split('-').map(x=>{const m=x.match(/^([a-z]{2})([0-9r,]*)n(\d+)(?:s(\d+))?$/);if(!m||!HW_CODE[m[1]])return null;
     return {g:HW_CODE[m[1]],v:m[2]?m[2].split(','):[],n:+m[3],sec:m[4]?+m[4]:undefined}});
   if(!p.length||p.some(x=>!x||!GAMES[x.g]))return null;
-  const c=+ch;if(!(c>=2&&c<=7))return null;
+  const c=+ch;if(!(c>=2&&c<=Math.max(7,...CHAPTERS)))return null;
   const d=due&&due!=='0'&&due.length===6?`20${due.slice(0,2)}-${due.slice(2,4)}-${due.slice(4)}`:null;
   return hwV3toPlay({v:3,id,t:t||'Greek homework',d,ch:c,p});
 }
@@ -5047,6 +5262,7 @@ const hwLink=h=>appBase()+'?h='+hwLinkCode(h);
 
 /* ---- short names for the coach's slips (used in results and coach reports) ---- */
 const SLIP_SHORT={wordorder:'word order instead of endings',person:'person endings',question:'missed a question',implied:'looking for a separate “I/you/they”',contract:'contract verbs',gender:'gender from the ending',mixed:'α for η in δοξα nouns',firstparse:'stopped at the first parse',neutfirst:'neuter first taken as subject',neutpl:'neuter plural subject',genitive:'genitive on the wrong noun',autou:'αὐτου as “him”',prepcase:'one meaning for every case',agreecopy:'adjective copies the noun',agreegc:'adjective gender or case',predicate:'“the good word” vs “the word is good”',complement:'subject and complement after εἰμι',adjnoun:'gender of adjective as noun',augforgot:'forgot the augment',aughidden:'missed a hidden augment',augplace:'augment in a compound',sigma:'σ blending',impfaor:'imperfect vs aorist',futimp:'aorist command read as future',moodaug:'augment outside the indicative',whileafter:'“while” vs “after”',negmood:'οὐ with a command or participle',ewimpf:'ε left in a contract verb'};
+Object.assign(SLIP_SHORT,{depend:'deponent endings',artending:'article from the ending, not the gender'});
 Object.assign(SLIP_SHORT,{pgendat:'genitive / dative endings',pnomacc:'nominative / accusative endings',pnum:'singular / plural endings',pgender:'ending from the wrong gender',pneut:'masculine endings on a neuter',palpha:'η for α in ἡμερα nouns',prepconf:'two prepositions mixed up',prepform:'wrong case after a preposition',ptense:'endings of another tense'});
 const SLIP_BY_SHORT=Object.fromEntries(Object.entries(SLIP_SHORT).map(([k,v])=>[normTxt(v),k]));
 const slipName=id=>SLIP_SHORT[id]||(MBY[id]?MBY[id].t:id);
@@ -5306,6 +5522,7 @@ function tLoad(){let T=null;try{T=JSON.parse(localStorage.getItem('gk-teacher')|
   if(!T||!T.batches||!Object.keys(T.batches).length)T={v:3,cur:'b1',batches:{b1:{name:'My class'}},backupAt:0};
   for(const id in T.batches)tBatchFix(T.batches[id]);
   T.settings=Object.assign({},TSET_DEF,T.settings||{});if(!Array.isArray(T.settings.core))T.settings.core=HW_CORE_DEF.slice();
+  if(!T.settings.core8){if(!T.settings.core.includes('article'))T.settings.core.push('article');T.settings.core8=1}
   if(!T.batches[T.cur])T.cur=Object.keys(T.batches)[0];T.v=3;return T}
 let TD=null;const tData=()=>TD||(TD=tLoad());
 const tSave=()=>{try{localStorage.setItem('gk-teacher',JSON.stringify(TD))}catch(e){alert('Could not save — the browser storage is full.')}};

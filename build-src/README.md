@@ -9,7 +9,7 @@ This folder holds what produces it. The app never loads anything from here.
 2. `hw3/build.py` applies, in order, the modules and the numbered replacement steps:
    - `p0_keep.js` teacher password check (hashed; the password itself is not stored anywhere in these files),
      `p1_student.js` homework for students, `p2_data.js` teacher data, `p3_teacher.js` teacher screen, `p4.css` its styles;
-   - numbered steps 1–18 inside `build.py`, then `s19.py` … `s31.py` (each file says what it changes).
+   - numbered steps 1–18 inside `build.py`, then `s19.py` … `s33.py` (each file says what it changes). `s32*.py` add Chapter 8 (deponent verbs, εἰμι future/imperfect, nouns of confusing gender, Which Article?); `s33.py` makes the paradigm chart open at the question’s table in Learn mode.
    Run: `python3 hw3/build.py app-k.html app-X.html`
 3. `build_vids.py` embeds the student videos from `explainer/` (setup, tour, homework):
    `python3 build_vids.py app-X.html app-X-built.html` → this becomes `../index.html`.
