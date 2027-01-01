@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teacher screen guide</title>
+<meta name="claude:search" content="An animated landscape walkthrough of the teacher screen of a Biblical Greek practice app, with invented classes and results: batches and class lists, making and sharing homework, what students do on their phones, bringing results in from WhatsApp, matching names, checking and correcting marks, the class overview and common mistakes, settings, backup and lock.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gentium+Book+Plus:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4eee2;--ink:#2a2118;--muted:#7a6a58;--card:#fffdf8;--line:#e3d7c3;--btn:#1d4e7a;--blue:#1d4e7a;--blue2:#e2ebf5;--soft:#fff8e8;--softblue:#eef3fa;--gold:#c08a1e;--terra:#b0502a;--green:#2e7d4f;--red:#b23a3a;--track:#e7e1d6;--wa:#075e54;--wabg:#ece5dd}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1e1914;color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.gk{font-family:"Gentium Book Plus","Gentium Plus","Noto Serif","Times New Roman",serif}
+#wrap{height:100%;display:flex;flex-direction:column}
+#top{display:flex;align-items:center;gap:12px;padding:8px 16px;color:#efe6d6;font-size:15px}
+#top h1{font-size:16px;margin:0;font-weight:700}
+#top .aw{width:28px;height:28px;border-radius:7px;background:#f4eee2;color:#1d1a16;display:grid;place-items:center;font:700 14px "Times New Roman",serif;position:relative;padding-bottom:4px}
+#top .aw::after{content:'';position:absolute;left:50%;bottom:5px;width:9px;height:2px;transform:translateX(-50%);background:#b0502a;border-radius:2px}
+#top .sp{flex:1}
+#scbtn{background:#3a3129;color:#efe6d6;border:0;border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
+#sclist{position:absolute;right:16px;top:46px;z-index:50;background:#fffdf8;border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.4);padding:6px;max-height:70vh;overflow:auto;width:330px;display:none}
+#sclist.on{display:block}
+#sclist button{display:flex;gap:10px;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+#sclist button:hover,#sclist button.cur{background:var(--softblue)}
+#sclist button i{font-style:normal;color:var(--muted);width:22px;text-align:right}
+#stage{flex:1;position:relative;min-height:0;display:grid;place-items:center;overflow:hidden}
+#screen{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center;background:var(--bg);border-radius:10px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+#view{position:absolute;inset:0}
+#view.fade{animation:fd .45s ease}
+@keyframes fd{from{opacity:0}to{opacity:1}}
+#capbar{background:#fffdf8;border-top:3px solid var(--gold);padding:12px 22px 10px;min-height:5.2em;font-size:clamp(16px,1.9vw,23px);line-height:1.38}
+#capbar .n{display:block;font-size:.62em;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--terra);margin-bottom:2px}
+#capbar b{color:var(--blue)}
+#ctrl{display:flex;align-items:center;gap:10px;padding:8px 16px 10px;background:#fffdf8}
+#ctrl button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;color:var(--ink)}
+#ctrl #play{background:var(--btn);color:#fff;border-color:var(--btn);min-width:110px}
+#bar{flex:1;display:flex;gap:3px}
+#bar button{flex:1;height:9px;padding:0;border:0;border-radius:5px;background:var(--track);overflow:hidden;min-width:4px}
+#bar i{display:block;height:100%;width:0;background:var(--gold)}
+#count,#left{font-size:13px;color:var(--muted);white-space:nowrap}
+/* pointer */
+#cur{position:absolute;left:640px;top:360px;width:26px;height:26px;z-index:40;pointer-events:none;transition:left .65s cubic-bezier(.4,.1,.2,1),top .65s cubic-bezier(.4,.1,.2,1),opacity .3s;opacity:0}
+#cur.on{opacity:1}
+#cur svg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+#cur.down svg{transform:scale(.85)}
+.rip{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid var(--gold);z-index:39;pointer-events:none;animation:rp .6s ease-out forwards}
+@keyframes rp{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
+.press{filter:brightness(.92)}
+.glow{box-shadow:0 0 0 4px rgba(192,138,30,.9),0 0 22px rgba(192,138,30,.55)!important;border-radius:10px;animation:gp 1.4s ease-in-out infinite;position:relative;z-index:5}
+@keyframes gp{50%{box-shadow:0 0 0 7px rgba(192,138,30,.45),0 0 30px rgba(192,138,30,.35)}}
+.fin{position:absolute;inset:0;background:rgba(30,25,20,.72);display:grid;place-content:center;gap:14px;text-align:center;color:#fff;z-index:60;font-size:28px}
+.fin button{font:inherit;font-size:20px;padding:12px 22px;border-radius:12px;border:0;background:#fff;color:var(--ink);cursor:pointer}
+/* ============ mock teacher screen ============ */
+.t{position:absolute;inset:0;display:flex;flex-direction:column;font-size:15px}
+.th{height:54px;flex:none;display:flex;align-items:center;gap:10px;padding:0 16px;background:#fffdf8;border-bottom:1px solid var(--line)}
+.logo{width:34px;height:34px;border-radius:9px;background:#f4eee2;border:1px solid rgba(0,0,0,.1);display:grid;place-items:center;font:700 15px "Times New Roman",serif;position:relative;padding-bottom:5px}
+.logo::after{content:'';position:absolute;left:50%;bottom:6px;width:11px;height:2px;transform:translateX(-50%);border-radius:2px;background:var(--terra)}
+.th .sub{color:var(--muted)}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 13px;font-weight:600;font-size:14px;white-space:nowrap;color:var(--ink)}
+.btn.pri{background:var(--btn);border-color:var(--btn);color:#fff}
+.btn.sm{padding:4px 10px;font-size:13px}
+.btn.wide{display:flex;width:100%}
+.btn.danger{color:var(--red);border-color:#e7c3c3}
+.btn.dis{opacity:.45}
+.lk{color:var(--blue);font-weight:600;font-size:14px}
+.bkw{display:flex;align-items:center;gap:10px;margin-left:14px;padding:5px 6px 5px 12px;border-radius:10px;background:#fbeee6;border:1px solid #e8c3ad;color:var(--terra);font-weight:600;font-size:14px}
+.tb{flex:1;display:flex;min-height:0}
+.rail{width:58px;flex:none;background:#fffdf8;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0}
+.rail i{font-style:normal;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:19px;filter:grayscale(.3)}
+.rail i.on{background:var(--blue2);filter:none}
+.rail .sp{flex:1}
+.tm{flex:1;min-width:0;overflow:hidden;position:relative}
+.pad{padding:18px 24px}
+h2{margin:0;font-size:26px}
+h3{margin:0 0 8px;font-size:17px}
+.kick{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--muted)}
+.lbl{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--muted);margin:12px 2px 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.row{display:flex;align-items:center;gap:10px}
+.subt{color:var(--muted);font-size:13px}
+.okbar{background:#e6f2ea;border:1px solid #bfdcc9;color:#1f5d39;border-radius:10px;padding:9px 12px;display:flex;align-items:center;gap:10px;font-size:14px;margin:10px 0}
+.okbar .sp{flex:1}
+/* homework page */
+.hwp{display:flex;height:100%}
+.hwl{width:250px;flex:none;border-right:1px solid var(--line);padding:16px;background:#f7f1e6}
+.hwi{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:8px}
+.hwi b{display:block;font-size:14px}.hwi small{color:var(--muted)}
+.hwi.on{border-color:var(--btn);box-shadow:0 0 0 2px var(--blue2)}
+.hwv{flex:1;padding:18px 24px;min-width:0}
+.due{color:var(--terra);font-weight:600;font-size:14px;margin-top:4px}
+.cols{display:flex;gap:22px;margin-top:14px}
+.cols>div{flex:1;min-width:0}
+.part{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
+.part .pi{font-size:26px}
+.part small{color:var(--muted)}
+.wamsg{background:#dcf8c6;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.5;margin-bottom:10px;box-shadow:0 1px 1px rgba(0,0,0,.1)}
+.wamsg u{color:#1f6fb2;text-decoration:none}
+/* builder */
+.bld{display:flex;flex-direction:column;height:100%}
+.btop{display:flex;align-items:center;gap:14px;padding:12px 18px;background:#fffdf8;border-bottom:1px solid var(--line)}
+.inp{border:1.5px solid var(--line);border-radius:10px;padding:8px 11px;background:#fff;min-width:60px;font-size:15px}
+.inp.typing::after,.typing::after{content:'|';color:var(--btn);animation:bl .8s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+.chs{display:flex;gap:6px}.chs span{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:13px;background:#fff}
+.chs span.on{background:var(--btn);color:#fff;border-color:var(--btn)}
+.bcols{flex:1;display:flex;min-height:0}
+.glist{width:300px;flex:none;border-right:1px solid var(--line);padding:12px 14px;overflow:hidden;background:#f7f1e6}
+.seg{display:flex;background:var(--track);border-radius:9px;padding:3px;margin-bottom:6px}.seg span{flex:1;text-align:center;padding:5px;border-radius:7px;font-size:13px;font-weight:600}.seg span.on{background:#fff}
+.gi{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:8px;font-size:14px}
+.gi .n{flex:1}.gi .k{color:var(--muted);font-size:12px}
+.gi .add{width:28px;text-align:center;color:var(--blue);font-size:21px;font-weight:700}
+.gi .add.on{color:var(--green);font-size:17px}
+.gi.sel{background:#fff;box-shadow:inset 0 0 0 1.5px var(--btn)}
+.bmid{flex:1;padding:16px 20px;min-width:0;background:#f4ece0}
+.prev{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;display:flex;gap:14px;align-items:center}
+.prev .ph{width:170px;height:132px;border-radius:12px;background:var(--bg);border:5px solid #2a2118;padding:7px;font-size:11px;overflow:hidden}
+.set{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.set .r{display:flex;align-items:center;gap:12px;margin:6px 0}.set .r>span:first-child{width:105px;color:var(--muted);font-size:14px}
+.sel2{border:1.5px solid var(--line);border-radius:9px;padding:6px 10px;font-size:14px;background:#fff;min-width:210px}
+.stp{display:inline-grid;place-items:center;width:34px;height:34px;border:1.5px solid var(--line);border-radius:9px;background:#fff;font-weight:700}
+.note{color:var(--muted);font-size:13px;margin:-2px 0 4px 117px}
+.bright{width:300px;flex:none;border-left:1px solid var(--line);padding:16px;background:#fffdf8}
+.pcard{border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:8px;background:#fff;font-size:14px}
+.pcard small{display:block;color:var(--muted)}
+.empty{border:2px dashed var(--line);border-radius:12px;padding:14px;color:var(--muted);font-size:14px}
+/* results */
+.rs{display:flex;height:100%}
+.rmain{flex:1;padding:16px 22px;min-width:0;overflow:hidden}
+.rside{width:330px;flex:none;border-left:1px solid var(--line);background:#fffdf8;padding:16px;font-size:14px;color:var(--muted);overflow:hidden}
+.pill{padding:5px 12px;border-radius:999px;border:1.5px solid var(--line);font-weight:600;font-size:13px;background:#fff}
+.pill.on{background:var(--btn);border-color:var(--btn);color:#fff}
+.tbl{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px;margin:8px 0}
+.tbl th{background:var(--soft);text-align:left;font-size:12px;color:var(--muted);padding:7px 10px;font-weight:700}
+.tbl td{padding:5px 10px;border-top:1px solid #f0e8da;height:29px}
+.tbl td.nm{font-weight:600}
+.tbl td.c{position:relative}
+.tbl td.c.hl{background:var(--blue2)}
+.ic{font-size:12px;margin-left:4px;color:var(--muted)}
+.ic.w{color:var(--terra)}
+.legend{font-size:12.5px;color:var(--muted);margin-top:6px}
+.tray{border:1.5px solid var(--gold);background:var(--soft);border-radius:12px;padding:12px 14px;margin:10px 0}
+.tr{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-top:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+.tr .who{flex:1 1 260px}
+.chip{padding:5px 11px;border-radius:999px;border:1.5px solid var(--line);font-weight:600;font-size:13px;background:#fff}
+.chip.best{background:var(--btn);color:#fff;border-color:var(--btn)}
+.drw h3{font-size:22px;margin:2px 0 10px;color:var(--ink)}
+.att{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;color:var(--ink);font-size:13.5px}
+.att b{display:block;margin-bottom:3px}
+.att .g{color:var(--green);font-weight:600}
+.att .sl{color:var(--red);font-size:13px;margin-top:4px}
+.fx{display:flex;align-items:center;gap:8px;margin:6px 0;color:var(--ink)}
+.fx span:first-child{width:80px;color:var(--muted)}
+.paste{position:absolute;inset:0;background:rgba(40,30,20,.35);display:grid;place-items:center;z-index:20}
+.paste .box{width:620px;background:#fffdf8;border-radius:14px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.ta{border:1.5px solid var(--line);border-radius:10px;background:#fff;height:210px;padding:10px;font-size:13px;white-space:pre-wrap;overflow:hidden;color:#444;margin:10px 0}
+.file{position:absolute;inset:0;background:rgba(40,30,20,.35);display:grid;place-items:center;z-index:20}
+.file .box{width:560px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.3);font-size:14px}
+.file .bar{background:#ece9e4;padding:9px 14px;font-weight:600}
+.file .it{padding:9px 14px;display:flex;gap:10px;align-items:center;border-top:1px solid #eee}
+.file .it.sel{background:#d7e6f7}
+/* class */
+.tiles{display:flex;gap:12px;margin:12px 0}
+.tile{flex:1;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.tile .k{font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--muted)}
+.tile .v{font-size:28px;font-weight:700;margin:2px 0}
+.tile small{color:var(--muted);font-size:12px}
+.hcs{display:flex;gap:12px}
+.hc{width:230px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px}
+.hc b{font-size:14px}
+.hc .bar{height:6px;border-radius:3px;background:var(--track);margin:8px 0;overflow:hidden}.hc .bar i{display:block;height:100%;background:var(--btn)}
+.wr{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.wc{border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:13px;background:#fff;width:300px}
+.wc b{display:block;font-size:13.5px}.wc small{color:var(--muted)}
+.wc .n{float:right;color:var(--terra);font-weight:700}
+.wc.on{border-color:var(--btn);box-shadow:0 0 0 2px var(--blue2)}
+.fixp{margin-top:10px;border:1.5px solid var(--blue);background:var(--softblue);border-radius:10px;padding:10px 12px;font-size:14px}
+.fixp .bad{color:var(--red)}.fixp .good{color:var(--green)}
+  .mb{display:inline-block;min-width:30px;padding:1px 5px;border-radius:5px;font-size:12px;font-weight:700;text-align:center;margin-right:4px;border:1.5px solid transparent}
+.mb.g{background:#dff0e5;color:#1f5d39}.mb.b{background:#e2ebf5;color:#1d4e7a}.mb.r{background:#f6dcdc;color:#8e2a2a}
+.mb.m{border:1.5px dashed #cdbfa8;color:#b3a48e;background:none}.mb.l{border-color:var(--terra)}
+.side{position:absolute;top:54px;right:0;bottom:0;width:360px;background:#fffdf8;border-left:1px solid var(--line);box-shadow:-10px 0 30px rgba(0,0,0,.1);padding:16px;z-index:10;font-size:14px;overflow:hidden}
+.side h3{font-size:22px;margin:0 0 4px}
+.ws{background:#f8e3de;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13px}
+.ws b{display:block}
+.menu{position:absolute;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.18);padding:6px;z-index:15;font-size:14px;width:300px}
+.menu .mi{padding:8px 10px;border-radius:8px;display:flex;gap:8px}
+.menu .mi.on{background:var(--softblue);font-weight:600}
+.menu .mi small{color:var(--muted);margin-left:auto}
+/* settings */
+.srow{display:flex;align-items:center;gap:14px;padding:9px 0;border-top:1px solid #f0e8da}
+.srow .l{flex:1}.srow .l small{display:block;color:var(--muted);font-size:12.5px}
+.num{display:inline-flex;align-items:center;gap:6px}.num b{width:44px;text-align:center}
+.pop{position:absolute;left:66px;bottom:60px;width:380px;background:#fffdf8;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.2);padding:16px;z-index:15;font-size:14px}
+/* ============ phones ============ */
+.duo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:70px;background:linear-gradient(135deg,#efe6d6,#e6dac6)}
+.where{position:absolute;left:26px;top:20px;font-weight:800;letter-spacing:.06em;font-size:13px;color:var(--terra)}
+.phone{width:300px;height:620px;border-radius:40px;background:#1c1713;padding:12px;box-shadow:0 18px 40px rgba(0,0,0,.3);position:relative;flex:none}
+.ps{position:absolute;inset:12px;border-radius:30px;overflow:hidden;background:var(--bg);font-size:13px}
+.ps .pt{padding:12px 14px 8px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.pc{margin:0 12px 10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px}
+.pbtn{display:block;text-align:center;background:var(--btn);color:#fff;border-radius:11px;padding:9px;font-weight:700;margin:8px 12px}
+.pbtn.gh{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.pch{display:block;text-align:center;border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:9px;margin:6px 12px;font-size:14px}
+.pch.ok{background:#e1f1e7;border-color:var(--green)}.pch.bad{background:#f8e0e0;border-color:var(--red)}
+.code{border:2px solid var(--gold);border-radius:10px;padding:6px;text-align:center;margin:8px 0;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+.code small{display:block;font-size:9.5px;color:var(--muted);font-family:system-ui}
+.side-note{width:400px;font-size:20px;line-height:1.45;color:var(--ink)}
+.side-note b{color:var(--blue)}
+.side-note .big{font-size:42px;margin-bottom:8px}
+/* whatsapp */
+.wa{position:absolute;inset:0;background:var(--wabg);display:flex;flex-direction:column}
+.wah{background:var(--wa);color:#fff;padding:12px 12px 10px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.wah .av{width:30px;height:30px;border-radius:50%;background:#cfd8dc;display:grid;place-items:center;color:#455a64;font-size:13px}
+.wab{flex:1;padding:8px;overflow:hidden;display:flex;flex-direction:column;gap:6px;justify-content:flex-end}
+.bub{max-width:86%;background:#fff;border-radius:9px;padding:6px 8px;font-size:11.5px;line-height:1.4;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+.bub.me{align-self:flex-end;background:#dcf8c6}
+.bub .nm{font-weight:700;font-size:11px;color:#1f7a63}
+.bub u{color:#1f6fb2;text-decoration:none}
+.wai{background:#f0f0f0;padding:8px;display:flex;gap:6px}.wai span{flex:1;background:#fff;border-radius:18px;padding:7px 12px;color:#999}
+.wmenu{position:absolute;right:8px;top:44px;background:#fff;border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.25);width:200px;font-size:13px;z-index:5}
+.wmenu div{padding:10px 14px}
+.wdlg{position:absolute;inset:0;background:rgba(0,0,0,.4);display:grid;place-items:center;z-index:6}
+.wdlg .d{background:#fff;border-radius:8px;width:230px;padding:16px;font-size:13px}
+.wdlg .d .b{color:var(--wa);font-weight:700;text-align:right;margin-top:10px}
+.sheetp{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;padding:14px;z-index:6;box-shadow:0 -6px 20px rgba(0,0,0,.2);font-size:13px}
+.apps{display:flex;gap:14px;margin-top:10px}.apps div{text-align:center;width:56px;font-size:11px}.apps i{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;margin:0 auto 4px;font-style:normal;font-size:22px;background:#eee}
+/* laptop frame for the teacher side in split scenes */
+.lap{width:600px;height:400px;border-radius:12px;background:#1c1713;padding:10px;box-shadow:0 18px 40px rgba(0,0,0,.3);position:relative;flex:none}
+.lap .ls{position:absolute;inset:10px;border-radius:5px;overflow:hidden;background:var(--bg)}
+.lap .ls .t{transform:scale(.453);transform-origin:0 0;width:1280px;height:763px}
+.title{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:10px;background:radial-gradient(circle at 50% 40%,#fbf6ec,#efe4d1)}
+.title .aw2{width:110px;height:110px;margin:0 auto 10px;border-radius:26px;background:#f4eee2;border:1px solid rgba(0,0,0,.08);display:grid;place-items:center;font:700 52px "Liberation Serif","Times New Roman",serif;position:relative;padding-bottom:16px;box-shadow:0 12px 30px rgba(0,0,0,.15)}
+.title .aw2::after{content:'';position:absolute;left:50%;bottom:22px;width:36px;height:5px;transform:translateX(-50%);border-radius:3px;background:var(--terra)}
+.title h1{font-size:46px;margin:0}
+.title p{font-size:21px;color:var(--muted);margin:0}
+.steps{display:grid;grid-template-columns:repeat(3,300px);gap:14px;margin-top:22px;text-align:left}
+.steps div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:17px}
+.steps b{display:block;color:var(--terra);font-size:13px;letter-spacing:.05em}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="top"><span class="aw">ΑΩ</span><h1>Teacher screen guide</h1><span id="scname" style="color:#bfb3a0"></span><span class="sp"></span><button id="scbtn">☰ Scenes</button></div>
+  <div id="sclist"></div>
+  <div id="stage"><div id="screen"><div id="view"></div><div id="cur"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 2l15 11-6.5 1.2L16 21l-3 1.3-3.4-7-5.6 4.4z" fill="#fff" stroke="#1c1713" stroke-width="1.5" stroke-linejoin="round"/></svg></div></div></div>
+  <div id="capbar"></div>
+  <div id="ctrl"><button id="prev">◀ Back</button><button id="play">❚❚ Pause</button><button id="next">Next ▶</button><div id="bar"></div><span id="count"></span><span id="left"></span></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const view=$('#view'),scr=$('#screen'),curEl=$('#cur');let scale=1;
+
+/* ================= invented data ================= */
+const B1='BTh 2026–27 · Greek 1',B2='MTh 2026 · Greek 1',B3='Summer refresher';
+const HW=[{t:'Ch 2 · present verbs',due:'Fri 12 Dec',st:'CLOSED',n:13},{t:'Ch 3 · first declension',due:'Wed 17 Dec',st:'CLOSED',n:12},{t:'Ch 4 · prepositions',due:'Wed 7 Jan',st:'OPEN',n:8}];
+// [name, hw1, hw2, hw3]; a mark is a number, or [mark, icons]; null = nothing received
+const R=[
+ ['Anna Thomas',92,88,95],['Arun Kumar',74,[81,'late'],null],['Ben George',67,72,[80,'x2']],['Divya Philip',95,91,null],
+ ['Joel Varghese',88,97,90],['Kevin Samuel',58,[49,'x3'],null],['Leena Abraham',81,null,null],['Nikhil Raj',90,86,[88,'web']],
+ ['Priya Nair',77,84,92],['Rohan Menon',63,[70,'fix'],78],['Sarah John',85,93,89],['Sneha Joseph',96,98,97],
+ ['Tom Kurian',71,66,null],['Vinay Das',[null,'exc'],75,82]];
+const ICON={late:'<span class="ic w" title="late">🕘</span>',x2:'<span class="ic">×2</span>',x3:'<span class="ic">×3</span>',web:'<span class="ic">🌐</span>',fix:'<span class="ic">✎</span>',exc:'<span class="ic">excused</span>'};
+const mv=m=>Array.isArray(m)?m[0]:m, mi=m=>Array.isArray(m)?ICON[m[1]]:'';
+const avg=r=>{const v=r.slice(1).map(mv).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null};
+const col=v=>v==null?'m':v>=85?'g':v<65?'r':'b';
+
+/* ================= page builders ================= */
+function T(sec,main,o={}){
+  const rail=[['hw','📝'],['res','📊'],['cls','👥']].map(([k,i])=>`<i id="r-${k}" class="${k===sec?'on':''}">${i}</i>`).join('');
+  return `<div class="t"><div class="th"><span class="logo">ΑΩ</span><b>Teacher screen</b><span class="sub">· ${o.batch||B1}</span>
+    ${o.bk?`<span class="bkw" id="bkw">💾 No backup for 9 days <span class="btn pri sm" id="bkdl">⬇ Download backup</span><span class="lk">Later</span></span>`:''}
+    <span class="sp"></span><span class="btn" id="help">? Help</span><span class="btn" id="tback">← Back to the student app</span></div>
+    <div class="tb"><nav class="rail">${rail}<span class="sp"></span><i id="r-set" class="${sec==='set'?'on':''}">⚙</i><i id="r-bk">💾</i><i id="r-lock">🔒</i></nav>
+    <div class="tm" id="tm">${main}</div></div>${o.over||''}</div>`}
+
+function pgHw(sel=2){const h=HW[sel];
+  return `<div class="hwp"><div class="hwl"><span class="btn pri wide" id="hnew">＋ New homework</span><div class="lbl">THIS BATCH’S HOMEWORK</div>
+    ${HW.map((x,i)=>`<div class="hwi ${i===sel?'on':''}" id="hwi${i}"><b>${x.t}</b><small>Due ${x.due} · ${x.n} in</small></div>`).join('')}</div>
+    <div class="hwv"><div class="row"><div><div class="kick">${h.st} · ${h.n} OF 14 HANDED IN</div><h2>${h.t}</h2><div class="due">📅 Due ${h.due} · Chapters 2–4 · about 9 min</div></div><span class="sp"></span>
+      <span class="btn" id="wss">👁 What students see</span><span class="btn">Edit</span><span class="btn">Duplicate</span><span class="btn danger">Delete</span></div>
+    <div class="cols"><div><div class="lbl" style="margin-top:0">WHAT STUDENTS DO</div>
+      <div class="card part" id="p1"><span class="pi">🧭</span><div><div class="kick">PART 1</div><b>Prepositions</b><br><small>all three question types · 12 questions · about 4 min</small><br><small>Finish the phrase, give its meaning, or name the case.</small></div></div>
+      <div class="card part" id="p2"><span class="pi">📚</span><div><div class="kick">PART 2</div><b>Vocab Quiz</b><br><small>new in Ch 4 · with endings · 8 s each · 15 questions · about 3 min</small><br><small>See a Greek word, pick its English meaning.</small></div></div>
+      <div class="card row" id="sentc"><b>${h.n} students have sent a result</b><span class="subt">1 late</span><span class="sp"></span><span class="lk">See results →</span></div></div>
+    <div><div class="lbl" style="margin-top:0">MESSAGE FOR WHATSAPP <span style="font-weight:400;letter-spacing:0">(as it will look)</span></div>
+      <div class="wamsg" id="wamsg">📝 Greek homework: ${h.t}<br>📅 Due: ${h.due}<br>1. Prepositions · 12 questions<br>2. Vocab Quiz · new in Ch 4 · with endings · 8 s each · 15 questions<br>⏱ About 9 minutes<br>▶ Start here: <u>tmat80.github.io/greek/?h=25GY.4…</u><br>When you finish, tap 📤 Send result and post it here.</div>
+      <span class="btn pri wide" id="copymsg">📋 Copy message</span></div></div></div></div>`}
+
+const GL=[['Words',[['Vocab Quiz','N+V','gvq'],['Gender Blitz','N','ggb']]],['Endings and forms',[['Who’s Doing It?','V'],['Ending Sorter','N'],['Ending Rain','N+V'],['Paradigm Builder','N+V','gpb'],['Parsing Dials','N+V'],['Prepositions','N','gpr']]],['Reading sentences',[['Who Did What to Whom?','N+V'],['Why Is It That?','N+V']]],['Revision',[['Mixed Test','N+V']]]];
+function pgBuild(){return `<div class="bld"><div class="btop"><span class="inp" id="btitle" style="width:260px;color:#aaa">Title, e.g. Ch 4 · prepositions</span>
+    <span class="inp" id="bdue">📅 dd/mm/yyyy</span><div><div class="kick">UP TO CHAPTER</div><div class="chs" id="bchs">${[2,3,4,5,6,7].map(c=>`<span id="ch${c}" class="${c===3?'on':''}">${c}</span>`).join('')}</div></div>
+    <span class="sp"></span><span class="btn">Cancel</span><span class="btn pri dis" id="bsave">Save homework</span></div>
+    <div class="bcols"><div class="glist"><div class="seg"><span class="on">Core set</span><span>All games</span></div>
+      ${GL.map(([g,L])=>`<div class="lbl">${g.toUpperCase()}</div>${L.map(([n,k,id])=>`<div class="gi" ${id?`id="${id}"`:''}><span class="n">${n}</span><span class="k">${k}</span><span class="add" ${id?`id="${id}a"`:''}>+</span></div>`).join('')}`).join('')}</div>
+    <div class="bmid" id="bmid"><div class="empty" style="margin-top:20px">Pick a game on the left to see what it asks, with a real question.</div></div>
+    <div class="bright"><div class="row"><b style="font-size:17px">This homework</b><span class="sp"></span><span class="subt" id="bmins">⏱ about 0 min</span></div>
+      <div id="bparts" style="margin-top:10px"><div class="empty">Pick a game on the left, check it in the middle, then add it. One game makes a single test; up to 4 make parts.</div></div>
+      <p class="subt">Always a test: no hints. Questions differ for each student and each attempt.</p></div></div></div>`}
+const midPrep=`<div class="kick">NOT ADDED YET</div><h2 style="font-size:24px">🧭 Prepositions</h2><p style="margin:6px 0">Finish the phrase with the right case, give the meaning of a phrase, or name the case it needs.</p>
+  <div class="prev" id="bprev"><div class="ph"><b style="font-size:10px">What does this phrase mean?</b><div class="gk" style="font-size:17px;text-align:center;margin:6px 0">ἐκ του οἰκου</div><div style="border:1px solid #ddd;border-radius:6px;padding:3px;margin:3px 0;background:#fff">out of the house</div><div style="border:1px solid #ddd;border-radius:6px;padding:3px;background:#fff">into the house</div></div><div class="subt"><b style="color:var(--ink)">A real question, live</b><br>It changes with the settings below, exactly as students will get it.</div></div>
+  <div class="set"><div class="r"><span>Questions</span><span class="sel2">All three kinds</span></div><div class="r"><span>Pace</span><span class="sel2">No timer</span></div>
+  <div class="r"><span>How many</span><span class="stp">–</span><b id="bn">12</b><span class="stp">+</span></div><div class="note">questions · about 4 min</div></div>
+  <span class="btn pri" id="badd" style="margin-top:12px">＋ Add to homework</span>`;
+const midVocab=`<div class="kick">NOT ADDED YET</div><h2 style="font-size:24px">📚 Vocab Quiz</h2><p style="margin:6px 0">See a Greek word, pick its English meaning.</p>
+  <div class="prev"><div class="ph"><b style="font-size:10px">What does it mean?</b><div class="gk" style="font-size:18px;text-align:center;margin:8px 0">τῳ οἰκῳ</div><div style="border:1px solid #ddd;border-radius:6px;padding:3px;background:#fff">house</div></div><div class="subt"><b style="color:var(--ink)">A real question, live</b><br>“With endings” shows the word in a case form.</div></div>
+  <div class="set"><div class="r"><span>Which words</span><span class="sel2" id="vw">New in Chapter 4</span></div><div class="r"><span>Shown as</span><span class="sel2" id="vs">With endings (λογους…</span></div>
+  <div class="r"><span>Pace</span><span class="sel2" id="vp">Against the clock</span></div><div class="r"><span>Seconds each</span><span class="stp">–</span><b>8</b><span class="stp">+</span></div><div class="note">Running out of time counts as wrong.</div>
+  <div class="r"><span>How many</span><span class="stp">–</span><b>15</b><span class="stp">+</span></div><div class="note">questions · about 3 min</div></div>
+  <span class="btn pri" id="badd2" style="margin-top:10px">＋ Add to homework</span>`;
+
+function cell(m,hl){const v=mv(m);return `<td class="c${hl?' hl':''}">${v==null?(Array.isArray(m)?'<span class="subt">excused</span>':'—'):v+'%'}${v!=null?mi(m):''}</td>`}
+function pgRes(o={}){
+  return `<div class="rs"><div class="rmain" id="rmain"><div class="row"><h2>Results</h2><span class="btn pri" id="wexp">📂 Open WhatsApp export</span><span class="btn" id="pst">📋 Paste messages</span><span class="sp"></span><span class="subt">${o.last||'Last added: 29 Dec · 7 found · 7 new'}</span></div>
+    ${o.msg?`<div class="okbar" id="okb">${o.msg}<span class="sp"></span>${o.undo?'<span class="btn sm" id="undo">Undo</span>':''}</div>`:''}
+    ${o.tray?trayHtml(o.tray):''}
+    <div class="row" style="margin-top:6px"><span class="pill ${o.all?'':'on'}" id="vt">Homework table</span><span class="pill ${o.all?'on':''}" id="va">All results</span><span class="subt">Each cell is the first attempt, or your corrected mark. Hover over an icon for details.</span></div>
+    ${o.all?allHtml():`<table class="tbl" id="rtbl"><tr><th>Student</th>${HW.map(h=>`<th>${h.t}</th>`).join('')}<th>Average</th></tr>
+      ${R.map((r,i)=>{const rr=o.pend&&(i===8||i===9)?[r[0],r[1],r[2],null]:r;return `<tr id="rr${i}"><td class="nm">${rr[0]}</td>${cell(rr[1],o.hl===i+'-1')}${cell(rr[2],o.hl===i+'-2')}${cell(rr[3],o.hl===i+'-3')}<td>${avg(rr)==null?'—':avg(rr)+'%'}</td></tr>`}).join('')}</table>`}
+    <div class="row"><span class="btn pri" id="xl">📋 Copy for Excel / Sheets</span><span class="btn" id="csv">⬇ Download CSV</span></div>
+    <div class="legend" id="leg">🕘 late · ✎ mark corrected or added by you · ×2 number of tries · 📱 sent from another student’s phone · 🌐 browser, not the app · ✗ text changed after the app made it · grey: excused or noted</div></div>
+    <div class="rside" id="rside">${o.side||'<p>Click a mark to see every attempt and correct it: change the mark, excuse a late submission, remove an entry, or add a mark by hand.</p><p>Click a name to keep a note about that student, for example whose phone they use.</p>'}</div></div>`}
+function trayHtml(n){const rows=[
+  ['“Rohan”','Ch 4 · prepositions · 78%','Sent from the phone Rohan Menon usually uses',['Rohan Menon']],
+  ['“priya n”','Ch 4 · prepositions · 92%','Sent from a phone not seen before',['Priya Nair']],
+  ['“Sam K”','Ch 4 · prepositions · 64%','Sent from a phone not seen before',[]]].slice(0,n);
+  return `<div class="tray" id="tray"><b>${rows.length} result${rows.length>1?'s':''} need a name</b><div class="subt">These names don’t exactly match anyone on the class list, so they were not put in the table. Choose who sent each one. Your choice is remembered for that name on that phone.</div>
+    ${rows.map((r,i)=>`<div class="tr" id="tr${i}"><span class="who"><b>${r[0]}</b> · ${r[1]}<br><span class="subt">${r[2]}</span></span>${r[3].map((c,j)=>`<span class="chip ${j?'':'best'}" id="tc${i}${j}">${c}</span>`).join('')}<span class="chip">Someone else… ▾</span><span class="lk" id="nf${i}">Not from this class</span></div>`).join('')}</div>`}
+function allHtml(){const L=[['Sneha Joseph','Ch 4 · prepositions','97%','Sun 4 Jan, 7:12 pm','app · phone 7KDQ ✓'],['Anna Thomas','Ch 4 · prepositions','95%','Sun 4 Jan, 6:40 pm','app · phone CMKY ✓'],['Ben George','Ch 4 · prepositions','71% → 80%','Sat 3 Jan, 9:05 pm','2 tries ✓'],['Nikhil Raj','Ch 4 · prepositions','88%','Sat 3 Jan, 8:51 pm','browser ✓'],['Kevin Samuel','coach report','—','Fri 2 Jan, 10:02 pm','3 weak spots'],['Arun Kumar','Ch 3 · first declension','81%','Thu 18 Dec, 7:30 am','late ✓']];
+  return `<table class="tbl"><tr><th>Student</th><th>What</th><th>Mark</th><th>Sent</th><th>Check</th></tr>${L.map(r=>`<tr>${r.map((c,i)=>`<td class="${i?'':'nm'}">${c}</td>`).join('')}</tr>`).join('')}</table>`}
+const drwKevin=`<div class="drw"><div class="kick">CH 3 · FIRST DECLENSION</div><h3>Kevin Samuel</h3>
+  <div class="att"><b>Attempt 1 · 49% · on time</b>Paradigm Builder · 1st declension: 22/48 · Vocab Quiz: 8/15<br>Wed 17 Dec, 8:16 pm · app · phone K7QX · <span class="g">✓ genuine</span><div class="sl">Slips: genitive / dative endings ×3 · η for α in ἡμερα nouns ×2</div></div>
+  <div class="att"><b>Attempt 2 · 55%</b>Wed 17 Dec, 8:31 pm · app · phone K7QX · <span class="g">✓ genuine</span></div>
+  <div class="att"><b>Attempt 3 · 61%</b>Thu 18 Dec, 6:02 am · app · phone K7QX · <span class="g">✓ genuine</span></div>
+  <div class="att" id="corr"><b>Correct the mark</b><span class="subt">Counts now: 49%</span><div class="fx"><span>New mark</span><span class="inp" id="cm" style="width:90px">&nbsp;</span> %</div><div class="fx"><span>Reason</span><span class="inp" id="cr" style="flex:1">&nbsp;</span></div><span class="btn pri wide" id="csave">Save mark</span></div>
+  <span class="btn wide danger" id="crem">Remove this entry</span><p class="subt">The original result is always kept: corrections show beside it, and Undo brings it back.</p></div>`;
+const drwEmpty=`<div class="drw"><div class="kick">CH 3 · FIRST DECLENSION</div><h3>Leena Abraham</h3>
+  <div class="att"><b>No result received</b><span class="subt">Did the student do it on paper or show you in class? Add the mark yourself.</span>
+  <div class="fx"><span>Mark</span><span class="inp" id="lm" style="width:90px">&nbsp;</span> %</div><div class="fx"><span>Note</span><span class="inp" style="flex:1">on paper</span></div><span class="btn pri wide" id="ladd">Add mark by hand</span></div></div>`;
+
+function pgCls(o={}){const a=R.map(avg).filter(x=>x!=null);
+  return `<div class="pad" style="position:relative"><div class="row"><h2>${B1}</h2><span class="btn sm" id="bsw">Batches ▾</span><span class="sp"></span><span class="btn" id="mng">⚙ Manage batch</span></div>
+    ${o.msg?`<div class="okbar">${o.msg}<span class="sp"></span><span class="btn sm" id="undo2">Undo</span></div>`:''}
+    <div class="tiles" id="tiles"><div class="tile"><div class="k">STUDENTS</div><div class="v">${o.n||14}</div><small>on the class list</small></div><div class="tile"><div class="k">HANDED IN</div><div class="v">79%</div><small>33 of 42 homework results</small></div><div class="tile"><div class="k">ON TIME</div><div class="v">94%</div><small>2 late</small></div><div class="tile"><div class="k">CLASS AVERAGE</div><div class="v" style="color:var(--blue)">81%</div><small>first attempts, your corrections included</small></div><div class="tile" id="nudge"><div class="k">NEEDS A NUDGE</div><div class="v" style="color:var(--terra)">2</div><small>missed a closed homework, or under 60%</small></div></div>
+    <b>Homework in this batch</b><div class="hcs" style="margin:8px 0 12px">${HW.map((h,i)=>`<div class="hc"><div class="row"><b>${h.t}</b><span class="sp"></span><span style="color:${h.st==='OPEN'?'var(--terra)':'var(--muted)'};font-size:11px;font-weight:700">${h.st}</span></div><div class="bar"><i style="width:${Math.round(h.n/14*100)}%"></i></div><span class="subt">${h.n} of 14 handed in · average ${[82,83,89][i]}%</span></div>`).join('')}</div>
+    <div class="card" id="wrong"><div class="row"><b>What the class keeps getting wrong</b><span class="subt">from homework mistakes and coach reports students sent · click one to see who</span></div>
+      <div class="wr"><div class="wc" id="w1"><span class="n">5 students</span><b>Mixing up genitive and dative endings</b><small>Ch 2 · practise with Paradigm Builder</small></div><div class="wc" id="w2"><span class="n">4 students</span><b>ἡμερα-type nouns: η where it should be α</b><small>Ch 3 · practise with Paradigm Builder</small></div><div class="wc" id="w3"><span class="n">3 students</span><b>Mixing up two prepositions</b><small>Ch 4 · practise with Prepositions</small></div></div><div id="fixp"></div></div>
+    <div class="card" style="margin-top:12px"><div class="row"><b>Students</b><span class="pill on">All</span><span class="pill">Needs a nudge (2)</span><span class="pill">Anything missing</span><span class="sp"></span><span class="inp" style="width:170px;color:#aaa">Find a student</span></div>
+    <table class="tbl" style="margin-bottom:0"><tr><th>Name</th><th>Homework</th><th>Done</th><th>Average</th></tr>${R.filter((r,i)=>!o.hide||!o.hide.includes(i)).map((r)=>`<tr id="cs${R.indexOf(r)}" ${o.dim&&!o.dim.includes(R.indexOf(r))?'style="opacity:.35"':''}><td class="nm">${r[0]}</td><td>${r.slice(1).map((m,j)=>{const v=mv(m);const ic=Array.isArray(m)?m[1]:'';return `<span class="mb ${v==null?'m':col(v)} ${ic==='late'?'l':''}">${v==null?'–':v}</span>`}).join('')}</td><td>${r.slice(1).filter(m=>mv(m)!=null).length} / 3</td><td style="color:var(--${col(avg(r))==='r'?'red':col(avg(r))==='g'?'green':'blue'});font-weight:700">${avg(r)}%</td></tr>`).join('')}</table></div></div>
+    ${o.side||''}`}
+const sideKevin=`<div class="side" id="side"><div class="kick">STUDENT</div><h3>Kevin Samuel</h3><span class="subt">Average 54% · 2 of 3 handed in</span>
+  <div class="lbl">WEAK SPOTS</div><div class="ws"><b>Mixing up genitive and dative endings</b>×5 · from homework and his coach report · practise with Paradigm Builder</div><div class="ws"><b>ἡμερα-type nouns: η where it should be α</b>×2 · practise with Paradigm Builder</div>
+  <span class="subt">Last coach report: Fri 2 Jan, 10:02 pm</span>
+  <div class="lbl">NOTE</div><div class="inp" id="knote" style="height:54px">&nbsp;</div><span class="btn pri sm" style="margin-top:6px">Save note</span>
+  <div class="lbl">ALSO SENDS AS</div><div class="row"><span>“kevin s” from phone K7QX</span><span class="sp"></span><span class="lk" style="color:var(--red)">Forget</span></div>
+  <span class="btn wide danger" id="krem" style="margin-top:14px">Remove Kevin Samuel from this batch</span><p class="subt" style="margin:4px 0">Their results stop counting here. Undo brings everything back.</p></div>`;
+const sideManage=`<div class="side" id="side"><div class="row"><h3 style="font-size:20px">Manage ${B1}</h3><span class="sp"></span>✕</div><span class="btn wide" style="margin:10px 0;justify-content:flex-start">✎ Rename batch</span>
+  <p class="subt">One full name per line, as on the register. Students must type the same name in the app.</p><div class="ta" id="clist" style="height:250px;color:var(--ink);font-size:14px;line-height:1.5"></div>
+  <div class="row"><span class="btn pri" style="flex:1" id="csv2">Save list</span><span class="btn" style="flex:1">Cancel</span></div><div class="lbl">CAREFUL</div><div class="row"><span class="btn danger" style="flex:1">Clear results…</span><span class="btn danger" style="flex:1">Delete batch…</span></div></div>`;
+const bMenu=`<div class="menu" id="bmenu" style="left:340px;top:58px"><div class="mi on">✓ ${B1}<small>14 students</small></div><div class="mi" id="bm2">${B2}<small>8 students</small></div><div class="mi">${B3}<small>5 students</small></div>
+  <div style="border-top:1px solid var(--line);margin:6px 0"></div><div class="row" style="padding:4px 6px"><span class="inp" id="bnew" style="flex:1;color:#aaa">New batch name</span><span class="btn sm">Add</span></div></div>`;
+function pgSet(){return `<div class="pad" style="max-width:920px"><h2>Settings</h2><div style="height:12px"></div>
+  <div class="card" id="sMarks"><h3>Marks and colours</h3>
+   <div class="srow"><div class="l">Green from<small>Good marks</small></div><span class="num"><span class="stp">–</span><b>85</b><span class="stp">+</span> %</span></div>
+   <div class="srow"><div class="l">Red below<small>Marks to worry about; blue is in between</small></div><span class="num"><span class="stp">–</span><b>65</b><span class="stp">+</span> %</span></div>
+   <div class="srow" id="sNudge"><div class="l">“Needs a nudge” below<small>Average under this, or a closed homework missed</small></div><span class="num"><span class="stp">–</span><b>60</b><span class="stp">+</span> %</span></div></div>
+  <div class="card" style="margin-top:12px" id="sHw"><h3>Homework</h3>
+   <div class="srow"><div class="l">Warn when homework is longer than<small>A gentle note in New homework; you can still save</small></div><span class="num"><span class="stp">–</span><b>20</b><span class="stp">+</span> min</span></div>
+   <div class="srow"><div class="l">Most parts in one homework</div><span class="num"><span class="stp">–</span><b>4</b><span class="stp">+</span></span></div></div>
+  <div class="card" style="margin-top:12px" id="sCore"><h3>Students’ main games</h3><p class="subt" style="margin:0 0 8px">What students see first in Games. The rest sit under “More games”.</p>
+   <div class="row" style="flex-wrap:wrap;gap:6px">${['Vocab Quiz','Gender Blitz','Who’s Doing It?','Ending Sorter','Ending Rain','Paradigm Builder','Parsing Dials','Prepositions','Tense Spotter','Mixed Test'].map(g=>`<span class="chip">${g}</span>`).join('')}</div>
+   <span class="btn" style="margin-top:10px">📋 Copy the core list for Claude</span></div>
+  <span class="lk" style="display:inline-block;margin-top:12px">Back to the starting settings</span></div>`}
+const bkPop=`<div class="pop" id="bkpop"><div class="row"><b style="font-size:17px">Backup and restore</b><span class="sp"></span>✕</div><p class="subt">Everything in the teacher screen (all batches, homework, results, notes, settings) lives only in this browser. Save a backup now and then, for example to Google Drive.</p>
+  <p style="font-weight:600;color:var(--terra)" id="bkst">Last backup: 9 days ago</p><div class="row"><span class="btn pri" style="flex:1" id="bkdl2">⬇ Download backup</span><span class="btn" style="flex:1" id="bkup">⬆ Restore…</span></div></div>`;
+
+/* ---- phones ---- */
+const phone=(inner,id='ph')=>`<div class="phone" id="${id}"><div class="ps">${inner}</div></div>`;
+const waChat=(bubbles,extra='')=>`<div class="wa"><div class="wah">←<span class="av">BG</span><span>${B1}<br><small style="font-weight:400;opacity:.8">14 students, you</small></span><span class="sp"></span><span id="wdots">⋮</span></div><div class="wab" id="wab">${bubbles}</div><div class="wai"><span>Message</span></div>${extra}</div>`;
+const bubHw=`<div class="bub" id="bhw"><div class="nm">Teacher</div>📝 Greek homework: Ch 4 · prepositions<br>📅 Due: Wed 7 Jan<br>1. Prepositions · 12 questions<br>2. Vocab Quiz · 15 questions<br>⏱ About 9 minutes<br>▶ Start here: <u id="hwlink">tmat80.github.io/greek/?h=25GY.4…</u><br>When you finish, tap 📤 Send result and post it here.</div>`;
+const resText=n=>`<div class="bub ${n==='me'?'me':''}"><div class="nm">${n==='me'?'':n}</div>✅ Homework done: Ch 4 · prepositions<br>Anna Thomas · 90%<br>1. Prepositions 11/12 · 2. Vocab Quiz 13/15<br>app · phone CMKY · Check: H5D-K2T</div>`;
+const hwScreen=`<div class="pt">← 📝 Homework</div><div class="pc"><div class="kick">DUE WED 7 JAN · ABOUT 9 MIN</div><b style="font-size:16px">Ch 4 · prepositions</b><div class="subt" style="margin-top:4px">Playing as <b style="color:var(--ink)">Anna Thomas</b> · <span class="lk">change</span></div></div>
+  <div class="pc" id="hp1"><div class="row"><span style="font-size:20px">🧭</span><div style="flex:1"><b>Part 1 · Prepositions</b><br><span class="subt">12 questions</span></div><span class="btn pri sm" id="hstart">Start</span></div></div>
+  <div class="pc" style="opacity:.6"><div class="row"><span style="font-size:20px">📚</span><div style="flex:1"><b>Part 2 · Vocab Quiz</b><br><span class="subt">15 questions · 8 s each</span></div><span class="subt">after part 1</span></div></div>
+  <p class="subt" style="margin:6px 14px">Always a test: no hints. Your result goes to your teacher only when you send it.</p><div class="lk" style="margin:0 14px">▶ Watch how homework works</div>`;
+const hwQ=`<div class="pt">← 🧭 Prepositions <span class="sp"></span><span class="subt">Q 4 / 12</span></div><div class="pc"><b>What does this phrase mean? Look at the case!</b><div class="gk" style="font-size:26px;text-align:center;margin:14px 0">ἐκ του οἰκου</div></div>
+  <span class="pch" id="qa">out of the house</span><span class="pch" id="qb">into the house</span><span class="pch">in the house</span><span class="pch">from beside the house</span>`;
+const hwFinal=`<div class="pt">📝 Homework</div><div class="pc" style="text-align:center"><div class="kick">HOMEWORK DONE</div><b style="font-size:15px">Ch 4 · prepositions</b><div style="font-size:34px;font-weight:800;color:var(--blue)">90%</div><div class="subt">Prepositions 11/12 · Vocab Quiz 13/15</div>
+  <div class="code"><small>APP · PHONE CMKY</small>Check: H5D-K2T</div></div><span class="pbtn" id="hsend">📤 Send result</span><span class="pbtn gh">📷 Send the picture too</span><span class="pbtn gh" id="hprac">Practise what you missed</span><span class="pbtn gh">↺ Retake</span>`;
+const coachScr=`<div class="pt">← 🧭 My coach</div><div class="pc"><b>Patterns in your mistakes</b><div class="ws" style="margin-top:8px"><b>Mixing up genitive and dative endings</b>×5 · practise with Paradigm Builder</div><div class="ws"><b>ἡμερα-type nouns: η where it should be α</b>×2</div></div>
+  <span class="pbtn" id="csend">📤 Send my coach report to my teacher</span><p class="subt" style="margin:4px 14px">Opens WhatsApp with a short summary. Nothing is sent by itself.</p>`;
+const practHome=`<div class="pt" style="justify-content:space-between">Practise <span class="subt">Ch 2, 3, 4</span></div><div class="pc" style="background:#fbf2df"><b>📝 Ch 4 · prepositions</b><br><span class="subt">Due Wed 7 Jan · 2 parts</span></div><div class="pc"><b>▶ Practise now</b><br><span class="subt">A short mix from your chapters</span></div><div class="pc">🎮 Games · 📚 Study</div>
+  <div style="position:absolute;bottom:58px;left:0;right:0;text-align:center;font-size:11px;color:#b9ab97"><span id="dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#dcd0bd;margin-right:6px;vertical-align:middle"></span>© Greek Paradigm Games</div>`;
+const pwSheet=`<div class="sheetp" id="pws"><b style="font-size:15px">🧑‍🏫 Teacher screen</b><p class="subt" style="margin:4px 0 8px">Homework, results, class and settings. Works best on a computer.</p><div class="kick">PASSWORD</div><div class="inp" id="pw" style="margin:4px 0 8px">&nbsp;</div><span class="pbtn" style="margin:0" id="pwok">Open</span></div>`;
+
+/* ================= pointer helpers ================= */
+function pos(sel){const e=typeof sel==='string'?scr.querySelector(sel):sel;if(!e)return null;const r=e.getBoundingClientRect(),s=scr.getBoundingClientRect();return [(r.left-s.left+r.width/2)/scale,(r.top-s.top+r.height/2)/scale,e]}
+function to(sel){const p=pos(sel);if(!p)return;curEl.style.left=(p[0]-4)+'px';curEl.style.top=(p[1]-2)+'px';curEl.classList.add('on')}
+function click(sel){const p=pos(sel);if(!p)return;curEl.classList.add('down');setTimeout(()=>curEl.classList.remove('down'),150);
+  const r=document.createElement('div');r.className='rip';r.style.left=p[0]+'px';r.style.top=p[1]+'px';scr.appendChild(r);setTimeout(()=>r.remove(),650);p[2].classList.add('press');setTimeout(()=>p[2].classList.remove('press'),160)}
+const off=()=>curEl.classList.remove('on');
+const glow=(sel,on=true)=>{const e=scr.querySelector(sel);if(e)e.classList.toggle('glow',on)};
+const unglow=()=>scr.querySelectorAll('.glow').forEach(e=>e.classList.remove('glow'));
+function show(html,fade=true){view.innerHTML=html;if(fade){view.classList.remove('fade');void view.offsetWidth;view.classList.add('fade')}}
+const H=(sel,html)=>{const e=scr.querySelector(sel);if(e)e.innerHTML=html};
+const A=(sel,html)=>{const e=scr.querySelector(sel);if(e)e.insertAdjacentHTML('beforeend',html)};
+const X=sel=>{const e=scr.querySelector(sel);if(e)e.remove()};
+const scrollTm=y=>{const e=scr.querySelector('.rmain')||scr.querySelector('#tm');if(e)e.scrollTo({top:y,behavior:'smooth'})};
+// move, then click at +0.7 s, then act at +0.85 s
+const ck=(t,sel,fn)=>[[t,()=>to(sel)],[t+.7,()=>click(sel)],...(fn?[[t+.85,fn]]:[])];
+function typing(t0,sel,text,step=.07){const out=[[t0,()=>{const e=scr.querySelector(sel);if(e){e.style.color='var(--ink)';e.classList.add('typing')}}]];
+  for(let i=1;i<=text.length;i++)out.push([t0+i*step,()=>{const e=scr.querySelector(sel);if(e)e.textContent=text.slice(0,i)}]);
+  out.push([t0+text.length*step+.4,()=>{const e=scr.querySelector(sel);if(e)e.classList.remove('typing')}]);return out}
+const C=(t,html)=>[t,()=>cap(html)];
+
+/* ================= the scenes ================= */
+const SC=[
+ {name:'Welcome',dur:13,init(){off();show(`<div class="title"><div class="aw2">ΑΩ</div><h1>The teacher screen</h1><p>A guided tour with a made-up class: homework, results, names, marks and backup.</p>
+   <div class="steps"><div><b>1 · PLAN</b>Batches, class lists and new homework</div><div><b>2 · STUDENTS</b>What they do on their phones</div><div><b>3 · RESULTS</b>Bring them in, match names, check marks</div><div><b>4 · CLASS</b>Who needs help, and with what</div><div><b>5 · SETTINGS</b>Your marks, colours and games</div><div><b>6 · SAFETY</b>Backup, restore and lock</div></div></div>`)},
+  cap:'This tour shows every part of the teacher screen, with a made-up class. Use <b>☰ Scenes</b> to jump to a topic, or <b>Pause</b> at any time.',steps:[]},
+
+ {name:'Opening the teacher screen',dur:22,init(){show(`<div class="duo"><div class="where">ON YOUR PHONE OR COMPUTER</div>${phone(practHome)}<div class="side-note"><div class="big">🔒</div>The teacher screen is hidden from students. It opens from a <b>faint dot</b> at the bottom of the Practise tab, with your password.</div></div>`)},
+  cap:'Open the app, go to <b>Practise</b>, and tap the <b>faint dot</b> just left of the © line at the bottom.',
+  steps:[...ck(3,'#dot',()=>A('.ps',pwSheet)),C(5,'A small panel asks for your <b>password</b>. It is not written anywhere in the app, so students can’t find it.'),
+   [6.5,()=>to('#pw')],[7.2,()=>H('#pw','••••••••')],...ck(9,'#pwok',()=>{show(`<div style="position:absolute;inset:0">${T('hw',pgHw())}</div>`);off()}),
+   C(11,'The teacher screen opens. It works on a phone, but it is much easier on a <b>computer</b>: open the same link in Chrome on your laptop and do the same.'),
+   C(17,'The app remembers that the teacher screen is on, until you <b>lock</b> it again (last scene).')]},
+
+ {name:'Finding your way around',dur:26,init(){show(T('hw',pgHw()))},
+  cap:'Along the left are the three main pages: <b>Homework</b>, <b>Results</b>, and <b>Class and batches</b>.',
+  steps:[[1.5,()=>{to('#r-hw');glow('#r-hw')}],[3,()=>{unglow();to('#r-res');glow('#r-res')}],[4.5,()=>{unglow();to('#r-cls');glow('#r-cls')}],
+   [6.5,()=>{unglow();to('#r-set');glow('#r-set');cap('Lower down: <b>⚙ Settings</b>, <b>💾 Backup and restore</b>, and <b>🔒 Lock</b>.')}],[8,()=>{unglow();glow('#r-bk')}],[9.5,()=>{unglow();glow('#r-lock')}],
+   [12,()=>{unglow();to('.th .sub');glow('.th .sub');cap('The header shows which <b>batch</b> you are working in. Everything you see belongs to that batch.')}],
+   [17,()=>{unglow();to('#help');glow('#help');cap('<b>? Help</b> opens this video again, plus short answers to common questions.')}],
+   [21.5,()=>{unglow();to('#tback');glow('#tback');cap('<b>← Back to the student app</b> takes you to the normal app, for example to try a game yourself.')}]]},
+
+ {name:'Batches',dur:24,init(){show(T('cls',pgCls()))},
+  cap:'A <b>batch</b> is one class. Each batch keeps its own class list, homework and results.',
+  steps:[...ck(2.5,'#bsw',()=>A('#tm .pad',bMenu)),C(4,'<b>Batches ▾</b> lists them. Here there are three: this year’s BTh class, the MTh class and a summer refresher group.'),
+   [9,()=>{to('#bm2');glow('#bm2')}],C(9,'Click a batch to switch to it. Nothing is mixed: the MTh results never appear in the BTh table.'),
+   [14,()=>{unglow();to('#bnew')}],C(14,'To start a new batch, type its name here and press <b>Add</b>. Use one batch per class and per year.'),...typing(15,'#bnew','BTh 2027–28 · Greek 1',.06),
+   [23.2,()=>{X('#bmenu');off()}]]},
+
+ {name:'The class list',dur:24,init(){show(T('cls',pgCls()))},
+  cap:'Each batch has a <b>class list</b>: the full names of the students, as on the register.',
+  steps:[...ck(2,'#mng',()=>A('.t',sideManage)),C(3.5,'<b>⚙ Manage batch</b> opens it. Paste or type one full name per line.'),
+   ...R.slice(0,9).map((r,i)=>[5+i*.5,()=>{const e=scr.querySelector('#clist');if(e)e.innerHTML+=r[0]+'<br>'}]),
+   C(10,'Students must type <b>the same name</b> in the app. When a result arrives with a different spelling, the app asks you who it is (you’ll see this later).'),
+   [16,()=>{to('#csv2');glow('#csv2')}],C(16,'<b>Save list</b>. You can rename the batch here too, or clear its results at the end of a year.'),[19,()=>click('#csv2')],[19.2,()=>{unglow();X('#side');off()}],
+   C(20,'No class list yet? The app then takes the names from the results, and you can turn them into a list later.')]},
+
+ {name:'New homework: choose games',dur:34,init(){show(T('hw',pgBuild()))},
+  cap:'<b>＋ New homework</b> opens the planner. It has three columns: games on the left, the chosen game in the middle, and this homework on the right.',
+  steps:[[4,()=>to('#btitle')],...typing(4.6,'#btitle','Ch 4 · prepositions',.07),C(6,'Give it a <b>title</b> and a <b>due date</b>.'),[6.8,()=>to('#bdue')],[7.6,()=>{click('#bdue');H('#bdue','📅 07/01/2027')}],
+   ...ck(9,'#ch4',()=>{scr.querySelectorAll('#bchs span').forEach(e=>e.classList.toggle('on',e.id==='ch4'))}),C(9.5,'<b>Up to chapter</b> decides which words and forms can appear. Questions never go beyond it.'),
+   [14,()=>{to('.glist .seg');glow('.glist .seg')}],C(14,'The list shows your <b>core set</b> of games. <b>All games</b> shows every one. N = nouns, V = verbs.'),
+   [19,()=>{unglow()}],...ck(19.5,'#gpr',()=>{scr.querySelector('#gpr').classList.add('sel');H('#bmid',midPrep)}),
+   C(20.5,'Click a game to see it in the middle, with a <b>real question, live</b>: exactly what students will get.'),
+   [26,()=>{to('#bprev');glow('#bprev')}],[30,()=>unglow()],C(27,'Every student gets different questions, and a new set on every attempt, so copying answers doesn’t work.')]},
+
+ {name:'New homework: parts and settings',dur:30,init(){show(T('hw',pgBuild()));H('#btitle','Ch 4 · prepositions');scr.querySelector('#btitle').style.color='var(--ink)';H('#bdue','📅 07/01/2027');scr.querySelectorAll('#bchs span').forEach(e=>e.classList.toggle('on',e.id==='ch4'));scr.querySelector('#gpr').classList.add('sel');H('#bmid',midPrep)},
+  cap:'Under the preview are the game’s own <b>settings</b>: which questions, the pace, and how many.',
+  steps:[[2,()=>{to('#bn');glow('#bn')}],C(2,'Each setting shows how long it will take, so you can keep homework short.'),
+   ...ck(6,'#badd',()=>{unglow();H('#bparts',`<div class="pcard"><b>1 · 🧭 Prepositions</b><small>all three kinds · 12 questions · about 4 min</small></div>`);H('#bmins','⏱ about 4 min');scr.querySelector('#gpra').textContent='✓';scr.querySelector('#gpra').classList.add('on');scr.querySelector('#bsave').classList.remove('dis')}),
+   C(7,'<b>＋ Add to homework</b>. It becomes part 1 on the right, and the game gets a green ✓.'),
+   ...ck(11,'#gvq',()=>{scr.querySelector('#gpr').classList.remove('sel');scr.querySelector('#gvq').classList.add('sel');H('#bmid',midVocab)}),
+   C(12,'Add a second game as <b>part 2</b>. Vocab Quiz can show new words only, with endings, and against the clock.'),[15,()=>{to('#vp');glow('#vp')}],
+   ...ck(19,'#badd2',()=>{unglow();A('#bparts',`<div class="pcard"><b>2 · 📚 Vocab Quiz</b><small>new in Ch 4 · with endings · 8 s each · 15 questions · about 3 min</small></div>`);H('#bmins','⏱ about 9 min');scr.querySelector('#gvqa').textContent='✓';scr.querySelector('#gvqa').classList.add('on')}),
+   C(20,'Up to four parts. The total time is at the top right. Homework is <b>always a test</b>: no hints, one mark at the end.'),
+   ...ck(25,'#bsave'),C(25.5,'<b>Save homework</b>. It appears on the Homework page, ready to share.')]},
+
+ {name:'Sharing the homework',dur:30,init(){show(T('hw',pgHw()))},
+  cap:'The homework page shows the parts, how many students have sent a result, and the <b>message for WhatsApp</b>.',
+  steps:[[2,()=>{to('#wamsg');glow('#wamsg')}],C(3,'The message has everything: the title, the due date, the parts, the time, and a <b>short link</b> that opens this homework in the app.'),
+   ...ck(9,'#copymsg',()=>{unglow();H('#copymsg','✓ Copied')}),C(9.5,'<b>📋 Copy message</b>, then paste it into your class WhatsApp group.'),
+   [14,()=>{show(`<div class="duo"><div class="where">IN YOUR CLASS WHATSAPP GROUP</div>${phone(waChat(bubHw))}<div class="side-note"><div class="big">📋 → 💬</div>Paste the message into the group. Students tap the link: the homework opens straight in their app.</div></div>`);off()}],
+   C(14,'Students tap the link in WhatsApp. If it opens in their browser instead, they copy the message and use <b>Me → Paste a homework link</b>.'),
+   [21,()=>show(T('hw',pgHw()))],...ck(22,'#wss',()=>{A('.t',`<div class="paste" id="stu"><div style="display:flex;gap:40px;align-items:center">${phone(hwScreen,'p2')}<div class="card" style="width:300px"><b>What students see</b><p class="subt">This is the real homework screen. You can press Start and play it; nothing is saved and no result is sent.</p><span class="btn pri">Close</span></div></div></div>`)}),
+   C(23,'<b>👁 What students see</b> opens the real homework screen, so you can try it yourself. Nothing is saved.')]},
+
+ {name:'Students: doing the homework',dur:30,init(){off();show(`<div class="duo"><div class="where">ON THE STUDENT’S PHONE</div>${phone(waChat(bubHw),'sp1')}<div class="side-note" id="sn"><div class="big">📲</div>A student taps the link in the group…</div></div>`)},
+  cap:'Now the student’s side. Anna taps the link in the WhatsApp group.',
+  steps:[...ck(2.5,'#hwlink',()=>{H('#sp1 .ps',hwScreen);H('#sn','<div class="big">📝</div>…and the homework opens in the app: the parts, the due date, and her name.')}),
+   C(4,'The homework screen shows the parts and the due date. The first time, it asks for her <b>full name</b>. It goes on every result.'),
+   ...ck(11,'#hstart',()=>{H('#sp1 .ps',hwQ);H('#sn','<div class="big">❓</div>Homework is a test: no hints, a fixed number of questions, and different questions for every student.')}),
+   C(12,'Each part is a short test. Questions move on by themselves; the explanations come at the end.'),
+   ...ck(16,'#qa',()=>{scr.querySelector('#qa').classList.add('ok')}),
+   [19,()=>{H('#sp1 .ps',`<div class="pt">🧭 Prepositions</div><div class="pc" style="text-align:center"><div class="kick">PART 1 DONE</div><div style="font-size:34px;font-weight:800;color:var(--blue)">11 / 12</div></div><span class="pbtn">Start part 2 →</span><span class="pbtn gh">Take a break</span>`);H('#sn','<div class="big">⏸</div>After each part she can go on, or take a break and come back later. The app remembers where she is.')}],
+   C(19,'After each part: <b>Start part 2</b>, or take a break. The front page of her app keeps a card for the homework until it is done.')]},
+
+ {name:'Students: sending the result',dur:32,init(){off();show(`<div class="duo"><div class="where">ON THE STUDENT’S PHONE</div>${phone(hwFinal,'sp2')}<div class="side-note" id="sn"><div class="big">✅</div>When all parts are done, she gets one result for the whole homework.</div></div>`)},
+  cap:'At the end: one mark for the homework, the marks for each part, and a <b>check code</b>.',
+  steps:[[2,()=>{to('.code');glow('.code')}],C(3,'The <b>check code</b> is made from the result itself. If anyone edits the text later, your teacher screen notices and marks it with ✗.'),
+   [10,()=>unglow()],...ck(10.5,'#hsend',()=>{H('#sp2 .ps',waChat(bubHw+resText('me')));H('#sn','<div class="big">📤</div><b>Send result</b> opens WhatsApp with the result as text. She posts it in the class group.')}),
+   C(11.5,'<b>📤 Send result</b> opens WhatsApp with the result as a short text. She posts it in the class group, where you collect it.'),
+   [19,()=>{H('#sp2 .ps',hwFinal);H('#sn','<div class="big">⚠️</div>If she tries to retake or practise before sending, the app first asks: <b>“Send your result first?”</b>')}],
+   C(19,'If she retakes before sending, the unsent result would be replaced, so the app asks her to <b>send it first</b>.'),
+   C(25,'Afterwards she can <b>practise what she missed</b>, or retake it. Your table counts the <b>first attempt</b>; later tries are shown as ×2, ×3.')]},
+
+ {name:'Students: the coach report',dur:20,init(){off();show(`<div class="duo"><div class="where">ON THE STUDENT’S PHONE</div>${phone(coachScr,'sp3')}<div class="side-note" id="sn"><div class="big">🧭</div>The app notices patterns in each student’s mistakes, from all their practice, not just homework.</div></div>`)},
+  cap:'In <b>Me → My coach</b>, students see the patterns in their mistakes, with a game to practise each one.',
+  steps:[...ck(4,'#csend',()=>{H('#sp3 .ps',waChat(bubHw+`<div class="bub me">🧭 Coach report · Kevin Samuel<br>1. genitive / dative endings ×5<br>2. η for α in ἡμερα nouns ×2<br>app · phone K7QX · Check: 7QM-2XD</div>`));H('#sn','<div class="big">📤</div>The <b>coach report</b> goes into the group like a result. Your teacher screen reads it too.')}),
+   C(5,'<b>📤 Send my coach report</b> posts a short summary. When it reaches your teacher screen, it fills the student’s <b>weak spots</b> and the class’s common mistakes.'),
+   C(13,'Ask students to send one now and then, for example before a test. Nothing is ever sent by itself.')]},
+
+ {name:'Results: the WhatsApp export',dur:34,init(){off();show(`<div class="duo"><div class="where">STEP 1 · ON YOUR PHONE</div>${phone(waChat(resText('Anna Thomas')+`<div class="bub"><div class="nm">Sneha Joseph</div>✅ Homework done: Ch 4 · prepositions<br>Sneha Joseph · 97% …</div><div class="bub"><div class="nm">Ben George</div>✅ Homework done: Ch 4 · prepositions<br>Ben George · 80% …</div>`),'wp')}<div class="side-note" id="sn"><div class="big">📦</div>To bring many results in at once, export the chat from WhatsApp.</div></div>`)},
+  cap:'To collect results, export the WhatsApp group. Open the group, tap <b>⋮</b>, then <b>More → Export chat</b>.',
+  steps:[...ck(3,'#wdots',()=>A('#wp .wa',`<div class="wmenu" id="wm"><div>Group info</div><div>Group media</div><div>Search</div><div>Mute notifications</div><div id="wmore">More ›</div></div>`)),
+   ...ck(5,'#wmore',()=>H('#wm','<div>Report</div><div id="wexpc">Export chat</div><div>Clear chat</div><div>Add shortcut</div>')),
+   ...ck(7,'#wexpc',()=>{X('#wm');A('#wp .wa',`<div class="wdlg" id="wd"><div class="d"><b>Export chat</b><p>Attaching media will generate a larger chat archive.</p><div class="b"><span id="wnm">WITHOUT MEDIA</span> &nbsp; INCLUDE MEDIA</div></div></div>`)}),
+   C(8,'Choose <b>Without media</b>. The export is then a small text file.'),
+   ...ck(10,'#wnm',()=>{X('#wd');A('#wp .wa',`<div class="sheetp"><b>Share</b><div class="apps"><div><i>📁</i>Drive</div><div><i>✉️</i>Gmail</div><div><i>💬</i>WhatsApp</div><div><i>⬇</i>Save</div></div></div>`)}),
+   C(11,'Send it to your computer: save it to <b>Google Drive</b>, email it to yourself, or send it to yourself on WhatsApp Web.'),
+   [18,()=>{show(T('res',pgRes()));off()}],C(18,'On the teacher screen, go to <b>Results</b> and press <b>📂 Open WhatsApp export</b>.'),
+   ...ck(20,'#wexp',()=>A('.t',`<div class="file" id="fd"><div class="box"><div class="bar">Open · Downloads</div><div class="it sel">📄 WhatsApp Chat with ${B1}.txt <span class="sp"></span><small>4 Jan</small></div><div class="it">📄 WhatsApp Chat with ${B2}.txt<span class="sp"></span><small>20 Dec</small></div><div class="it">📄 Greek teacher backup 2026-12-26.json<span class="sp"></span><small>26 Dec</small></div></div></div>`)),
+   [23,()=>{X('#fd');show(T('res',pgRes({last:'Last added: 4 Jan · 12 found · 8 new · 1 coach report',msg:'Added 8 new results · 1 coach report · 3 results need a name (below).',tray:3,pend:1})),false)}],
+   C(23.5,'The app finds every result in the chat, skips the ones you already have, and adds the new ones. You can open the same chat again next week: nothing is counted twice.'),
+   [29,()=>{to('#okb');glow('#okb')}],[33,()=>unglow()]]},
+
+ {name:'Results: names that need a match',dur:32,init(){show(T('res',pgRes({tray:3,pend:1,last:'Last added: 4 Jan · 12 found · 8 new · 1 coach report',msg:'Added 8 new results · 1 coach report · 3 results need a name (below).'})))},
+  cap:'Sometimes a student types their name differently. Those results wait in <b>“need a name”</b> instead of going into the table.',
+  steps:[[2,()=>{to('#tr0');glow('#tr0')}],C(3,'“Rohan” came from the phone Rohan Menon usually uses, so the app suggests <b>Rohan Menon</b>. One click puts it in the table.'),
+   ...ck(8,'#tc00',()=>{unglow();X('#tr0');H('#rr9 td:nth-child(4)','78%');H('#rr9 td:nth-child(5)','70%')}),C(9,'The app <b>remembers</b>: next time “Rohan” sends from that phone, it goes straight to Rohan Menon.'),
+   [14,()=>{to('#tr1');glow('#tr1')}],C(14,'“priya n” is from a new phone, but the name is close to <b>Priya Nair</b>. Or use <b>Someone else…</b> to pick any name on the list.'),
+   ...ck(18.5,'#tc10',()=>{unglow();X('#tr1');H('#rr8 td:nth-child(4)','92%');H('#rr8 td:nth-child(5)','84%')}),
+   [21,()=>{to('#tr2');glow('#tr2')}],C(21,'“Sam K” isn’t in this class, perhaps a friend in another batch. <b>Not from this class</b> sets it aside.'),
+   ...ck(25.5,'#nf2',()=>{unglow();X('#tray');H('#okb','Ignored “Sam K”.<span class="sp"></span><span class="btn sm">Undo</span>')}),C(26,'Ignoring has an <b>Undo</b>. A wrong match can be sent back to “need a name” from that mark’s panel. Nothing is ever deleted.')]},
+
+ {name:'Results: pasting a few messages',dur:18,init(){show(T('res',pgRes()))},
+  cap:'For just one or two results, there’s a quicker way: <b>📋 Paste messages</b>.',
+  steps:[...ck(2,'#pst',()=>A('.t',`<div class="paste" id="pb"><div class="box"><b style="font-size:17px">Paste results</b><p class="subt" style="margin:4px 0">Copy one or more result messages from WhatsApp (long-press → Copy) and paste them here.</p><div class="ta" id="pta"></div><div class="row"><span class="btn pri" id="padd">Add results</span><span class="btn">Cancel</span></div></div></div>`)),
+   [4.5,()=>{const e=scr.querySelector('#pta');if(e)e.textContent='[04/01, 7:12 pm] Sneha Joseph: ✅ Homework done: Ch 4 · prepositions\nSneha Joseph · 97%\n1. Prepositions 12/12 · 2. Vocab Quiz 14/15\napp · phone 7KDQ · Check: Q2B-6RT\n\n[04/01, 7:40 pm] Tom Kurian: ✅ Homework done: Ch 4 · prepositions\nTom Kurian · 68% …'}],
+   C(5,'In WhatsApp, long-press a result, <b>Copy</b>, and paste it in. Several at once is fine.'),
+   ...ck(11,'#padd',()=>{X('#pb');show(T('res',pgRes({msg:'Added 2 new results.'})),false)}),C(12,'They go straight into the table, checked in exactly the same way.')]},
+
+ {name:'Results: the homework table',dur:30,init(){show(T('res',pgRes()))},
+  cap:'The <b>homework table</b>: one row per student, one column per homework, and their average.',
+  steps:[[2.5,()=>{to('#rtbl');glow('#rtbl')}],C(3,'Each cell is the student’s <b>first attempt</b>, or the mark you corrected. “—” means nothing has arrived.'),[7,()=>unglow()],
+   [8,()=>{to('#leg');glow('#leg')}],C(8,'Small icons explain the rest: 🕘 late, ×2 tries, ✎ corrected by you, 🌐 sent from a browser, 📱 sent from another student’s phone, ✗ text changed.'),[15,()=>unglow()],
+   [16,()=>{const c=scr.querySelector('#rr1 td:nth-child(3)');to(c);c.classList.add('glow')}],C(16,'For example: Arun sent Chapter 3 late (🕘), and Kevin took three tries (×3).'),[19,()=>{unglow();const c=scr.querySelector('#rr5 td:nth-child(3)');to(c);c.classList.add('glow')}],
+   ...ck(23,'#va',()=>{unglow();show(T('res',pgRes({all:true})),false)}),C(23.5,'<b>All results</b> lists everything that arrived, newest first, including retakes and coach reports.')]},
+
+ {name:'Results: checking and correcting a mark',dur:32,init(){show(T('res',pgRes()))},
+  cap:'Click any mark to see <b>every attempt</b> behind it.',
+  steps:[...ck(2,'#rr5 td:nth-child(3)',()=>{show(T('res',pgRes({hl:'5-2',side:drwKevin})),false)}),
+   C(3,'Kevin’s Chapter 3 homework: three attempts. Each shows the marks per part, when and from which phone it was sent, and <b>✓ genuine</b> when the check code matches.'),
+   [9,()=>{to('.att .sl');glow('.att .sl')}],C(9,'It also shows his <b>slips</b>: the kinds of mistakes he made.'),[13,()=>unglow()],
+   [14,()=>to('#cm')],C(14,'To change the mark, for example after he redid it on paper in class: type the new mark and a reason, then <b>Save mark</b>.'),
+   ...typing(14.8,'#cm','65',.2),[15.8,()=>to('#cr')],...typing(16.2,'#cr','redid the table on paper, 5 Jan',.05),...ck(19,'#csave',()=>{H('#rr5 td:nth-child(3)','65%<span class="ic">✎</span>');H('#rr5 td:nth-child(5)','62%');H('#corr','<b>Corrected: 65%</b><span class="subt">redid the table on paper, 5 Jan · the original 49% is kept</span> <span class="lk">Undo</span>')}),
+   C(20,'The table now shows 65% with ✎. The original result is kept, and <b>Undo</b> brings it back.'),
+   [25,()=>{to('#crem');glow('#crem')}],C(25,'<b>Remove this entry</b> takes a stray result out of the marks, for example a test run. It can be brought back too.'),[30,()=>unglow()]]},
+
+ {name:'Results: work on paper, and exporting marks',dur:24,init(){show(T('res',pgRes()))},
+  cap:'Click an <b>empty</b> cell to add a mark yourself, for work done on paper or shown to you in class.',
+  steps:[...ck(2,'#rr6 td:nth-child(3)',()=>show(T('res',pgRes({hl:'6-2',side:drwEmpty})),false)),[4,()=>to('#lm')],...typing(4.6,'#lm','78',.2),
+   ...ck(6.5,'#ladd',()=>{H('#rr6 td:nth-child(3)','78%<span class="ic">✎</span>');H('#rr6 td:nth-child(5)','80%');H('#rside','<div class="drw"><div class="kick">CH 3 · FIRST DECLENSION</div><h3>Leena Abraham</h3><div class="att"><b>Added by hand: 78%</b><span class="subt">on paper</span><br><span class="lk">Remove this mark</span></div></div>')}),
+   C(7.5,'Leena’s paper mark now counts like any other. A late result can be <b>excused</b> in its mark panel too.'),
+   [13,()=>{to('#xl');glow('#xl')}],C(13,'To put marks in your own records: <b>📋 Copy for Excel / Sheets</b> and paste, or <b>⬇ Download CSV</b>.'),[19,()=>{unglow();glow('#csv')}],[23,()=>unglow()]]},
+
+ {name:'The class page',dur:28,init(){show(T('cls',pgCls()))},
+  cap:'<b>Class and batches</b> gives the whole picture of one batch.',
+  steps:[[2,()=>{to('#tiles');glow('#tiles')}],C(2.5,'Five numbers: students, how much was handed in, how much on time, the class average, and how many <b>need a nudge</b>.'),[8,()=>unglow()],
+   [8.5,()=>{to('#nudge');glow('#nudge')}],C(8.5,'<b>Needs a nudge</b>: students who missed a closed homework or whose average is under 60%. You set both in Settings.'),[13,()=>unglow()],
+   [14,()=>{to('.hcs');glow('.hcs')}],C(14,'Each homework has a card with how many handed it in and the average. Click one to open it.'),[18,()=>unglow()],
+   [19,()=>{scrollTm(330);}],[19.5,()=>to('#cs5')],C(19.5,'At the bottom, every student with a box per homework: green from 85%, blue in between, red below 65%. Dashed means not handed in; an orange edge means late.')]},
+
+ {name:'What the class keeps getting wrong',dur:26,init(){show(T('cls',pgCls()))},
+  cap:'<b>What the class keeps getting wrong</b> collects the kinds of mistakes from homework and coach reports.',
+  steps:[[2,()=>{to('#wrong');glow('#wrong')}],C(2.5,'The most common first, with how many students make each one and the game to practise it.'),[7,()=>unglow()],
+   ...ck(7.5,'#w1',()=>{scr.querySelector('#w1').classList.add('on');H('#fixp',`<div class="fixp"><b>Mixing up genitive and dative endings</b><div class="row" style="gap:18px;margin:4px 0"><span class="bad">✗ <span class="gk">τῳ λογου · της ἀρχῃ</span></span><span class="good">✓ <span class="gk">τῳ λογῳ (dative) · της ἀρχης (genitive)</span></span></div>Genitive = “of”: -ου, -ων, -ης / -ας. Dative = “to, for”: -ῳ, -οις, -ῃ / -ᾳ, -αις. The dative has the little ι.</div>`)}),
+   C(8.5,'Click one to see the mistake with its <b>fix</b>: the wrong form, the right form and the rule. It’s ready for reteaching in class.'),
+   [15,()=>{scrollTm(300)}],C(15,'The student list below now shows only those students, so you know who to help.'),
+   [16,()=>{show(T('cls',pgCls({hide:[0,3,4,6,7,8,10,11,13]})),false);scr.querySelector('#w1').classList.add('on');H('#fixp',`<div class="fixp"><b>Mixing up genitive and dative endings</b> · 5 students</div>`);scrollTm(330)}],
+   C(21,'Click it again to see everyone. Paradigm Builder and the preposition questions record exactly which kind of mistake was made.')]},
+
+ {name:'One student',dur:28,init(){show(T('cls',pgCls()));setTimeout(()=>scrollTm(330),50)},
+  cap:'Click a student’s name to open their <b>panel</b>.',
+  steps:[...ck(2,'#cs5',()=>A('.t',sideKevin)),C(3,'Kevin’s panel: his average, his <b>weak spots</b> (from homework and his coach report), and when he last sent a coach report.'),
+   [9,()=>to('#knote')],...typing(9.5,'#knote','uses his brother’s phone sometimes',.05),C(9.5,'A private <b>note</b>, only for you.'),
+   [14,()=>{to('#side .row');glow('#side .row')}],C(14,'<b>Also sends as</b>: the other names he has used, remembered from “need a name”. Forget one if it was a mistake.'),[19,()=>unglow()],
+   [20,()=>{to('#krem');glow('#krem')}],C(20,'<b>Remove from this batch</b>, if a student leaves or joined the wrong class. Their results are set aside, and <b>Undo</b> brings everything back.'),[27,()=>unglow()]]},
+
+ {name:'Settings',dur:26,init(){show(T('set',pgSet()))},
+  cap:'<b>⚙ Settings</b> holds your own choices for the teacher screen.',
+  steps:[[2,()=>{to('#sMarks');glow('#sMarks')}],C(2.5,'<b>Marks and colours</b>: where green starts, where red starts, and when a student <b>needs a nudge</b>.'),[8,()=>unglow()],
+   [8.5,()=>{to('#sHw');glow('#sHw')}],C(8.5,'<b>Homework</b>: a gentle warning when a homework gets long, and the most parts allowed.'),[13,()=>unglow()],
+   [13.5,()=>{to('#sCore');glow('#sCore')}],C(13.5,'<b>Students’ main games</b>: what students see first in Games; the rest sit under “More games”. Keeps the app simple for them.'),
+   [19.5,()=>scrollTm(380)],[20.5,()=>{unglow();const b=[...scr.querySelectorAll('#sCore .btn')][0];to(b);b.classList.add('glow')}],C(20,'<b>📋 Copy the core list for Claude</b> copies that list, so you can ask for changes to it.'),[25.5,()=>unglow()]]},
+
+ {name:'Backup, restore and lock',dur:30,init(){show(T('hw',pgHw(),{bk:true}))},
+  cap:'Everything in the teacher screen lives <b>only in this browser</b>. If the browser’s data is cleared, it is gone, unless you have a backup.',
+  steps:[[3,()=>{to('#bkw');glow('#bkw')}],C(3.5,'After a week without a backup, the header reminds you. <b>⬇ Download backup</b> saves one small file.'),[9,()=>unglow()],
+   ...ck(9.5,'#r-bk',()=>A('.t',bkPop)),C(10.5,'The <b>💾</b> button does the same, any time. Keep the file safe, for example in Google Drive.'),
+   ...ck(14,'#bkdl2',()=>{H('#bkst','Backup saved today ✓');scr.querySelector('#bkst').style.color='var(--green)';X('#bkw')}),
+   [17,()=>{to('#bkup');glow('#bkup')}],C(17,'<b>⬆ Restore…</b> loads a backup file, for example on a new computer. It replaces what is there now.'),[21,()=>{unglow();X('#bkpop')}],
+   [22,()=>{to('#r-lock');glow('#r-lock')}],C(22,'<b>🔒 Lock</b> turns the teacher screen off on this device. Lock it before you hand the phone or laptop to anyone. Your password opens it again.'),[29,()=>unglow()]]},
+
+ {name:'A weekly routine',dur:20,init(){off();show(`<div class="title"><h1 style="font-size:40px">A weekly routine</h1>
+   <div class="steps"><div><b>1 · MAKE</b>＋ New homework: pick 1–2 games, set the chapter and due date</div><div><b>2 · SHARE</b>📋 Copy message → paste into the class group</div><div><b>3 · COLLECT</b>Export the chat → 📂 Open WhatsApp export</div><div><b>4 · MATCH</b>Sort out “need a name”, check odd marks</div><div><b>5 · TEACH</b>Class page: what the class keeps getting wrong</div><div><b>6 · SAVE</b>💾 Download a backup</div></div>
+   <p style="margin-top:18px">This video is always under <b>? Help</b> in the teacher screen.</p></div>`)},
+  cap:'That’s the whole cycle. You’ll find this video again, with quick answers, under <b>? Help</b> in the teacher screen.',steps:[]}
+];
+
+/* ================= player ================= */
+const SPEED=1;
+const cap=html=>{$('#capbar').innerHTML=`<span class="n">${cur+1} · ${SC[cur].name}</span>${html}`};
+const TOTAL=SC.reduce((a,x)=>a+x.dur,0);
+let cur=0,t=0,ran=0,playing=true,last=performance.now();
+const bar=$('#bar');bar.innerHTML=SC.map((s,i)=>`<button data-i="${i}" title="${i+1} · ${s.name}" aria-label="${s.name}"><i></i></button>`).join('');
+$('#sclist').innerHTML=SC.map((s,i)=>`<button data-i="${i}"><i>${i+1}</i>${s.name}</button>`).join('');
+const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+function go(i){cur=Math.max(0,Math.min(SC.length-1,i));t=0;ran=0;scr.querySelectorAll('.fin,.rip').forEach(e=>e.remove());off();SC[cur].init();cap(SC[cur].cap);
+  $('#count').textContent=`${cur+1} / ${SC.length}`;$('#scname').textContent='· '+SC[cur].name;
+  $('#sclist').querySelectorAll('button').forEach((b,j)=>b.classList.toggle('cur',j===cur));paint()}
+function paint(){bar.querySelectorAll('i').forEach((e,i)=>e.style.width=(i<cur?100:i>cur?0:Math.min(100,100*t/SC[cur].dur))+'%');
+  const done=SC.slice(0,cur).reduce((a,x)=>a+x.dur,0)+t;$('#left').textContent=fmt(Math.max(0,TOTAL-done)/SPEED)+' left'}
+function setPlay(p){playing=p;$('#play').textContent=p?'❚❚ Pause':'▶ Play';last=performance.now()}
+function endShow(){setPlay(false);scr.insertAdjacentHTML('beforeend',`<div class="fin"><div>End of the guide</div><button id="again">↺ Watch again</button></div>`);$('#again').onclick=()=>{go(0);setPlay(true)}}
+function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(playing){t+=dt*SPEED;const st=SC[cur].steps;while(ran<st.length&&st[ran][0]<=t){try{st[ran][1]()}catch(e){console.error(e)}ran++}
+    if(t>=SC[cur].dur){if(cur<SC.length-1)go(cur+1);else endShow()}paint()}
+  requestAnimationFrame(frame)}
+// steps must run in time order
+SC.forEach(s=>s.steps.sort((a,b)=>a[0]-b[0]));
+bar.onclick=e=>{const b=e.target.closest('button');if(b){go(+b.dataset.i);setPlay(true)}};
+$('#sclist').onclick=e=>{const b=e.target.closest('button');if(b){go(+b.dataset.i);setPlay(true);$('#sclist').classList.remove('on')}};
+$('#scbtn').onclick=e=>{e.stopPropagation();$('#sclist').classList.toggle('on')};
+document.addEventListener('click',e=>{if(!e.target.closest('#sclist'))$('#sclist').classList.remove('on')});
+$('#prev').onclick=()=>{go(cur-1);setPlay(true)};$('#next').onclick=()=>{go(cur+1);setPlay(true)};
+$('#play').onclick=()=>{if(scr.querySelector('.fin')){go(0);setPlay(true)}else setPlay(!playing)};
+addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();$('#play').click()}else if(e.key==='ArrowRight')$('#next').click();else if(e.key==='ArrowLeft')$('#prev').click()});
+function fit(){const st=$('#stage'),w=st.clientWidth-16,h=st.clientHeight-12;scale=Math.max(.2,Math.min(w/1280,h/720));scr.style.transform=`translate(-50%,-50%) scale(${scale})`}
+new ResizeObserver(fit).observe($('#stage'));fit();
+const q=new URLSearchParams(location.search);go(Math.max(0,(+q.get('s')||1)-1));if(q.has('paused'))setPlay(false);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

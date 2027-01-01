@@ -758,6 +758,11 @@ body.demo .tabbar{display:none!important}
 .t3box select{flex:1;min-width:0;max-width:250px}
 
 .t3bkwarn{display:flex;align-items:center;gap:10px;margin-left:18px;padding:5px 6px 5px 12px;border-radius:10px;background:#fbeee6;border:1px solid #e8c3ad;color:var(--terra);font-weight:600;font-size:.92rem}.t3bkwarn .btn{min-height:0;padding:6px 12px;font-size:.88rem}.t3bkwarn .link{font-size:.88rem}
+
+.t3help{position:fixed;right:16px;left:auto;top:58px;bottom:auto;width:400px;max-height:calc(100vh - 80px);overflow:auto}
+.t3hq{border-top:1px solid var(--line);padding:8px 2px}.t3hq summary{cursor:pointer;font-weight:600}.t3hq p{margin:6px 0 4px;font-size:.92rem;line-height:1.45}.t3hq .link{font-size:.88rem}
+.t3vov{z-index:60}.t3vbox{width:min(94vw,1500px);height:min(92vh,980px);background:#fffdf8;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.t3vbox iframe{flex:1;border:0;width:100%;background:#1e1914}
 </style>
 </head>
 <body>
@@ -5472,7 +5477,8 @@ function tRender(){
   app.innerHTML=`<div class="t3" id="t3">
     <header class="t3h"><span class="t3logo">ΑΩ</span><b>Teacher screen</b><span class="t3sub">· ${esc(B.name)}</span>
       ${(bd===null||bd>7)&&!TU.bkLater&&tHasData(T)?`<span class="t3bkwarn">💾 ${bd===null?'No backup yet':`No backup for ${bd} days`}<button class="btn primary" data-a="tbkdl">⬇ Download backup</button><button class="link" data-a="tbklater">Later</button></span>`:''}
-      <button class="t3btn" data-a="tback" style="margin-left:auto">← Back to the student app</button></header>
+      <button class="t3btn" data-a="thelp" style="margin-left:auto" aria-expanded="${TU.help?'true':'false'}">? Help</button>
+      <button class="t3btn" data-a="tback">← Back to the student app</button></header>
     <div class="t3b">
       <nav class="t3rail" aria-label="Teacher sections">${rail}
         <button class="${sec==='set'?'on':''}" data-a="tsec" data-s="set" aria-label="Settings" data-tip="Settings" style="margin-top:auto">${TI.set}</button>
@@ -5484,6 +5490,9 @@ function tRender(){
       <p class="sub">Everything in the teacher screen (all batches, homework, results, notes, settings) lives only in this browser. Save a backup now and then, for example to Google Drive.</p>
       <p style="font-weight:600;color:${bd===null||bd>7?'var(--terra)':'var(--green)'}">${bd===null?'No backup yet.':bd===0?'Backup saved today ✓':`Last backup: ${bd} day${bd>1?'s':''} ago`}</p>
       <div class="t3row"><button class="btn primary" data-a="tbkdl" style="flex:1">⬇ Download backup</button><label class="btn" style="flex:1;text-align:center">⬆ Restore…<input type="file" data-c="tbkup" accept=".json,application/json" hidden></label></div></div>`:''}
+    ${TU.help?tHelpHtml():''}
+    ${TU.vid!=null?`<div class="t3ov t3vov"><div class="t3vbox"><div class="t3row" style="padding:8px 12px"><b style="flex:1">▶ Teacher screen guide</b><a class="t3btn" href="teacher-guide.html${TU.vid>1?'?s='+TU.vid:''}" target="_blank" rel="noopener">Open in a new tab ↗</a><button class="btn primary" data-a="tvidx">✕ Close</button></div>
+      <iframe title="Teacher screen guide video" src="teacher-guide.html${TU.vid>1?'?s='+TU.vid:''}" allow="fullscreen"></iframe></div></div>`:''}
     ${TU.student?`<div class="t3ov" data-a="tstudentx"><div class="t3phone" onclick="event.stopPropagation()"><iframe title="What students see" src="${esc(TU.student)}"></iframe></div>
       <div class="t3ovside" onclick="event.stopPropagation()"><b>What students see</b><p>This is the real homework screen. You can press Start and play it; nothing is saved and no result is sent.</p><button class="btn primary" data-a="tstudentx">Close</button></div></div>`:''}
   </div>`;
@@ -5905,6 +5914,24 @@ TA.cremove=el=>{const B=tBatch(),n=el.dataset.n,prevS=B.students.slice(),prevI=B
 function tHasData(T){return Object.values(T.batches||{}).some(b=>(b.results||[]).length||(b.hw||[]).length||(b.students||[]).length)}
 TA.tbklater=()=>{TU.bkLater=true;tRender()};
 
+/* ---- ? Help: the guide video and quick answers ---- */
+const T_HELP=[
+ ['Make and share homework','<b>Homework → ＋ New homework</b>: pick a game, check it in the middle, <b>Add to homework</b>, then <b>Save homework</b>. On its page, <b>📋 Copy message</b> and paste it into your class WhatsApp group.',6],
+ ['Bring results in','In WhatsApp, open the group → <b>⋮ → More → Export chat → Without media</b>, and send the file to this computer. Then <b>Results → 📂 Open WhatsApp export</b>. For one or two results: <b>📋 Paste messages</b>.',12],
+ ['A name doesn’t match','Results in <b>“need a name”</b> wait for you: click the right student (the app remembers it), or <b>Not from this class</b>.',13],
+ ['Correct, remove or add a mark','<b>Results</b> → click the mark → <b>Correct the mark</b> or <b>Remove this entry</b>. Click an empty box to add a mark by hand, for work on paper.',16],
+ ['Add or remove students','<b>Class → ⚙ Manage batch → 👥 Edit the class list</b>: one full name per line. To remove one student: click their name → <b>Remove … from this batch</b>.',5],
+ ['A new class or year','<b>Class → Batches ▾</b>: type the new batch name and press <b>Add</b>. Each batch keeps its own list, homework and results.',4],
+ ['See who needs help','<b>Class</b>: <b>Needs a nudge</b>, and <b>What the class keeps getting wrong</b> (click one to see the fix and the students).',19],
+ ['Keep everything safe','Everything lives only in this browser. <b>💾 Download backup</b> every week (the header reminds you), and <b>🔒 Lock</b> before you lend this device.',22]];
+function tHelpHtml(){return `<div class="t3pop t3help" role="dialog" aria-label="Help"><div class="t3row"><b style="flex:1;font-size:1.05rem">Help</b><button class="t3x" data-a="thelp" aria-label="Close">✕</button></div>
+  <button class="btn primary wide" data-a="tvid" data-s="1" style="margin:6px 0 4px">▶ Watch the teacher screen guide (10 min)</button>
+  <p class="sub" style="margin:0 0 8px">A video tour with a made-up class. Use ☰ Scenes in the video to jump to a topic.</p>
+  ${T_HELP.map(([q,a,s])=>`<details class="t3hq"><summary>${q}</summary><p>${a}</p><button class="link" data-a="tvid" data-s="${s}">▶ Show me in the video</button></details>`).join('')}</div>`}
+TA.thelp=()=>{TU.help=!TU.help;TU.bk=false;tRender()};
+TA.tvid=el=>{TU.vid=+el.dataset.s||1;TU.help=false;tRender()};
+TA.tvidx=()=>{TU.vid=null;tRender()};
+
 /* ================= VIDEOS (setup guide + app tour) =================
    Each video is a self-contained page (made from explainer/setup.html and explainer/how-to-use.html),
    shown in a full-screen frame so its styles can't touch the app. The text is filled in at build time. */
@@ -5948,6 +5975,8 @@ function onBack(){
   if(m){m.click();if(document.body.contains(m))m.remove();return}
   // 2. the teacher screen
   if(ST.tab==='teacher'&&document.body.classList.contains('tview')){
+    if(typeof TU!=='undefined'&&TU.vid!=null){TA.tvidx();return}
+    if(typeof TU!=='undefined'&&TU.help){TA.thelp();return}
     if(typeof TU!=='undefined'&&TU.side){TA.cclose();return}
     if(typeof TU!=='undefined'&&TU.rsel){TA.rclose();return}
     TA.tback();return}
