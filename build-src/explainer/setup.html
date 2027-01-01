@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setting up the app</title>
+<meta name="claude:search" content="An animated setup guide for a Biblical Greek practice app, shown on a phone mock-up. A pointer shows how to install the app from Chrome on Android and from Safari on iPhone, open it from the home-screen icon, enter your name for test score cards, and choose the chapters studied so far.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gentium+Book+Plus:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4eee2;--card:#fffdf8;--ink:#2a2118;--muted:#7a6a58;--line:#e3d7c3;--blue:#1d4e7a;--blue2:#e2ebf5;--terra:#b0502a;--green:#2e7d4f;--green2:#e1f1e7;--red:#b23a3a;--red2:#f8e2df;--gold:#c08a1e;--btn:#1d4e7a;--soft:#fff8e8;--softblue:#eef3fa;--softgreen:#eef5ec;--track:#e7e1d6;--frame:#2a2118}
+:root[data-theme=dark]{--bg:#15120e;--card:#211c16;--ink:#f0e7d9;--muted:#ab9c8c;--line:#3d342a;--blue:#86b8e8;--blue2:#1f3247;--terra:#e8946c;--green:#72c898;--green2:#1b3426;--red:#f08585;--red2:#3f2323;--gold:#e3b456;--btn:#2f6ea6;--soft:#2e271f;--softblue:#1c2b3c;--softgreen:#1c2f22;--track:#3a3229;--frame:#000;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15120e;--card:#211c16;--ink:#f0e7d9;--muted:#ab9c8c;--line:#3d342a;--blue:#86b8e8;--blue2:#1f3247;--terra:#e8946c;--green:#72c898;--green2:#1b3426;--red:#f08585;--red2:#3f2323;--gold:#e3b456;--btn:#2f6ea6;--soft:#2e271f;--softblue:#1c2b3c;--softgreen:#1c2f22;--track:#3a3229;--frame:#000;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.gk{font-family:"Gentium Book Plus","Gentium Plus","Noto Serif","Times New Roman",serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* the app icon: cream square, serif ΑΩ, small red line (matches the home-screen icon) */
+.aw{background:#f4eee2!important;color:#1d1a16!important;font-family:"Liberation Serif","Times New Roman",Georgia,serif!important;font-weight:700;font-style:normal;letter-spacing:-.03em;
+  text-shadow:.04em .06em .06em rgba(0,0,0,.25);position:relative;padding-bottom:.18em;box-sizing:border-box;border:1px solid rgba(0,0,0,.08)}
+.aw::after{content:'';position:absolute;left:50%;bottom:21%;width:32%;height:4.5%;min-height:2px;transform:translateX(-50%);border-radius:9px;background:#b0502a}
+.icon.aw{box-shadow:0 10px 24px rgba(0,0,0,.18)}
+</style>
+</head>
+<body>
+
+<style>
+#wrap{height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:10px 14px 12px}
+#head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#head h1{font-size:1.15rem;margin:0}
+#head span{color:var(--muted);font-size:.85rem}
+.embed #head{padding-right:46px}
+#stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:8px 0}
+#phone{width:372px;height:760px;flex:none;border-radius:44px;background:var(--frame);padding:8px;box-shadow:0 18px 40px rgba(0,0,0,.22);transform-origin:center center;position:relative}
+#scr{position:absolute;inset:8px;border-radius:36px;overflow:hidden;background:var(--bg)}
+#view{position:absolute;inset:0;padding:30px 14px 80px;overflow:hidden}
+#view.fade{animation:fadein .35s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#notch{position:absolute;top:8px;left:50%;width:90px;height:22px;margin-left:-45px;border-radius:12px;background:var(--frame);z-index:9}
+#finger{position:absolute;left:0;top:0;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:rgba(40,40,40,.28);border:2.5px solid rgba(255,255,255,.95);box-shadow:0 3px 12px rgba(0,0,0,.3);z-index:20;opacity:0;transition:left .7s cubic-bezier(.45,.05,.3,1),top .7s cubic-bezier(.45,.05,.3,1),opacity .3s,transform .15s;pointer-events:none}
+#finger.on{opacity:1}#finger.down{transform:scale(.78)}
+.ripple{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:3px solid var(--blue);z-index:19;pointer-events:none;animation:rip .55s ease-out forwards}
+@keyframes rip{from{transform:scale(.5);opacity:.9}to{transform:scale(3.4);opacity:0}}
+.press{transform:scale(.96);transition:transform .12s}
+.glow{box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(192,138,30,.45)!important;transition:box-shadow .3s}
+
+#cap{min-height:5.4em;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px 14px;font-size:1rem}
+#cap b{color:var(--blue)}
+#cap .n{display:block;font-size:.78rem;color:var(--muted);margin-bottom:2px}
+#bar{display:flex;gap:4px;margin:10px 0 8px}
+#bar button{flex:1;height:22px;min-height:0;padding:0;border:0;background:none;cursor:pointer;position:relative}
+#bar button::before{content:"";position:absolute;left:0;right:0;top:9px;height:5px;border-radius:3px;background:var(--track)}
+#bar i{position:absolute;left:0;top:9px;height:5px;border-radius:3px;background:var(--blue);width:0}
+#ctl{display:flex;gap:8px}
+#ctl button{flex:1;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+#ctl #play{flex:1.6;background:var(--btn);border-color:var(--btn);color:#fff}
+#ctl button:focus-visible,#bar button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+<div id="wrap">
+  <div id="head"><h1>Setting up the app</h1><span id="count">1 / 9</span></div>
+  <div id="stage"><div id="phone"><div id="scr"><div id="notch"></div><div id="view"></div><div id="finger"></div></div></div></div>
+  <div id="cap" aria-live="polite"></div>
+  <div id="bar"></div>
+  <div id="ctl"><button id="prev" aria-label="Previous scene">◀ Back</button><button id="play">❚❚ Pause</button><button id="next" aria-label="Next scene">Next ▶</button></div>
+</div>
+
+<!-- App look (copied from the app's own styles, simplified) -->
+<style>
+#view button{font:inherit;color:var(--ink);border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:8px 10px;min-height:44px;cursor:default}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px}
+.top small{display:block;font-size:.66rem;letter-spacing:.08em;color:var(--terra);font-weight:700}
+.top h2{margin:0;font-size:1.25rem;line-height:1.15}
+.top .r{display:flex;gap:6px;align-items:center}
+.chip{border-radius:999px!important;min-height:36px!important;padding:5px 12px!important;font-size:.85rem;font-weight:600;white-space:nowrap}
+.q{width:30px;height:30px;border-radius:50%;border:2px solid var(--blue);color:var(--blue);display:grid;place-items:center;font-weight:700;font-size:.9rem;flex:none}
+.pnow{display:block;width:100%;text-align:left;background:var(--btn)!important;border-color:var(--btn)!important;color:#fff!important;border-radius:16px!important;padding:16px!important}
+.pnow b{display:block;font-size:1.3rem}.pnow span{font-size:.85rem;opacity:.9}
+.pnow em{display:inline-block;margin-top:8px;font-style:normal;font-size:.72rem;background:rgba(255,255,255,.18);border-radius:999px;padding:2px 9px}
+.link{color:var(--blue);font-weight:600;font-size:.86rem;margin:10px 2px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px}
+.goal{display:flex;gap:12px;align-items:center;margin-top:10px}
+.goal b{display:block}.goal span{font-size:.8rem;color:var(--muted)}
+.ring{width:44px;height:44px;flex:none;position:relative}
+.ring svg{transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:5}
+.ring .t{position:absolute;inset:0;display:grid;place-items:center;font-size:.8rem;font-weight:700}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:70px;display:flex;background:var(--card);border-top:1.5px solid var(--line);padding:6px 6px 12px;z-index:5}
+.tabs div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.7rem;border-radius:12px;color:var(--muted)}
+.tabs div i{font-style:normal;font-size:1.15rem}
+.tabs .on{background:var(--blue2);color:var(--blue);font-weight:700}
+.sec{font-size:.68rem;letter-spacing:.08em;color:var(--muted);font-weight:700;margin:12px 2px 6px}
+.row{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:9px 12px;margin-bottom:7px}
+.row i{font-style:normal;font-size:1.3rem}.row b{display:block;font-size:.95rem}.row span{font-size:.76rem;color:var(--muted)}
+.row .go{margin-left:auto;color:var(--muted)}
+.gbar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.gbar .ttl{flex:1;font-weight:700}.gbar .pr{font-size:.8rem;color:var(--muted)}
+.gbar .back{color:var(--blue);font-size:1.25rem;font-weight:700}
+.qcard{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px;transition:transform .12s}
+.qcard .ask{font-size:.95rem}
+.qcard .big{font-size:2.1rem;text-align:center;margin:6px 0 0}
+.qcard .from{text-align:center;color:var(--muted);font-size:.85rem;margin-bottom:8px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opts button{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;font-size:.92rem;padding:6px 4px!important}
+.opts button small{font-size:.68rem;color:var(--muted)}
+.opts .ok{background:var(--green2)!important;border-color:var(--green)!important}
+.opts .bad{background:var(--red2)!important;border-color:var(--red)!important}
+.opts .dim{opacity:.45}
+.fb{margin-top:10px;border-radius:14px;padding:10px 12px;font-size:.84rem;animation:fadein .3s ease}
+.fb.good{background:var(--green2);border:1.5px solid var(--green)}
+.fb.wrong{background:var(--red2);border:1.5px solid var(--red)}
+.fb .h{font-weight:700;font-size:.95rem;margin-bottom:3px}
+.fb .parse{background:var(--soft);border-radius:8px;padding:5px 8px;margin:6px 0}
+.fb .end{color:var(--muted)}
+.fb .tag{display:inline-block;margin-top:6px;font-size:.72rem;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+.next{position:relative;overflow:hidden;margin-top:10px;width:100%;background:var(--btn)!important;border-color:var(--btn)!important;color:#fff!important;font-weight:700;border-radius:12px!important}
+.next .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.3)}
+.next span{position:relative}
+.hint{text-align:center;color:var(--muted);font-size:.74rem;margin-top:5px}
+.mode{display:flex;gap:8px;margin:10px 0 6px}
+.mode button{flex:1;font-weight:600}
+.mode .sel{background:var(--btn)!important;border-color:var(--btn)!important;color:#fff!important}
+.desc{color:var(--muted);font-size:.86rem;min-height:3em}
+.start{width:100%;margin-top:14px;background:var(--btn)!important;border-color:var(--btn)!important;color:#fff!important;font-weight:700;font-size:1.05rem}
+.score{border:2.5px solid var(--blue);border-radius:18px;background:var(--card);padding:14px;text-align:center}
+.score small{font-size:.66rem;letter-spacing:.08em;color:var(--blue);font-weight:700}
+.score .nm{font-size:1.35rem;font-weight:700;margin-top:4px}
+.score .gm{font-size:.86rem;color:var(--muted)}
+.score .pts{font-size:2.8rem;font-weight:800;color:var(--blue);line-height:1.1;margin-top:6px}
+.score .meta{font-size:.74rem;color:var(--muted);margin:4px 0 8px}
+.code{background:var(--softblue);border-radius:12px;padding:7px;transition:box-shadow .3s}
+.code small{color:var(--muted);letter-spacing:.06em;font-size:.6rem}
+.code b{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1rem;letter-spacing:.06em}
+.share{width:100%;margin-top:10px;background:var(--btn)!important;border-color:var(--btn)!important;color:#fff!important;font-weight:700}
+.two{display:flex;gap:8px;margin-top:8px}.two button{flex:1}
+.toast{position:absolute;left:20px;right:20px;bottom:90px;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 12px;font-size:.84rem;text-align:center;z-index:8;animation:fadein .3s ease}
+.search{width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:11px 12px;color:var(--muted);font-size:.9rem;transition:border-color .2s}
+.search.typing{color:var(--ink);border-color:var(--blue)}
+.search.typing::after{content:"|";animation:blink 1s steps(1) infinite;color:var(--blue)}
+@keyframes blink{50%{opacity:0}}
+.word{margin-top:8px;animation:fadein .3s ease}
+.word .gk{font-size:1.5rem}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.duo .card b{display:block;font-size:.95rem;margin-top:4px}.duo .card span{font-size:.74rem;color:var(--muted)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:22px 22px 0 0;padding:16px 16px 26px;z-index:12;transform:translateY(105%);transition:transform .35s ease;box-shadow:0 -8px 30px rgba(0,0,0,.18)}
+.sheet.up{transform:none}
+.shade{position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:11;opacity:0;transition:opacity .3s;pointer-events:none}
+.shade.on{opacity:1}
+.sheet h3{margin:0 0 4px;font-size:1.05rem}
+.sheet p{margin:0 0 10px;font-size:.84rem;color:var(--muted)}
+.chs{display:flex;flex-wrap:wrap;gap:7px}
+.chs button{width:52px;font-weight:700}
+.chs .sel{background:var(--btn)!important;border-color:var(--btn)!important;color:#fff!important}
+.done{width:100%;margin-top:12px;background:var(--btn)!important;border-color:var(--btn)!important;color:#fff!important;font-weight:700}
+.help li{font-size:.84rem;margin-bottom:6px}.help ul{padding-left:18px;margin:4px 0}
+.splash{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+.icon{width:110px;height:110px;border-radius:26px;background:linear-gradient(145deg,#2b6aa3,#163b5e);color:#fff;display:grid;place-items:center;font-size:3.1rem;box-shadow:0 10px 24px rgba(29,78,122,.35);animation:pop .7s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.splash h2{margin:18px 0 4px;font-size:1.5rem}
+.splash p{margin:0;color:var(--muted)}
+.splash .steps{margin-top:22px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.splash .steps span{font-size:.78rem;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:3px 10px;animation:fadein .4s ease both}
+.fcard{position:relative;height:250px;border-radius:18px;background:var(--card);border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:transform .45s ease,opacity .45s;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.fcard .gk{font-size:2.6rem}.fcard .en{font-size:1.3rem;font-weight:700;margin-top:6px}.fcard small{color:var(--muted);font-size:.8rem;margin-top:8px}
+.fcard.right{transform:translateX(130%) rotate(14deg);opacity:0}.fcard.left{transform:translateX(-130%) rotate(-14deg);opacity:0}
+.fstack{position:relative;height:250px;margin-top:8px}.fstack .fcard{position:absolute;inset:0}
+.know{width:100%;margin-top:12px;color:var(--green)!important;border-color:var(--green)!important;font-weight:700}
+.stamp{position:absolute;top:16px;padding:3px 10px;border:3px solid;border-radius:8px;font-weight:800;transform:rotate(-12deg);font-size:.9rem}
+.stamp.k{left:16px;color:var(--green)}.stamp.s{right:16px;color:var(--terra);transform:rotate(12deg)}
+.ptab{display:grid;grid-template-columns:42px repeat(3,minmax(0,1fr));gap:5px;font-size:.78rem;align-items:center}
+.ptab .h{text-align:center;color:var(--muted);font-weight:700}.ptab .l{color:var(--muted);font-weight:700}
+.ptab .c{height:40px;border:1.5px solid var(--line);border-radius:10px;display:grid;place-items:center;font-size:1.15rem;background:var(--card);color:var(--terra)}
+.ptab .c.cur{border:2.5px solid var(--blue);background:var(--blue2)}.ptab .c.ok{background:var(--green2);border-color:var(--green);color:var(--ink)}
+.tray{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-top:1.5px solid var(--line);padding:10px 12px 16px;z-index:6}
+.tray .now{font-size:.8rem;margin-bottom:7px}
+.tray .tl{display:flex;flex-wrap:wrap;gap:5px}
+.tray .tl button{min-height:40px!important;width:50px;padding:2px!important;font-size:1.1rem;border-color:#d9b46c!important;background:var(--soft)!important}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.sgrid .hd{text-align:center;font-size:.78rem;color:var(--muted);font-weight:700}
+.sgrid button{font-size:.88rem}.sgrid .on{background:var(--blue2)!important;border-color:var(--blue)!important;font-weight:700}
+.sgrid .ok{background:var(--green2)!important;border-color:var(--green)!important;font-weight:700}
+.chk{width:100%;margin-top:8px;background:var(--btn)!important;border-color:var(--btn)!important;color:#fff!important;font-weight:700}
+.coachline{margin-top:8px;background:var(--softblue);border:1.5px solid var(--blue);border-radius:12px;padding:8px 10px;font-size:.8rem;animation:fadein .4s ease}
+.coachban{display:flex;gap:10px;align-items:center;background:var(--softblue);border:1.5px solid var(--blue);border-radius:14px;padding:10px 12px;margin-top:10px;animation:fadein .4s ease}
+.coachban b{display:block;font-size:.9rem}.coachban span{font-size:.75rem;color:var(--muted)}
+.plan{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px;font-size:.82rem}
+.plan .pt{display:flex;justify-content:space-between;gap:6px;font-weight:700;font-size:.9rem}
+.plan .pt em{font-style:normal;font-size:.7rem;background:var(--red2);color:var(--red);border-radius:999px;padding:2px 8px;white-space:nowrap;align-self:flex-start}
+.plan ol{margin:6px 0 4px;padding-left:18px}.plan li{margin-bottom:5px}
+.nchip{display:inline-block;border:1.5px solid var(--line);border-radius:999px;padding:1px 8px;font-size:.75rem;background:var(--soft);transition:box-shadow .3s}
+.pbar{display:inline-block;width:70px;height:7px;border-radius:4px;background:var(--track);vertical-align:middle;overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--green);transition:width .5s}
+.fixed{margin-top:8px;font-size:.8rem;color:var(--green);font-weight:700;animation:fadein .4s ease}
+.full{position:absolute;inset:0;overflow:hidden}
+.sbar{height:30px;display:flex;justify-content:space-between;align-items:center;padding:6px 22px 0;font-size:.72rem;font-weight:700;color:var(--ink)}
+.cbar{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--card);border-bottom:1.5px solid var(--line)}
+.url{flex:1;background:var(--bg);border-radius:999px;padding:7px 12px;font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dots{width:34px;height:34px;display:grid;place-items:center;font-size:1.2rem;font-weight:800;border-radius:50%}
+.pg{padding:10px 14px;transform-origin:top center}
+.menu{position:absolute;top:66px;right:8px;width:220px;background:var(--card);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:6px 0;z-index:12;animation:fadein .25s ease;font-size:.88rem}
+.menu div{padding:10px 16px}.menu .hl{font-weight:700}
+.dlg{position:absolute;left:24px;right:24px;top:240px;background:var(--card);border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.3);padding:18px;z-index:13;animation:fadein .25s ease}
+.dlg h4{margin:0 0 10px;font-size:1.05rem}.dlg .ap{display:flex;gap:10px;align-items:center;font-size:.9rem}
+.dlg .bt{display:flex;justify-content:flex-end;gap:18px;margin-top:16px;font-weight:700;color:var(--blue)}
+.mini{width:44px;height:44px;border-radius:11px;background:linear-gradient(145deg,#2b6aa3,#163b5e);color:#fff;display:grid;place-items:center;font-size:1.15rem;flex:none}
+.home{position:absolute;inset:0;background:linear-gradient(160deg,#3c5a78,#7d5a6e 60%,#c48a5a);padding:50px 18px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 10px}
+.app{display:flex;flex-direction:column;align-items:center;gap:5px;color:#fff;font-size:.68rem;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.app i{width:54px;height:54px;border-radius:15px;display:grid;place-items:center;font-style:normal;font-size:1.5rem;background:rgba(255,255,255,.25)}
+.app.gg i{background:linear-gradient(145deg,#2b6aa3,#163b5e);font-family:"Gentium Book Plus",serif;font-size:1.35rem;color:#fff}
+.app.new{animation:pop .7s cubic-bezier(.3,1.5,.5,1)}
+.sfbar{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-top:1.5px solid var(--line);padding:8px 12px 20px;z-index:5}
+.sfbar .url{text-align:center;margin-bottom:8px}
+.sfbar .tb{display:flex;justify-content:space-around;font-size:1.2rem;color:var(--blue)}
+.ssheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:20px 20px 0 0;padding:14px 14px 24px;z-index:12;box-shadow:0 -8px 30px rgba(0,0,0,.2);animation:sheetup .35s ease}
+@keyframes sheetup{from{transform:translateY(100%)}to{transform:none}}
+.ssheet .hd{display:flex;gap:10px;align-items:center;padding-bottom:10px;border-bottom:1.5px solid var(--line);font-size:.84rem}
+.ssheet .ppl{display:flex;gap:14px;padding:12px 0;border-bottom:1.5px solid var(--line)}
+.ssheet .ppl span{width:48px;height:48px;border-radius:50%;background:var(--track)}
+.ssheet .it{display:flex;justify-content:space-between;padding:11px 4px;border-bottom:1px solid var(--line);font-size:.9rem}
+.ssheet .it.hl{font-weight:700}
+.addp{position:absolute;inset:0;background:var(--bg);z-index:14;animation:sheetup .35s ease;padding:40px 16px}
+.addp .tp{display:flex;justify-content:space-between;font-weight:700;margin-bottom:18px}.addp .tp span:last-child{color:var(--blue)}
+.addp .bx{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:12px;padding:12px}
+.addp small{display:block;color:var(--muted);font-size:.74rem;margin-top:10px}
+.field{display:flex;gap:10px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px}
+.field label{font-size:.68rem;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.field .in{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:10px;font-size:.95rem;color:var(--muted);min-height:44px;transition:border-color .2s}
+.field .in.typing{color:var(--ink);border-color:var(--blue)}
+.field .in.typing::after{content:"|";animation:blink 1s steps(1) infinite;color:var(--blue)}
+.kb{position:absolute;left:0;right:0;bottom:0;height:210px;background:#d1d4da;z-index:10;padding:8px 4px;animation:sheetup .3s ease;display:flex;flex-direction:column;gap:7px}
+.kb div{display:flex;gap:4px;justify-content:center}.kb span{flex:none;width:30px;height:38px;border-radius:6px;background:#fff;display:grid;place-items:center;font-size:.9rem;color:#222}
+.check{display:flex;flex-direction:column;gap:10px;margin-top:20px;width:100%}
+.check div{display:flex;gap:10px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px;font-weight:600;animation:fadein .4s ease both;text-align:left}
+.check b{color:var(--green);font-size:1.2rem}
+.celebrate{color:var(--green);font-weight:700}
+.fin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(0,0,0,.45);z-index:15;animation:fadein .4s ease}
+.fin button{background:var(--btn)!important;border-color:var(--btn)!important;color:#fff!important;font-weight:700;padding:10px 22px!important;cursor:pointer!important}
+.fin p{color:#fff;font-weight:700;margin:0;font-size:1.2rem}
+</style>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const view=$('#view'),scr=$('#scr'),finger=$('#finger'),phone=$('#phone');
+let scale=1;
+
+/* ---------- pieces of the app's screens ---------- */
+const top=(title,ch='Ch 2, 3, 4',sub='BIBLICAL GREEK 1')=>`<div class="top"><div><small>${sub}</small><h2>${title}</h2></div><div class="r"><button class="chip" id="chip">${ch} ▾</button><div class="q" id="help">?</div></div></div>`;
+const tabs=on=>`<div class="tabs">${[['practise','▶️','Practise'],['games','🎮','Games'],['study','📚','Study'],['me','👤','Me']].map(([k,i,l])=>`<div id="tab-${k}" class="${k===on?'on':''}"><i>${i}</i>${l}</div>`).join('')}</div>`;
+const ring=(n,max=20)=>{const C=2*Math.PI*18;return `<div class="ring"><svg width="44" height="44"><circle cx="22" cy="22" r="18" stroke="var(--track)"/><circle id="ringc" cx="22" cy="22" r="18" stroke="var(--gold)" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-n/max)}" style="transition:stroke-dashoffset 1.2s ease"/></svg><div class="t" id="ringt">${n}</div></div>`};
+const practiseHome=(ch)=>top('Greek Paradigm<br>Games',ch)+`
+  <button class="pnow" id="pnow"><b>▶ Practise now</b><span>10 questions picked for you · with explanations</span><br><em>Chapter 4 prepositions</em></button>
+  <div class="link">📝 Or take it as a test — 15 questions, score card</div>
+  <div class="card goal">${ring(0)}<div><b>0 / 20 answers today</b><span>Reach your goal two days in a row to start a streak</span></div></div>
+  <div class="duo"><div class="card"><i>📋</i><b>Paradigm chart</b></div><div class="card"><i>⚠️</i><b>Common mistakes</b></div></div>`+tabs('practise');
+const gbar=(icon,title,pr)=>`<div class="gbar"><span class="back">←</span><span class="ttl">${icon} ${title}</span><span class="pr">${pr}</span><button style="min-height:34px;padding:2px 10px">⋯</button></div>`;
+const persons=[['I','1st sg'],['you (sg)','2nd sg'],['he / she / it','3rd sg'],['we','1st pl'],['you (pl)','2nd pl'],['they','3rd pl']];
+const qVerb=()=>gbar('▶️','Practise now','1 / 10')+`<div class="qcard" id="qcard"><div class="ask">Who is doing the action?</div>
+  <div class="big gk">βλεπομεν</div><div class="from">from <span class="gk">βλεπω</span></div>
+  <div class="opts">${persons.map(([a,b])=>`<button data-o="${a}">${a}<small>${b}</small></button>`).join('')}</div><div id="fb"></div></div><div id="nx"></div>`;
+const qNoun=()=>gbar('▶️','Practise now','2 / 10')+`<div class="qcard" id="qcard"><div class="ask">Which case and number?</div>
+  <div class="big gk">λογον</div><div class="from">from <span class="gk">λογος</span>, word</div>
+  <div class="opts two">${['Nom sg','Acc sg','Gen sg','Dat sg'].map(a=>`<button data-o="${a}">${a}</button>`).join('')}</div><div id="fb"></div></div><div id="nx"></div>`;
+const gamesScr=()=>top('Games')+`
+  <div class="sec">WORDS</div>
+  <div class="row"><i>🃏</i><div><b>Flashcards</b><span>Learn the words, most common first</span></div><span class="go">›</span></div>
+  <div class="row"><i>📚</i><div><b>Vocab Quiz</b><span>Pick the English for each word</span></div><span class="go">›</span></div>
+  <div class="sec">ENDINGS</div>
+  <div class="row"><i>🧱</i><div><b>Paradigm Builder</b><span>Build whole paradigm tables</span></div><span class="go">›</span></div>
+  <div class="row"><i>🎛️</i><div><b>Parsing</b><span>Parse whole forms · verb endings</span></div><span class="go">›</span></div>
+  <div class="sec">READING</div>
+  <div class="row"><i>📖</i><div><b>Reading sentences</b><span>Subject &amp; object · genitive chains</span></div><span class="go">›</span></div>
+  <div class="row" id="preps"><i>🧭</i><div><b>Prepositions</b><span>Prepositions and their cases</span></div><span class="go">›</span></div>`+tabs('games');
+const launchScr=()=>`<div class="gbar"><span class="back">←</span><span class="ttl">🧭 Prepositions</span><div class="q">?</div></div>
+  <div class="desc" style="min-height:0">Where things are and where they go — and which case each preposition takes.</div>
+  <div class="mode"><button id="learn">📖 Learn</button><button id="test">📝 Test</button></div>
+  <div class="desc" id="mdesc">Choose how you want to play.</div>
+  <button class="start" id="start">▶ Start</button>
+  <div class="card" style="margin-top:16px;font-size:.84rem;color:var(--muted)">Playing as <b style="color:var(--ink)">Anna</b> · change</div>`;
+const scoreScr=()=>`<div class="score"><small>BIBLICAL GREEK 1 · SCORE CARD</small><div class="nm">Anna</div><div class="gm">🧭 Prepositions · Ch 2, 3, 4</div>
+  <div class="pts">13 / 15</div><div><b>87%</b> · Great work! ⭐</div><div class="meta">Mon, 28 Dec, 2026, 4:15 pm · Time: 3m 40s</div>
+  <div class="code" id="code"><small>APP · PHONE CMKY</small><b>Check: H5D-K2T</b></div></div>
+  <button class="share" id="share">📤 Share score card</button>
+  <div class="link" style="text-align:center" id="copy">📋 Copy the result as text</div>
+  <div class="two"><button>Try again</button><button>Home</button></div>`;
+const studyScr=()=>top('Study')+`<div class="search" id="search">Look up a word: logos, λογος or “word”</div><div id="word"></div>
+  <div class="duo"><div class="card" id="chart"><i>📋</i><b>Paradigm chart</b><span>Every table in one place</span></div><div class="card" id="mist"><i>⚠️</i><b>Common mistakes</b><span>And your coach’s plan</span></div></div>
+  <div class="sec">REVISION NOTES · CHAPTER 2</div>
+  <div class="row" id="note1"><i>🧭</i><div><b>What the four cases do</b></div></div>
+  <div class="row"><i>🙋</i><div><b>Present verb endings</b></div></div>`+tabs('study');
+const meScr=()=>top('Me')+`
+  <div class="card goal" id="goal">${ring(6)}<div><b id="goalb">6 / 20 answers today</b><span id="goals">Reach your goal two days in a row to start a streak</span></div></div>
+  <div class="sec">MY PROGRESS</div>
+  <div class="row" id="words"><i>📅</i><div><b>My words</b><span>24 learned · <b style="display:inline;color:var(--terra)">5 due today</b> · 40 still new</span></div><span class="go">›</span></div>
+  <div class="row" id="coach"><i>🧭</i><div><b>My coach</b><span>Working on: mixing up the person endings · 4 / 6 right in a row</span></div><span class="go">›</span></div>
+  <div class="row"><i>📊</i><div><b>My weak spots</b><span>Every kind of question, weakest first</span></div><span class="go">›</span></div>`+tabs('me');
+const chapterSheet=`<div class="shade" id="shade"></div><div class="sheet" id="sheet"><h3>📖 Chapters</h3><p>Tap the chapters you have studied. New grammar only appears once its chapter is chosen.</p>
+  <div class="chs">${[2,3,4,5,6,7].map(c=>`<button data-c="${c}" class="${c===2?'sel':''}">${c}</button>`).join('')}<button style="width:auto">All</button></div><button class="done" id="done">Done</button></div>`;
+const helpSheet=`<div class="shade" id="shade"></div><div class="sheet help" id="sheet"><h3>❓ How this works</h3><ul>
+  <li><b>▶ Practise</b> — tap <b>Practise now</b> for 10 questions picked for you.</li>
+  <li><b>🎮 Games</b> — every kind of practice. Choose <b>Learn</b> or <b>Test</b>.</li>
+  <li><b>📚 Study</b> — notes, the paradigm chart and look-up.</li>
+  <li><b>👤 Me</b> — your goal, words to review and your coach.</li></ul><button class="done">Got it</button></div>`;
+
+const flashScr=()=>`<div class="gbar"><span class="back">←</span><span class="ttl">🃏 Flashcards</span><span class="pr" id="fc">0 / 27</span></div>
+  <div style="font-size:.8rem;color:var(--muted)">Ch 2, 3, 4 · most common first</div>
+  <div class="fstack"><div class="fcard" id="card2"><div class="gk">ἀγαπη</div><small>Not sure? Tap the card to see the meaning</small></div>
+  <div class="fcard" id="card1"><div class="gk">λογος</div><small id="fhint">Not sure? Tap the card to see the meaning</small></div></div>
+  <button class="know" id="know">✓ I know it</button>
+  <div class="hint" style="font-size:.78rem">Swipe → if you know it, ← if not.</div>`;
+const pbScr=()=>`<div class="gbar"><span class="back">←</span><span class="ttl">🧱 Paradigm Builder</span><button style="min-height:34px;padding:2px 10px">⋯</button></div>
+  <div class="qcard"><div style="font-size:.84rem">Build the table. Tap an ending at the bottom to fill the <b style="color:var(--blue)">blue box</b>.</div>
+  <div style="display:flex;justify-content:space-between;margin:8px 0 4px"><b>The article</b><span class="gk">ὁ ἡ το</span></div>
+  <div style="color:var(--blue);font-weight:700;font-size:.85rem;margin-bottom:4px">Singular</div>
+  <div class="ptab"><span></span><span class="h">Masc</span><span class="h">Fem</span><span class="h">Neut</span>
+  ${['Nom','Acc','Gen','Dat'].map((r,i)=>`<span class="l">${r}</span>${[0,1,2].map(j=>`<div class="c gk${i===0&&j===0?' cur':''}" id="p${i}${j}">—</div>`).join('')}`).join('')}</div></div>
+  <div class="tray"><div class="now" id="pnow2">Now: <b>Nominative singular masculine</b> → __</div><div class="tl">${['αἱ','ἡ','ὁ','οἱ','τα','ταις','τας','τῃ','την','της','το','τοις','τον','του','τους','τῳ','των'].map(x=>`<button class="gk" data-t="${x}">${x}</button>`).join('')}</div></div>`;
+const sorterScr=()=>`<div class="gbar"><span class="back">←</span><span class="ttl">🗂️ Ending Sorter</span><button style="min-height:34px;padding:2px 10px">⋯</button></div>
+  <div class="qcard"><div style="font-size:.88rem">Tap <b>every</b> box this form could be. Sometimes there are two!</div>
+  <div class="big gk">ἡμερας</div><div class="from">from <span class="gk">ἡμερα</span> (feminine)</div>
+  <div class="sgrid"><span class="hd">Singular</span><span class="hd">Plural</span>
+  ${['Nominative','Accusative','Genitive','Dative'].map(c=>`<button id="s-${c}-s">${c}</button><button id="s-${c}-p">${c}</button>`).join('')}</div>
+  <button class="chk" id="chk">Check</button><div id="fb"></div></div>`;
+const coachQ=()=>gbar('🙋','Who’s Doing It?','4 / 10')+`<div class="qcard"><div class="ask">Who is doing the action?</div>
+  <div class="big gk">λυεις</div><div class="from">from <span class="gk">λυω</span></div>
+  <div class="opts">${persons.map(([a,b])=>`<button data-o="${a}">${a}<small>${b}</small></button>`).join('')}</div><div id="fb"></div></div>`;
+const coachScr=()=>`<div class="gbar"><span class="back">←</span><span class="ttl">⚠️ Common mistakes</span></div>
+  <div class="card" style="background:var(--softblue)"><b>🧭 Your coach</b><div style="font-size:.78rem;color:var(--muted);margin-top:2px">From your recent answers, these are the slips you make most. Work on the top one first.</div>
+  <div class="plan" id="plan"><div class="pt">Mixing up the person endings<em>3× lately</em></div>
+   <div style="color:var(--muted);font-size:.76rem">Your slips: <span class="gk">λυεις · βλεπετε</span></div>
+   <ol><li>Read <span class="nchip" id="c1">📚 Present verb endings</span></li>
+   <li>Practise in Learn mode: <span class="nchip" id="c2">🎮 Who’s Doing It?</span></li>
+   <li>Get <b>6 right in a row</b> on these questions: <span class="pbar"><i id="pb"></i></span> <span id="pn">0</span> / 6</li></ol>
+   <div style="font-size:.78rem"><b>Fix:</b> read the very last letters: ς → you, μεν → we, τε → you (pl).</div></div>
+  <div id="fixed"></div></div>`;
+
+/* ---------- moving the pointer ---------- */
+function pos(sel){const e=view.querySelector(sel)||scr.querySelector(sel);if(!e)return null;const r=e.getBoundingClientRect(),s=scr.getBoundingClientRect();return [(r.left-s.left+r.width/2)/scale,(r.top-s.top+r.height/2)/scale,e]}
+function to(sel){const p=pos(sel);if(!p)return;finger.style.left=p[0]+'px';finger.style.top=p[1]+'px';finger.classList.add('on')}
+function tap(sel){const p=pos(sel);if(!p)return;finger.classList.add('down');setTimeout(()=>finger.classList.remove('down'),160);
+  const r=document.createElement('div');r.className='ripple';r.style.left=p[0]+'px';r.style.top=p[1]+'px';scr.appendChild(r);setTimeout(()=>r.remove(),600);
+  p[2].classList.add('press');setTimeout(()=>p[2].classList.remove('press'),160)}
+const hideF=()=>finger.classList.remove('on');
+function show(html,fade=true){view.innerHTML=html;scr.querySelectorAll('.sheet,.shade,.toast,.fin,.menu,.dlg,.ssheet,.addp,.kb').forEach(e=>e.remove());if(fade){view.classList.remove('fade');void view.offsetWidth;view.classList.add('fade')}}
+function addSheet(html){scr.insertAdjacentHTML('beforeend',html);requestAnimationFrame(()=>requestAnimationFrame(()=>{$('#sheet').classList.add('up');$('#shade').classList.add('on')}))}
+function dropSheet(){const s=$('#sheet'),d=$('#shade');if(s){s.classList.remove('up');d.classList.remove('on');setTimeout(()=>{s.remove();d.remove()},400)}}
+const glow=(sel,on=true)=>{const e=view.querySelector(sel);if(e)e.classList.toggle('glow',on)};
+const cap=(html)=>{$('#cap').innerHTML=`<span class="n">${cur?cur+' · ':''}${SC[cur].name}</span>${html}`};
+function nextBar(){$('#nx').innerHTML=`<button class="next" id="next"><span class="fill" id="fill"></span><span>Next →</span></button><div class="hint" id="hint">Tap the question or the explanation to stay on this answer</div>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const f=$('#fill');if(f){f.style.transition='width 5s linear';f.style.width='100%'}}))}
+function holdBar(){const f=$('#fill');if(!f)return;const w=f.getBoundingClientRect().width/scale;f.style.transition='none';f.style.width=w+'px';$('#hint').textContent='Staying on this answer — tap Next when ready'}
+function typeInto(sel,text,t0,step){const out=[];for(let i=1;i<=text.length;i++)out.push([t0+i*step,()=>{const e=view.querySelector(sel);e.classList.add('typing');e.textContent=text.slice(0,i)}]);return out}
+
+/* ---------- the scenes ---------- */
+const HOME_APPS=[['📞','Phone'],['💬','Messages'],['📷','Camera'],['🖼️','Photos'],['⏰','Clock'],['📅','Calendar'],['🎵','Music'],['⚙️','Settings'],['🗺️','Maps'],['✉️','Mail'],['🌦️','Weather'],['🧮','Calculator']];
+const homeScr=(withApp,isNew)=>`<div class="home"><div class="grid">${HOME_APPS.map(([i,l])=>`<div class="app"><i>${i}</i>${l}</div>`).join('')}${withApp?`<div class="app gg${isNew?' new':''}" id="gg"><i class="aw">ΑΩ</i>Greek Games</div>`:''}</div></div>`;
+const pageInside=()=>`<div class="pg">${practiseHome('Ch 2, 3, 4').replace(/<div class="tabs">[\s\S]*$/,'')}</div>`;
+const chromeScr=()=>`<div class="full"><div class="sbar"><span>9:41</span><span>▴ ◢ ▮</span></div><div class="cbar"><span>⌂</span><div class="url">tmat80.github.io/greek</div><div class="dots" id="dots">⋮</div></div>${pageInside()}</div>`;
+const safariScr=()=>`<div class="full"><div class="sbar"><span>9:41</span><span>▴ ◢ ▮</span></div>${pageInside()}<div class="sfbar"><div class="url">tmat80.github.io</div><div class="tb"><span>‹</span><span>›</span><span id="sharebtn">⬆︎</span><span>📖</span><span>⧉</span></div></div></div>`;
+const meName=(chs=[2,3,4])=>top('Me',chs.length>5?'All':'Ch 2, 3, 4')+`<div class="field" id="fld"><label>YOUR NAME</label><div class="in" id="nm">for test score cards</div></div>
+  <div class="sec">CHAPTERS</div><div class="chs" id="chs">${[2,3,4,5,6,7].map(c=>`<button data-c="${c}" class="${chs.includes(c)?'sel':''}">${c}</button>`).join('')}<button style="width:auto" class="${chs.length>5?'sel':''}" id="all">All</button></div>
+  <div class="sec">MY PROGRESS</div><div class="row"><i>🧭</i><div><b>My coach</b><span>Needs about 15 answers</span></div></div>`+tabs('me');
+const testStart=(name)=>`<div class="gbar"><span class="back">←</span><span class="ttl">🙋 Who’s Doing It?</span><div class="q">?</div></div>
+  <div class="desc" style="min-height:0">Read verb endings · who is doing it?</div>
+  <div class="mode"><button>📖 Learn</button><button class="sel">📝 Test</button></div>
+  <div class="desc" style="min-height:0">A fixed number of questions, no hints, and a score card at the end.</div>
+  ${name?`<div class="card" style="margin-top:12px;font-size:.88rem">Playing as <b>${name}</b> · <span style="color:var(--blue);font-weight:600" id="chg">change</span></div>`:`<div class="field" style="margin-top:12px" id="fld"><label>YOUR NAME</label><div class="in" id="nm">for the score card</div></div>`}
+  <button class="start" id="start">▶ Start</button>`;
+const KB=`<div class="kb">${['qwertyuiop','asdfghjkl','zxcvbnm'].map(r=>`<div>${[...r].map(c=>`<span>${c}</span>`).join('')}</div>`).join('')}<div><span style="width:200px">space</span></div></div>`;
+const SC=[
+ {name:'Welcome',dur:6,init(){hideF();show(`<div class="splash"><div class="icon aw">ΑΩ</div><h2>Setting up</h2><p>Three things to do before you start</p>
+   <div class="check"><div style="animation-delay:.6s">📲 Install the app on your phone</div><div style="animation-delay:1s">✍️ Enter your name</div><div style="animation-delay:1.4s">📖 Choose your chapters</div></div></div>`)},
+  cap:'Three quick things to do before you start: <b>install</b> the app, enter your <b>name</b> for test score cards, and choose your <b>chapters</b>.',steps:[]},
+ {name:'1 · Why install it?',dur:8,init(){show(homeScr(true,true),false)},
+  cap:'Installed, the app gets its own <b>icon on your home screen</b>, opens full-screen and <b>works without internet</b>.',
+  steps:[[1,()=>glow('#gg')],[4,()=>cap('Your teacher may also ask you to do tests in the <b>installed app</b> rather than a browser tab. The score card records which one you used.')]]},
+ {name:'2 · Android: install from Chrome',dur:15,init(){show(chromeScr())},
+  cap:'On <b>Android</b>, open the app’s link in <b>Chrome</b>.',
+  steps:[[1.6,()=>to('#dots')],[2.4,()=>{tap('#dots');scr.insertAdjacentHTML('beforeend',`<div class="menu" id="menu"><div>New tab</div><div>History</div><div>Downloads</div><div>Bookmarks</div><div class="hl" id="inst">📲 Install app</div><div>Share…</div><div>Settings</div></div>`);
+     cap('Tap the <b>⋮</b> menu at the top right, then <b>Install app</b>. On some phones it says <b>Add to Home screen</b>.')}],
+   [4.6,()=>to('#inst')],[5.4,()=>{tap('#inst');$('#menu').remove();scr.insertAdjacentHTML('beforeend',`<div class="shade on" id="sh2"></div><div class="dlg" id="dlg"><h4>Install app?</h4><div class="ap"><div class="mini aw">ΑΩ</div><div><b>Greek Paradigm Games</b><br><span style="color:var(--muted);font-size:.8rem">tmat80.github.io</span></div></div><div class="bt"><span>Cancel</span><span id="ok">Install</span></div></div>`)}],
+   [7.2,()=>{to('#ok');cap('Tap <b>Install</b> to confirm.')}],[8,()=>tap('#ok')],
+   [8.6,()=>{scr.querySelectorAll('.dlg,#sh2,.menu').forEach(e=>e.remove());hideF();show(homeScr(true,true));cap('The <b>ΑΩ</b> icon appears on your home screen. Done!')}]]},
+ {name:'3 · iPhone: install from Safari',dur:17,init(){show(safariScr())},
+  cap:'On <b>iPhone</b>, open the link in <b>Safari</b>. (It has to be Safari for this.)',
+  steps:[[1.8,()=>to('#sharebtn')],[2.6,()=>{tap('#sharebtn');scr.insertAdjacentHTML('beforeend',`<div class="ssheet" id="ss"><div class="hd"><div class="mini aw">ΑΩ</div><div><b>Greek Paradigm Games</b><br><span style="color:var(--muted)">tmat80.github.io</span></div></div><div class="ppl"><span></span><span></span><span></span><span></span><span></span></div>
+     <div class="it">Copy <span>⧉</span></div><div class="it">Add to Reading List <span>👓</span></div><div class="it">Add Bookmark <span>📖</span></div><div class="it hl" id="a2h">Add to Home Screen <span>⊞</span></div><div class="it">Find on Page <span>🔍</span></div></div>`);
+     cap('Tap the <b>Share</b> button (□↑). If you can’t see it, tap <b>⋯</b> first.')}],
+   [5.4,()=>{to('#a2h');cap('Scroll down and tap <b>Add to Home Screen</b>.')}],[6.4,()=>{tap('#a2h');$('#ss').remove();
+     scr.insertAdjacentHTML('beforeend',`<div class="addp" id="ap"><div class="tp"><span>Cancel</span><span>Add to Home Screen</span><span id="add">Add</span></div><div class="bx"><div class="mini aw">ΑΩ</div><div><b>Greek Games</b><br><span style="color:var(--muted);font-size:.8rem">tmat80.github.io</span></div></div><small>An icon will be added to your Home Screen so you can quickly open this website.</small></div>`)}],
+   [8.6,()=>{to('#add');cap('Tap <b>Add</b> at the top right.')}],[9.4,()=>tap('#add')],
+   [10,()=>{scr.querySelectorAll('.addp,.ssheet').forEach(e=>e.remove());hideF();show(homeScr(true,true));cap('The <b>ΑΩ</b> icon is now on your home screen.')}]]},
+ {name:'4 · Open it from the icon',dur:11,init(){show(homeScr(true,false),false)},
+  cap:'From now on, open the app <b>from this icon</b>, not from the browser.',
+  steps:[[1,()=>to('#gg')],[1.8,()=>{tap('#gg');show(practiseHome('Ch 2, 3, 4'))}],[2.4,hideF],
+   [3.4,()=>cap('It opens full-screen, with no browser bar, and works even <b>without internet</b>.')],
+   [7,()=>cap('On iPhone, the app and Safari keep <b>separate progress</b>, so stick to the icon once you’ve installed it.')]]},
+ {name:'5 · Enter your name',dur:16,init(){show(practiseHome('Ch 2, 3, 4'),false)},
+  cap:'Now your name. Go to the <b>Me</b> tab.',
+  steps:[[.8,()=>to('#tab-me')],[1.6,()=>{tap('#tab-me');show(meName())}],[2.6,()=>to('#nm')],[3.3,()=>{tap('#nm');scr.insertAdjacentHTML('beforeend',KB);$('#nm').classList.add('typing');$('#nm').textContent='';
+     cap('Tap <b>Your name</b> and type your <b>full name, exactly as on the class register</b>. Your teacher matches homework results by name.')}],
+   ...typeInto('#nm','Anna Thomas',3.6,.17),
+   [6.2,()=>{scr.querySelector('.kb')?.remove();$('#nm').classList.remove('typing');glow('#fld');hideF()}],
+   [7.4,()=>{show(scoreScr().replace('Prepositions','Who’s Doing It?').replace('class="nm">Anna<','class="nm">Anna Thomas<'));glow('#code');cap('Your name goes on every <b>score card</b>, and the <b>check code</b> is tied to it.')}],
+   [11.5,()=>{glow('#code',false);cap('So use the <b>same spelling every time</b>. A card with a different name, or a changed name, won’t check out.')}]]},
+ {name:'6 · Choose your chapters',dur:14,init(){show(meName([2,3,4,5,6,7]))},
+  cap:'<b>Important:</b> at first, <b>all chapters</b> are switched on. Leave it like that and you’ll get questions on grammar you haven’t learned yet.',
+  steps:[[2.6,()=>glow('#chs')],[3.6,()=>{glow('#chs',false);to('#all');cap('Under <b>Chapters</b>, keep only the ones your class has studied. Tap a chapter to switch it off…')}],
+   [4.3,()=>{tap('#all');$('#all').classList.remove('sel')}],
+   ...[7,6,5].map((c,i)=>[[5.1+i*1.2,()=>to(`[data-c="${c}"]`)],[5.7+i*1.2,()=>{tap(`[data-c="${c}"]`);$(`[data-c="${c}"]`).classList.remove('sel')}]]).flat(),
+   [9,()=>{hideF();glow('#chs');$('#chip').textContent='Ch 2, 3, 4 ▾';cap('…so here only <b>2, 3 and 4</b> stay on. Now every game sticks to those words and endings. <b>Add each new chapter</b> as your class reaches it.')}],[13,()=>glow('#chs',false)]]},
+ {name:'7 · Starting a test',dur:11,init(){show(testStart(''))},
+  cap:'Forgot to enter it? When you start your first <b>Test</b>, the app asks for your name there.',
+  steps:[[1.4,()=>to('#nm')],[2.1,()=>{tap('#nm');$('#nm').classList.add('typing');$('#nm').textContent=''}],...typeInto('#nm','Anna Thomas',2.4,.12),
+   [4.2,()=>{$('#nm').classList.remove('typing');to('#start')}],[4.9,()=>{tap('#start');hideF()}],
+   [5.6,()=>{show(testStart('Anna Thomas'));glow('#chg');cap('After that it remembers you: you’ll see <b>Playing as Anna Thomas</b>. Tap <b>change</b> only if it’s wrong.')}],[10,()=>glow('#chg',false)]]},
+ {name:'8 · All set',dur:11,init(){hideF();show(`<div class="splash"><div class="icon aw">ΑΩ</div><h2>All set!</h2>
+   <div class="check"><div style="animation-delay:.4s"><b>✓</b> App installed on your home screen</div><div style="animation-delay:.9s"><b>✓</b> Name entered for score cards</div><div style="animation-delay:1.4s"><b>✓</b> Only your chapters switched on</div></div></div>`)},
+  cap:'You’re ready. Next, watch the <b>app tour</b> to see how everything works. You’ll find the videos under <b>Me → Settings</b>.',
+  steps:[[4,()=>cap('<b>Homework links</b> from your teacher open in the app. If one opens in your browser, copy the message and use <b>Me → Paste a homework link</b>.')]]}
+];
+
+/* ---------- player ---------- */
+const EMBED=!!window.EMBED;
+const SPEED=0.7;   // below 1 = slower, more time to read
+if(EMBED)document.documentElement.classList.add('embed');
+SC.forEach(x=>x.name=x.name.replace(/^\d+ · /,''));
+let cur=0,t=0,ran=0,playing=true,last=performance.now();
+const bar=$('#bar');bar.innerHTML=SC.map((s,i)=>`<button data-i="${i}" aria-label="${s.name}"><i></i></button>`).join('');
+function go(i){cur=Math.max(0,Math.min(SC.length-1,i));t=0;ran=0;SC[cur].init();cap(SC[cur].cap);$('#count').textContent=`${cur+1} / ${SC.length}`;paint()}
+function paint(){bar.querySelectorAll('i').forEach((e,i)=>e.style.width=(i<cur?100:i>cur?0:Math.min(100,100*t/SC[cur].dur))+'%')}
+function setPlay(p){playing=p;$('#play').textContent=p?'❚❚ Pause':'▶ Play';last=performance.now()}
+function endShow(){setPlay(false);scr.insertAdjacentHTML('beforeend',`<div class="fin"><p>${EMBED?'All done!':'End of the tour'}</p><button id="again">↺ Watch again</button>${EMBED?'<button id="fclose">✓ Close</button>':''}</div>`);$('#again').onclick=()=>{go(0);setPlay(true)};if($('#fclose'))$('#fclose').onclick=()=>parent.postMessage('gk-vid-close','*')}
+function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(playing){t+=dt*SPEED;const st=SC[cur].steps;while(ran<st.length&&st[ran][0]<=t){st[ran][1]();ran++}
+    if(t>=SC[cur].dur){if(cur<SC.length-1)go(cur+1);else endShow()}paint()}
+  requestAnimationFrame(frame)}
+bar.onclick=e=>{const b=e.target.closest('button');if(b){go(+b.dataset.i);setPlay(true)}};
+$('#prev').onclick=()=>{go(cur-1);setPlay(true)};$('#next').onclick=()=>{go(cur+1);setPlay(true)};
+$('#play').onclick=()=>{if(scr.querySelector('.fin')){go(0);setPlay(true)}else setPlay(!playing)};
+addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();$('#play').click()}else if(e.key==='ArrowRight')$('#next').click();else if(e.key==='ArrowLeft')$('#prev').click()});
+function fit(){const st=$('#stage'),w=st.clientWidth,h=st.clientHeight;scale=Math.min(w/372,h/760,1.1);phone.style.transform=`scale(${scale})`}
+new ResizeObserver(fit).observe($('#stage'));fit();
+go(0);requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

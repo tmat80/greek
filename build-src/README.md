@@ -1,0 +1,26 @@
+# Build files for the Greek Paradigm Games app
+
+The live app is `../index.html` (with `../sw.js`, `../manifest.webmanifest`, the icons and `../teacher-guide.html`).
+This folder holds what produces it. The app never loads anything from here.
+
+## How the app is built
+1. `app-k.html` is the **base** copy of the app. It still contains old code (for example the first teacher
+   screen) that later build steps replace — so never read it as "the current app"; read the built file instead.
+2. `hw3/build.py` applies, in order, the modules and the numbered replacement steps:
+   - `p0_keep.js` teacher password check (hashed; the password itself is not stored anywhere in these files),
+     `p1_student.js` homework for students, `p2_data.js` teacher data, `p3_teacher.js` teacher screen, `p4.css` its styles;
+   - numbered steps 1–18 inside `build.py`, then `s19.py` … `s31.py` (each file says what it changes).
+   Run: `python3 hw3/build.py app-k.html app-X.html`
+3. `build_vids.py` embeds the student videos from `explainer/` (setup, tour, homework):
+   `python3 build_vids.py app-X.html app-X-built.html` → this becomes `../index.html`.
+4. `explainer/teacher-guide.html` is published as its own page, `../teacher-guide.html` (not embedded).
+
+## Tests (Playwright, Python)
+`tests/` — run against a test copy made with
+`sed 's/if(ST.welcomed===undefined){ST.welcomed=/if(ST.welcomed===undefined||1){ST.welcomed=1||/' app-X-built.html > app-X-test.html`
+(each test names the file it opens at the top; teacher tests need the teacher password in a local file, never committed).
+
+## Standing rules
+No accents (breathings and iota subscripts kept) · case order Nom, Acc, Gen, Dat · Erasmian pronunciation ·
+example student names like Anna Thomas, never the teacher's name · "with endings" (not "spicy") ·
+propose before big builds · upload to GitHub only with the teacher's OK.

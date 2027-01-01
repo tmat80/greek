@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doing your homework</title>
+<meta name="claude:search" content="An animated guide for students: opening a Greek homework link from WhatsApp, entering their name, doing the parts, sending the result and practising their mistakes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gentium+Book+Plus:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4eee2;--card:#fffdf8;--ink:#2a2118;--muted:#7a6a58;--line:#e3d7c3;--blue:#1d4e7a;--blue2:#e2ebf5;--terra:#b0502a;--green:#2e7d4f;--green2:#e1f1e7;--red:#b23a3a;--red2:#f8e2df;--gold:#c08a1e;--btn:#1d4e7a;--soft:#fff8e8;--softblue:#eef3fa;--softgreen:#eef5ec;--track:#e7e1d6;--frame:#2a2118}
+:root[data-theme=dark]{--bg:#15120e;--card:#211c16;--ink:#f0e7d9;--muted:#ab9c8c;--line:#3d342a;--blue:#86b8e8;--blue2:#1f3247;--terra:#e8946c;--green:#72c898;--green2:#1b3426;--red:#f08585;--red2:#3f2323;--gold:#e3b456;--btn:#2f6ea6;--soft:#2e271f;--softblue:#1c2b3c;--softgreen:#1c2f22;--track:#3a3229;--frame:#000;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15120e;--card:#211c16;--ink:#f0e7d9;--muted:#ab9c8c;--line:#3d342a;--blue:#86b8e8;--blue2:#1f3247;--terra:#e8946c;--green:#72c898;--green2:#1b3426;--red:#f08585;--red2:#3f2323;--gold:#e3b456;--btn:#2f6ea6;--soft:#2e271f;--softblue:#1c2b3c;--softgreen:#1c2f22;--track:#3a3229;--frame:#000;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.gk{font-family:"Gentium Book Plus","Gentium Plus","Noto Serif","Times New Roman",serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#wrap{height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:10px 14px 12px}
+#head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#head h1{font-size:1.15rem;margin:0}
+#head span{color:var(--muted);font-size:.85rem}
+.embed #head{padding-right:46px}
+#stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:8px 0}
+#phone{width:372px;height:760px;flex:none;border-radius:44px;background:var(--frame);padding:8px;box-shadow:0 18px 40px rgba(0,0,0,.22);transform-origin:center center;position:relative}
+#scr{position:absolute;inset:8px;border-radius:36px;overflow:hidden;background:var(--bg)}
+#view{position:absolute;inset:0;padding:30px 14px 80px;overflow:hidden}
+#view.fade{animation:fadein .35s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#notch{position:absolute;top:8px;left:50%;width:90px;height:22px;margin-left:-45px;border-radius:12px;background:var(--frame);z-index:9}
+#finger{position:absolute;left:0;top:0;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:rgba(40,40,40,.28);border:2.5px solid rgba(255,255,255,.95);box-shadow:0 3px 12px rgba(0,0,0,.3);z-index:20;opacity:0;transition:left .7s cubic-bezier(.45,.05,.3,1),top .7s cubic-bezier(.45,.05,.3,1),opacity .3s,transform .15s;pointer-events:none}
+#finger.on{opacity:1}#finger.down{transform:scale(.78)}
+.ripple{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:3px solid var(--blue);z-index:19;pointer-events:none;animation:rip .55s ease-out forwards}
+@keyframes rip{from{transform:scale(.5);opacity:.9}to{transform:scale(3.4);opacity:0}}
+.press{transform:scale(.96);transition:transform .12s}
+.glow{box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(192,138,30,.45)!important;transition:box-shadow .3s}
+
+#cap{min-height:5.4em;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px 14px;font-size:1rem}
+#cap b{color:var(--blue)}
+#cap .n{display:block;font-size:.78rem;color:var(--muted);margin-bottom:2px}
+#bar{display:flex;gap:4px;margin:10px 0 8px}
+#bar button{flex:1;height:22px;min-height:0;padding:0;border:0;background:none;cursor:pointer;position:relative}
+#bar button::before{content:"";position:absolute;left:0;right:0;top:9px;height:5px;border-radius:3px;background:var(--track)}
+#bar i{position:absolute;left:0;top:9px;height:5px;border-radius:3px;background:var(--blue);width:0}
+#ctl{display:flex;gap:8px}
+#ctl button{flex:1;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+#ctl #play{flex:1.6;background:var(--btn);border-color:var(--btn);color:#fff}
+#ctl button:focus-visible,#bar button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+<div id="wrap">
+  <div id="head"><h1>Doing your homework</h1><span id="count">1 / 15</span></div>
+  <div id="stage"><div id="phone"><div id="scr"><div id="notch"></div><div id="view"></div><div id="finger"></div></div></div></div>
+  <div id="cap" aria-live="polite"></div>
+  <div id="bar"></div>
+  <div id="ctl"><button id="prev" aria-label="Previous scene">◀ Back</button><button id="play">❚❚ Pause</button><button id="next" aria-label="Next scene">Next ▶</button></div>
+</div>
+
+<!-- App look (copied from the app's own styles, simplified) -->
+<style>
+#view button{font:inherit;color:var(--ink);border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:8px 10px;min-height:44px;cursor:default}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px}
+.top small{display:block;font-size:.66rem;letter-spacing:.08em;color:var(--terra);font-weight:700}
+.top h2{margin:0;font-size:1.25rem;line-height:1.15}
+.top .r{display:flex;gap:6px;align-items:center}
+.chip{border-radius:999px!important;min-height:36px!important;padding:5px 12px!important;font-size:.85rem;font-weight:600;white-space:nowrap}
+.q{width:30px;height:30px;border-radius:50%;border:2px solid var(--blue);color:var(--blue);display:grid;place-items:center;font-weight:700;font-size:.9rem;flex:none}
+.pnow{display:block;width:100%;text-align:left;background:var(--btn)!important;border-color:var(--btn)!important;color:#fff!important;border-radius:16px!important;padding:16px!important}
+.pnow b{display:block;font-size:1.3rem}.pnow span{font-size:.85rem;opacity:.9}
+.pnow em{display:inline-block;margin-top:8px;font-style:normal;font-size:.72rem;background:rgba(255,255,255,.18);border-radius:999px;padding:2px 9px}
+.link{color:var(--blue);font-weight:600;font-size:.86rem;margin:10px 2px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px}
+.goal{display:flex;gap:12px;align-items:center;margin-top:10px}
+.goal b{display:block}.goal span{font-size:.8rem;color:var(--muted)}
+.ring{width:44px;height:44px;flex:none;position:relative}
+.ring svg{transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:5}
+.ring .t{position:absolute;inset:0;display:grid;place-items:center;font-size:.8rem;font-weight:700}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:70px;display:flex;background:var(--card);border-top:1.5px solid var(--line);padding:6px 6px 12px;z-index:5}
+.tabs div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.7rem;border-radius:12px;color:var(--muted)}
+.tabs div i{font-style:normal;font-size:1.15rem}
+.tabs .on{background:var(--blue2);color:var(--blue);font-weight:700}
+.sec{font-size:.68rem;letter-spacing:.08em;color:var(--muted);font-weight:700;margin:12px 2px 6px}
+.row{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:9px 12px;margin-bottom:7px}
+.row i{font-style:normal;font-size:1.3rem}.row b{display:block;font-size:.95rem}.row span{font-size:.76rem;color:var(--muted)}
+.row .go{margin-left:auto;color:var(--muted)}
+.gbar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.gbar .ttl{flex:1;font-weight:700}.gbar .pr{font-size:.8rem;color:var(--muted)}
+.gbar .back{color:var(--blue);font-size:1.25rem;font-weight:700}
+.qcard{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px;transition:transform .12s}
+.qcard .ask{font-size:.95rem}
+.qcard .big{font-size:2.1rem;text-align:center;margin:6px 0 0}
+.qcard .from{text-align:center;color:var(--muted);font-size:.85rem;margin-bottom:8px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opts button{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;font-size:.92rem;padding:6px 4px!important}
+.opts button small{font-size:.68rem;color:var(--muted)}
+.opts .ok{background:var(--green2)!important;border-color:var(--green)!important}
+.opts .bad{background:var(--red2)!important;border-color:var(--red)!important}
+.opts .dim{opacity:.45}
+.fb{margin-top:10px;border-radius:14px;padding:10px 12px;font-size:.84rem;animation:fadein .3s ease}
+.fb.good{background:var(--green2);border:1.5px solid var(--green)}
+.fb.wrong{background:var(--red2);border:1.5px solid var(--red)}
+.fb .h{font-weight:700;font-size:.95rem;margin-bottom:3px}
+.fb .parse{background:var(--soft);border-radius:8px;padding:5px 8px;margin:6px 0}
+.fb .end{color:var(--muted)}
+.fb .tag{display:inline-block;margin-top:6px;font-size:.72rem;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+.next{position:relative;overflow:hidden;margin-top:10px;width:100%;background:var(--btn)!important;border-color:var(--btn)!important;color:#fff!important;font-weight:700;border-radius:12px!important}
+.next .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.3)}
+.next span{position:relative}
+.hint{text-align:center;color:var(--muted);font-size:.74rem;margin-top:5px}
+.mode{display:flex;gap:8px;margin:10px 0 6px}
+.mode button{flex:1;font-weight:600}
+.mode .sel{background:var(--btn)!important;border-color:var(--btn)!important;color:#fff!important}
+.desc{color:var(--muted);font-size:.86rem;min-height:3em}
+.start{width:100%;margin-top:14px;background:var(--btn)!important;border-color:var(--btn)!important;color:#fff!important;font-weight:700;font-size:1.05rem}
+.score{border:2.5px solid var(--blue);border-radius:18px;background:var(--card);padding:14px;text-align:center}
+.score small{font-size:.66rem;letter-spacing:.08em;color:var(--blue);font-weight:700}
+.score .nm{font-size:1.35rem;font-weight:700;margin-top:4px}
+.score .gm{font-size:.86rem;color:var(--muted)}
+.score .pts{font-size:2.8rem;font-weight:800;color:var(--blue);line-height:1.1;margin-top:6px}
+.score .meta{font-size:.74rem;color:var(--muted);margin:4px 0 8px}
+.code{background:var(--softblue);border-radius:12px;padding:7px;transition:box-shadow .3s}
+.code small{color:var(--muted);letter-spacing:.06em;font-size:.6rem}
+.code b{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1rem;letter-spacing:.06em}
+.share{width:100%;margin-top:10px;background:var(--btn)!important;border-color:var(--btn)!important;color:#fff!important;font-weight:700}
+.two{display:flex;gap:8px;margin-top:8px}.two button{flex:1}
+.toast{position:absolute;left:20px;right:20px;bottom:90px;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 12px;font-size:.84rem;text-align:center;z-index:8;animation:fadein .3s ease}
+.search{width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:11px 12px;color:var(--muted);font-size:.9rem;transition:border-color .2s}
+.search.typing{color:var(--ink);border-color:var(--blue)}
+.search.typing::after{content:"|";animation:blink 1s steps(1) infinite;color:var(--blue)}
+@keyframes blink{50%{opacity:0}}
+.word{margin-top:8px;animation:fadein .3s ease}
+.word .gk{font-size:1.5rem}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.duo .card b{display:block;font-size:.95rem;margin-top:4px}.duo .card span{font-size:.74rem;color:var(--muted)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:22px 22px 0 0;padding:16px 16px 26px;z-index:12;transform:translateY(105%);transition:transform .35s ease;box-shadow:0 -8px 30px rgba(0,0,0,.18)}
+.sheet.up{transform:none}
+.shade{position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:11;opacity:0;transition:opacity .3s;pointer-events:none}
+.shade.on{opacity:1}
+.sheet h3{margin:0 0 4px;font-size:1.05rem}
+.sheet p{margin:0 0 10px;font-size:.84rem;color:var(--muted)}
+.chs{display:flex;flex-wrap:wrap;gap:7px}
+.chs button{width:52px;font-weight:700}
+.chs .sel{background:var(--btn)!important;border-color:var(--btn)!important;color:#fff!important}
+.done{width:100%;margin-top:12px;background:var(--btn)!important;border-color:var(--btn)!important;color:#fff!important;font-weight:700}
+.help li{font-size:.84rem;margin-bottom:6px}.help ul{padding-left:18px;margin:4px 0}
+.splash{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+.icon{width:110px;height:110px;border-radius:26px;background:linear-gradient(145deg,#2b6aa3,#163b5e);color:#fff;display:grid;place-items:center;font-size:3.1rem;box-shadow:0 10px 24px rgba(29,78,122,.35);animation:pop .7s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.splash h2{margin:18px 0 4px;font-size:1.5rem}
+.splash p{margin:0;color:var(--muted)}
+.splash .steps{margin-top:22px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.splash .steps span{font-size:.78rem;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:3px 10px;animation:fadein .4s ease both}
+.fcard{position:relative;height:250px;border-radius:18px;background:var(--card);border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:transform .45s ease,opacity .45s;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.fcard .gk{font-size:2.6rem}.fcard .en{font-size:1.3rem;font-weight:700;margin-top:6px}.fcard small{color:var(--muted);font-size:.8rem;margin-top:8px}
+.fcard.right{transform:translateX(130%) rotate(14deg);opacity:0}.fcard.left{transform:translateX(-130%) rotate(-14deg);opacity:0}
+.fstack{position:relative;height:250px;margin-top:8px}.fstack .fcard{position:absolute;inset:0}
+.know{width:100%;margin-top:12px;color:var(--green)!important;border-color:var(--green)!important;font-weight:700}
+.stamp{position:absolute;top:16px;padding:3px 10px;border:3px solid;border-radius:8px;font-weight:800;transform:rotate(-12deg);font-size:.9rem}
+.stamp.k{left:16px;color:var(--green)}.stamp.s{right:16px;color:var(--terra);transform:rotate(12deg)}
+.ptab{display:grid;grid-template-columns:42px repeat(3,minmax(0,1fr));gap:5px;font-size:.78rem;align-items:center}
+.ptab .h{text-align:center;color:var(--muted);font-weight:700}.ptab .l{color:var(--muted);font-weight:700}
+.ptab .c{height:40px;border:1.5px solid var(--line);border-radius:10px;display:grid;place-items:center;font-size:1.15rem;background:var(--card);color:var(--terra)}
+.ptab .c.cur{border:2.5px solid var(--blue);background:var(--blue2)}.ptab .c.ok{background:var(--green2);border-color:var(--green);color:var(--ink)}
+.tray{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-top:1.5px solid var(--line);padding:10px 12px 16px;z-index:6}
+.tray .now{font-size:.8rem;margin-bottom:7px}
+.tray .tl{display:flex;flex-wrap:wrap;gap:5px}
+.tray .tl button{min-height:40px!important;width:50px;padding:2px!important;font-size:1.1rem;border-color:#d9b46c!important;background:var(--soft)!important}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.sgrid .hd{text-align:center;font-size:.78rem;color:var(--muted);font-weight:700}
+.sgrid button{font-size:.88rem}.sgrid .on{background:var(--blue2)!important;border-color:var(--blue)!important;font-weight:700}
+.sgrid .ok{background:var(--green2)!important;border-color:var(--green)!important;font-weight:700}
+.chk{width:100%;margin-top:8px;background:var(--btn)!important;border-color:var(--btn)!important;color:#fff!important;font-weight:700}
+.coachline{margin-top:8px;background:var(--softblue);border:1.5px solid var(--blue);border-radius:12px;padding:8px 10px;font-size:.8rem;animation:fadein .4s ease}
+.coachban{display:flex;gap:10px;align-items:center;background:var(--softblue);border:1.5px solid var(--blue);border-radius:14px;padding:10px 12px;margin-top:10px;animation:fadein .4s ease}
+.coachban b{display:block;font-size:.9rem}.coachban span{font-size:.75rem;color:var(--muted)}
+.plan{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px;font-size:.82rem}
+.plan .pt{display:flex;justify-content:space-between;gap:6px;font-weight:700;font-size:.9rem}
+.plan .pt em{font-style:normal;font-size:.7rem;background:var(--red2);color:var(--red);border-radius:999px;padding:2px 8px;white-space:nowrap;align-self:flex-start}
+.plan ol{margin:6px 0 4px;padding-left:18px}.plan li{margin-bottom:5px}
+.nchip{display:inline-block;border:1.5px solid var(--line);border-radius:999px;padding:1px 8px;font-size:.75rem;background:var(--soft);transition:box-shadow .3s}
+.pbar{display:inline-block;width:70px;height:7px;border-radius:4px;background:var(--track);vertical-align:middle;overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--green);transition:width .5s}
+.fixed{margin-top:8px;font-size:.8rem;color:var(--green);font-weight:700;animation:fadein .4s ease}
+.tbar{height:8px;border-radius:4px;background:var(--track);overflow:hidden;margin:6px 0 10px}.tbar i{display:block;height:100%;width:100%;background:var(--gold)}
+.gbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}.gbtns button{font-weight:700;min-height:54px!important}
+.gbtns .ok,.vopts .ok,.rbtns .ok{background:var(--green2)!important;border-color:var(--green)!important}
+.clipt{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--muted);margin-bottom:4px}
+.clipt b{color:var(--ink);font-size:.95rem}
+.timer{font-weight:800;color:var(--terra);font-size:1.05rem}
+.vopts{display:grid;gap:7px;margin-top:10px}
+.rainbox{position:relative;height:420px;border-radius:16px;background:linear-gradient(#dfeaf5,#f4eee2);overflow:hidden;border:1.5px solid var(--line)}
+.drop{position:absolute;top:-40px;padding:5px 12px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);font-size:1.25rem;transition:top 4s linear,opacity .3s,transform .3s}
+.drop.hot{border-color:var(--gold);box-shadow:0 0 12px rgba(192,138,30,.6)}
+.drop.pop{transform:scale(1.4);opacity:0}
+.rstats{display:flex;gap:14px;font-size:.8rem;font-weight:700;margin-bottom:6px}
+.rbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.rbtns button{min-height:40px!important;font-size:.85rem;font-weight:600}
+.mlist div{padding:11px 4px;border-bottom:1px solid var(--line);font-size:.9rem;transition:box-shadow .3s}
+.ptb{width:100%;border-collapse:collapse;font-size:.85rem}.ptb th{color:var(--muted);font-size:.75rem;text-align:left;padding:4px}.ptb td{padding:7px 4px;border-top:1px solid var(--line)}
+.ptb tr{transition:box-shadow .3s}
+.nf{margin-top:8px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.nl{color:var(--blue);font-weight:600;font-size:.84rem;padding:3px 4px;border-radius:8px}
+.celebrate{color:var(--green);font-weight:700}
+.fin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(0,0,0,.45);z-index:15;animation:fadein .4s ease}
+.fin button{background:var(--btn)!important;border-color:var(--btn)!important;color:#fff!important;font-weight:700;padding:10px 22px!important;cursor:pointer!important}
+.fin p{color:#fff;font-weight:700;margin:0;font-size:1.2rem}
+</style>
+
+<style>
+.wahead{margin:-30px -14px 0;padding:34px 12px 10px;background:#075e54;color:#fff;display:flex;align-items:center;gap:10px}
+.wahead b{display:block;font-size:.95rem}.wahead small{font-size:.7rem;opacity:.85}
+.wav{width:36px;height:36px;border-radius:50%;background:#25d366;display:grid;place-items:center;font-weight:700;font-size:.85rem}
+.wachat{margin:0 -14px;padding:12px;min-height:640px;background:#efe7dd}
+:root[data-theme=dark] .wachat{background:#0b141a}
+.wadate{text-align:center;font-size:.7rem;color:#555;background:#fff;border-radius:8px;width:max-content;margin:0 auto 10px;padding:2px 10px}
+.wab{background:#fff;color:#111;border-radius:4px 14px 14px 14px;padding:8px 10px 18px;font-size:.82rem;line-height:1.45;position:relative;box-shadow:0 1px 1px rgba(0,0,0,.12);max-width:92%}
+.wan{color:#b0502a;font-weight:700;font-size:.78rem;margin-bottom:2px}
+.walink{color:#027eb5;text-decoration:underline;word-break:break-all;border-radius:4px}
+.wat{position:absolute;right:8px;bottom:3px;font-size:.66rem;color:#888}
+.hwc{background:var(--softblue);border:1.5px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:3px}
+.hwc small{font-size:.66rem;letter-spacing:.08em;color:var(--green);font-weight:700}.hwc b{font-size:1.15rem}.hwc span{font-size:.8rem;color:var(--muted)}
+.due{color:var(--terra);font-weight:700;font-size:.92rem}
+.hwp{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:9px 12px;margin-top:8px}
+.hwp.cur{border:2px solid var(--blue)}.hwp.dn{opacity:.8}
+.hwp i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--blue2);color:var(--blue);display:grid;place-items:center;font-weight:700;font-size:.85rem;flex:none}
+.hwp b{display:block;font-size:.92rem}.hwp span{font-size:.76rem;color:var(--muted)}
+.fld{display:flex;align-items:center;gap:10px;margin-top:12px}.fld small{font-size:.68rem;letter-spacing:.06em;color:var(--muted);font-weight:700;white-space:nowrap}
+.inp{flex:1;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;color:var(--muted);font-size:.9rem;display:flex}
+.inp.typing{color:var(--ink);border-color:var(--blue)}.inp.typing::after{content:"|";animation:blink 1s steps(1) infinite;color:var(--blue)}
+.asn{margin-top:12px;font-size:.85rem;color:var(--muted)}
+.tst{font-style:normal;font-size:.62rem;background:var(--terra);color:#fff;border-radius:6px;padding:1px 6px;vertical-align:middle}
+.ban{display:flex;align-items:center;gap:10px;background:var(--softblue);border:1.5px solid var(--blue);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.ban i{font-style:normal;font-size:1.3rem}.ban b{display:block;font-size:.9rem}.ban span{font-size:.75rem;color:var(--muted)}.ban .go{margin-left:auto;color:var(--muted)}
+.hl{text-align:left;font-size:.82rem;border-top:1px solid var(--line);margin-top:8px;padding-top:6px}.hl div{display:flex;justify-content:space-between}
+.bs2{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:9px 12px;margin-bottom:8px}
+.bs2.hi{border-color:var(--blue);background:var(--softblue)}.bs2 i{font-style:normal;font-size:1.3rem}.bs2 b{display:block;font-size:.9rem}.bs2 span{font-size:.75rem;color:var(--muted)}
+</style>
+<script>
+{
+const $=s=>document.querySelector(s);
+const view=$('#view'),scr=$('#scr'),finger=$('#finger'),phone=$('#phone');
+let scale=1;
+
+/* ---------- pieces of the app's screens ---------- */
+const top=(title,ch='Ch 2, 3, 4',sub='BIBLICAL GREEK 1')=>`<div class="top"><div><small>${sub}</small><h2>${title}</h2></div><div class="r"><button class="chip" id="chip">${ch} ▾</button><div class="q" id="help">?</div></div></div>`;
+const tabs=on=>`<div class="tabs">${[['practise','▶️','Practise'],['games','🎮','Games'],['study','📚','Study'],['me','👤','Me']].map(([k,i,l])=>`<div id="tab-${k}" class="${k===on?'on':''}"><i>${i}</i>${l}</div>`).join('')}</div>`;
+const ring=(n,max=20)=>{const C=2*Math.PI*18;return `<div class="ring"><svg width="44" height="44"><circle cx="22" cy="22" r="18" stroke="var(--track)"/><circle id="ringc" cx="22" cy="22" r="18" stroke="var(--gold)" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-n/max)}" style="transition:stroke-dashoffset 1.2s ease"/></svg><div class="t" id="ringt">${n}</div></div>`};
+const practiseHome=(ch)=>top('Greek Paradigm<br>Games',ch)+`
+  <button class="pnow" id="pnow"><b>▶ Practise now</b><span>10 questions picked for you · with explanations</span><br><em>Chapter 4 prepositions</em></button>
+  <div class="link">📝 Or take it as a test — 15 questions, score card</div>
+  <div class="card goal">${ring(0)}<div><b>0 / 20 answers today</b><span>Reach your goal two days in a row to start a streak</span></div></div>
+  <div class="duo"><div class="card"><i>📋</i><b>Paradigm chart</b></div><div class="card"><i>⚠️</i><b>Common mistakes</b></div></div>`+tabs('practise');
+const gbar=(icon,title,pr)=>`<div class="gbar"><span class="back">←</span><span class="ttl">${icon} ${title}</span><span class="pr">${pr}</span><button style="min-height:34px;padding:2px 10px">⋯</button></div>`;
+const persons=[['I','1st sg'],['you (sg)','2nd sg'],['he / she / it','3rd sg'],['we','1st pl'],['you (pl)','2nd pl'],['they','3rd pl']];
+const qVerb=()=>gbar('▶️','Practise now','1 / 10')+`<div class="qcard" id="qcard"><div class="ask">Who is doing the action?</div>
+  <div class="big gk">βλεπομεν</div><div class="from">from <span class="gk">βλεπω</span></div>
+  <div class="opts">${persons.map(([a,b])=>`<button data-o="${a}">${a}<small>${b}</small></button>`).join('')}</div><div id="fb"></div></div><div id="nx"></div>`;
+const qNoun=()=>gbar('▶️','Practise now','2 / 10')+`<div class="qcard" id="qcard"><div class="ask">Which case and number?</div>
+  <div class="big gk">λογον</div><div class="from">from <span class="gk">λογος</span>, word</div>
+  <div class="opts two">${['Nom sg','Acc sg','Gen sg','Dat sg'].map(a=>`<button data-o="${a}">${a}</button>`).join('')}</div><div id="fb"></div></div><div id="nx"></div>`;
+const gamesScr=()=>top('Games')+`
+  <div class="sec">WORDS</div>
+  <div class="row"><i>🃏</i><div><b>Flashcards</b><span>Learn the words, most common first</span></div><span class="go">›</span></div>
+  <div class="row"><i>📚</i><div><b>Vocab Quiz</b><span>Pick the English for each word</span></div><span class="go">›</span></div>
+  <div class="sec">ENDINGS</div>
+  <div class="row"><i>🧱</i><div><b>Paradigm Builder</b><span>Build whole paradigm tables</span></div><span class="go">›</span></div>
+  <div class="row"><i>🎛️</i><div><b>Parsing</b><span>Parse whole forms · verb endings</span></div><span class="go">›</span></div>
+  <div class="sec">READING</div>
+  <div class="row"><i>📖</i><div><b>Reading sentences</b><span>Subject &amp; object · genitive chains</span></div><span class="go">›</span></div>
+  <div class="row" id="preps"><i>🧭</i><div><b>Prepositions</b><span>Prepositions and their cases</span></div><span class="go">›</span></div>`+tabs('games');
+const launchScr=()=>`<div class="gbar"><span class="back">←</span><span class="ttl">🧭 Prepositions</span><div class="q">?</div></div>
+  <div class="desc" style="min-height:0">Where things are and where they go — and which case each preposition takes.</div>
+  <div class="mode"><button id="learn">📖 Learn</button><button id="test">📝 Test</button></div>
+  <div class="desc" id="mdesc">Choose how you want to play.</div>
+  <button class="start" id="start">▶ Start</button>
+  <div class="card" style="margin-top:16px;font-size:.84rem;color:var(--muted)">Playing as <b style="color:var(--ink)">Anna</b> · change</div>`;
+const scoreScr=()=>`<div class="score"><small>BIBLICAL GREEK 1 · SCORE CARD</small><div class="nm">Anna</div><div class="gm">🧭 Prepositions · Ch 2, 3, 4</div>
+  <div class="pts">13 / 15</div><div><b>87%</b> · Great work! ⭐</div><div class="meta">Mon, 28 Dec, 2026, 4:15 pm · Time: 3m 40s</div>
+  <div class="code" id="code"><small>APP · PHONE CMKY</small><b>Check: H5D-K2T</b></div></div>
+  <button class="share" id="share">📤 Share score card</button>
+  <div class="link" style="text-align:center" id="copy">📋 Copy the result as text</div>
+  <div class="two"><button>Try again</button><button>Home</button></div>`;
+const studyScr=()=>top('Study')+`<div class="search" id="search">Look up a word: logos, λογος or “word”</div><div id="word"></div>
+  <div class="duo"><div class="card" id="chart"><i>📋</i><b>Paradigm chart</b><span>Every table in one place</span></div><div class="card" id="mist"><i>⚠️</i><b>Common mistakes</b><span>And your coach’s plan</span></div></div>
+  <div class="sec">REVISION NOTES · CHAPTER 2</div>
+  <div class="row" id="note1"><i>🧭</i><div><b>What the four cases do</b></div></div>
+  <div class="row"><i>🙋</i><div><b>Present verb endings</b></div></div>`+tabs('study');
+const meScr=()=>top('Me')+`
+  <div class="card goal" id="goal">${ring(6)}<div><b id="goalb">6 / 20 answers today</b><span id="goals">Reach your goal two days in a row to start a streak</span></div></div>
+  <div class="sec">MY PROGRESS</div>
+  <div class="row" id="words"><i>📅</i><div><b>My words</b><span>24 learned · <b style="display:inline;color:var(--terra)">5 due today</b> · 40 still new</span></div><span class="go">›</span></div>
+  <div class="row" id="coach"><i>🧭</i><div><b>My coach</b><span>Working on: mixing up the person endings · 4 / 6 right in a row</span></div><span class="go">›</span></div>
+  <div class="row"><i>📊</i><div><b>My weak spots</b><span>Every kind of question, weakest first</span></div><span class="go">›</span></div>`+tabs('me');
+const chapterSheet=`<div class="shade" id="shade"></div><div class="sheet" id="sheet"><h3>📖 Chapters</h3><p>Tap the chapters you have studied. New grammar only appears once its chapter is chosen.</p>
+  <div class="chs">${[2,3,4,5,6,7].map(c=>`<button data-c="${c}" class="${c===2?'sel':''}">${c}</button>`).join('')}<button style="width:auto">All</button></div><button class="done" id="done">Done</button></div>`;
+const helpSheet=`<div class="shade" id="shade"></div><div class="sheet help" id="sheet"><h3>❓ How this works</h3><ul>
+  <li><b>▶ Practise</b> — tap <b>Practise now</b> for 10 questions picked for you.</li>
+  <li><b>🎮 Games</b> — every kind of practice. Choose <b>Learn</b> or <b>Test</b>.</li>
+  <li><b>📚 Study</b> — notes, the paradigm chart and look-up.</li>
+  <li><b>👤 Me</b> — your goal, words to review and your coach.</li></ul><button class="done">Got it</button></div>`;
+
+const flashScr=()=>`<div class="gbar"><span class="back">←</span><span class="ttl">🃏 Flashcards</span><span class="pr" id="fc">0 / 27</span></div>
+  <div style="font-size:.8rem;color:var(--muted)">Ch 2, 3, 4 · most common first</div>
+  <div class="fstack"><div class="fcard" id="card2"><div class="gk">ἀγαπη</div><small>Not sure? Tap the card to see the meaning</small></div>
+  <div class="fcard" id="card1"><div class="gk">λογος</div><small id="fhint">Not sure? Tap the card to see the meaning</small></div></div>
+  <button class="know" id="know">✓ I know it</button>
+  <div class="hint" style="font-size:.78rem">Swipe → if you know it, ← if not.</div>`;
+const pbScr=()=>`<div class="gbar"><span class="back">←</span><span class="ttl">🧱 Paradigm Builder</span><button style="min-height:34px;padding:2px 10px">⋯</button></div>
+  <div class="qcard"><div style="font-size:.84rem">Build the table. Tap an ending at the bottom to fill the <b style="color:var(--blue)">blue box</b>.</div>
+  <div style="display:flex;justify-content:space-between;margin:8px 0 4px"><b>The article</b><span class="gk">ὁ ἡ το</span></div>
+  <div style="color:var(--blue);font-weight:700;font-size:.85rem;margin-bottom:4px">Singular</div>
+  <div class="ptab"><span></span><span class="h">Masc</span><span class="h">Fem</span><span class="h">Neut</span>
+  ${['Nom','Acc','Gen','Dat'].map((r,i)=>`<span class="l">${r}</span>${[0,1,2].map(j=>`<div class="c gk${i===0&&j===0?' cur':''}" id="p${i}${j}">—</div>`).join('')}`).join('')}</div></div>
+  <div class="tray"><div class="now" id="pnow2">Now: <b>Nominative singular masculine</b> → __</div><div class="tl">${['αἱ','ἡ','ὁ','οἱ','τα','ταις','τας','τῃ','την','της','το','τοις','τον','του','τους','τῳ','των'].map(x=>`<button class="gk" data-t="${x}">${x}</button>`).join('')}</div></div>`;
+const sorterScr=()=>`<div class="gbar"><span class="back">←</span><span class="ttl">🗂️ Ending Sorter</span><button style="min-height:34px;padding:2px 10px">⋯</button></div>
+  <div class="qcard"><div style="font-size:.88rem">Tap <b>every</b> box this form could be. Sometimes there are two!</div>
+  <div class="big gk">ἡμερας</div><div class="from">from <span class="gk">ἡμερα</span> (feminine)</div>
+  <div class="sgrid"><span class="hd">Singular</span><span class="hd">Plural</span>
+  ${['Nominative','Accusative','Genitive','Dative'].map(c=>`<button id="s-${c}-s">${c}</button><button id="s-${c}-p">${c}</button>`).join('')}</div>
+  <button class="chk" id="chk">Check</button><div id="fb"></div></div>`;
+const coachQ=()=>gbar('🙋','Who’s Doing It?','4 / 10')+`<div class="qcard"><div class="ask">Who is doing the action?</div>
+  <div class="big gk">λυεις</div><div class="from">from <span class="gk">λυω</span></div>
+  <div class="opts">${persons.map(([a,b])=>`<button data-o="${a}">${a}<small>${b}</small></button>`).join('')}</div><div id="fb"></div></div>`;
+const coachScr=()=>`<div class="gbar"><span class="back">←</span><span class="ttl">⚠️ Common mistakes</span></div>
+  <div class="card" style="background:var(--softblue)"><b>🧭 Your coach</b><div style="font-size:.78rem;color:var(--muted);margin-top:2px">From your recent answers, these are the slips you make most. Work on the top one first.</div>
+  <div class="plan" id="plan"><div class="pt">Mixing up the person endings<em>3× lately</em></div>
+   <div style="color:var(--muted);font-size:.76rem">Your slips: <span class="gk">λυεις · βλεπετε</span></div>
+   <ol><li>Read <span class="nchip" id="c1">📚 Present verb endings</span></li>
+   <li>Practise in Learn mode: <span class="nchip" id="c2">🎮 Who’s Doing It?</span></li>
+   <li>Get <b>6 right in a row</b> on these questions: <span class="pbar"><i id="pb"></i></span> <span id="pn">0</span> / 6</li></ol>
+   <div style="font-size:.78rem"><b>Fix:</b> read the very last letters: ς → you, μεν → we, τε → you (pl).</div></div>
+  <div id="fixed"></div></div>`;
+
+const blitzScr=()=>`<div class="gbar"><span class="back">←</span><span class="ttl">⚡ Gender Blitz · with endings</span><span class="pr" id="bsc">✓ 7</span></div>
+  <div class="qcard"><div class="ask">Which gender is the word this form comes from?</div><div class="tbar"><i id="tb"></i></div>
+  <div class="big gk" id="bw">καρδιας</div><div class="gbtns"><button id="gM">Masc</button><button id="gF">Fem</button><button id="gN">Neut</button></div></div>`;
+const sprintScr=()=>`<div class="gbar"><span class="back">←</span><span class="ttl">📚 Vocab Quiz · ⏱</span><span class="timer" id="tm">0:42</span></div>
+  <div class="qcard"><div class="clipt"><span>Sprint with endings · 60 seconds</span><b id="vsc">✓ 9</b></div>
+  <div class="big gk" id="vw">ἀκουομεν</div><div class="vopts" id="vo">${['we hear','they hear','you (pl) hear','we see'].map(x=>`<button data-v="${x}">${x}</button>`).join('')}</div></div>`;
+const rainScr=()=>`<div class="gbar"><span class="back">←</span><span class="ttl">🌧️ Ending Rain</span><span class="pr">❤️❤️❤️</span></div>
+  <div class="rstats"><span>Level 2</span><span id="rsc">✓ 12</span><span id="rst">🔥 5</span></div>
+  <div class="rainbox" id="rb"></div><div class="rbtns">${['Nominative','Accusative','Genitive','Dative'].map(x=>`<button data-r="${x}">${x}</button>`).join('')}</div>`;
+function drop(id,word,left,hot){const rb=$('#rb');if(!rb)return;rb.insertAdjacentHTML('beforeend',`<div class="drop gk${hot?' hot':''}" id="${id}" style="left:${left}%">${word}</div>`);requestAnimationFrame(()=>requestAnimationFrame(()=>{const d=$('#'+id);if(d)d.style.top='330px'}))}
+function popDrop(id){const d=$('#'+id);if(d){d.style.top=d.getBoundingClientRect().top-$('#rb').getBoundingClientRect().top+'px';d.classList.add('pop')}}
+const ok=(sel,next)=>{tap(sel);view.querySelector(sel).classList.add('ok');if(next)setTimeout(next,350)};
+
+const hintGame=()=>`<div class="gbar"><span class="back">←</span><span class="ttl">🙋 Who’s Doing It?</span><span class="pr">2 / ∞</span><button id="gm" style="min-height:34px;padding:2px 10px">⋯</button></div>
+  <div class="qcard"><div class="ask">Who is doing the action?</div><div class="big gk">ἀκουετε</div><div class="from">from <span class="gk">ἀκουω</span></div>
+  <div class="opts">${persons.map(([a,b])=>`<button>${a}<small>${b}</small></button>`).join('')}</div></div>`;
+const gameMenuSheet=`<div class="shade" id="shade"></div><div class="sheet" id="sheet"><h3>🙋 Who’s Doing It?</h3><div class="mlist">
+  <div id="mhow">❓ How to play</div><div id="mtable">📖 Show the table</div><div>⏩ Auto-next after a right answer <span style="float:right">☑</span></div><div>📚 Notes for this game</div><div>📋 Paradigm chart</div><div style="color:var(--red)">⏏ Leave the game</div></div></div>`;
+const tableSheet=`<div class="shade" id="shade"></div><div class="sheet" id="sheet"><h3>📖 Present active indicative</h3><p>Look at the ending of <span class="gk">ἀκουετε</span>.</p>
+  <table class="ptb"><tr><th></th><th>Singular</th><th>Plural</th></tr><tr><td>1st</td><td><span class="gk">-ω</span> I</td><td><span class="gk">-ομεν</span> we</td></tr>
+  <tr id="trow"><td>2nd</td><td><span class="gk">-εις</span> you (sg)</td><td><b><span class="gk">-ετε</span> you (pl)</b></td></tr><tr><td>3rd</td><td><span class="gk">-ει</span> he/she/it</td><td><span class="gk">-ουσι(ν)</span> they</td></tr></table></div>`;
+const howSheet=`<div class="shade" id="shade"></div><div class="sheet" id="sheet"><h3>❓ Who’s Doing It?</h3><p style="color:var(--ink)">A verb form appears. Tap <b>who</b> is doing the action: look at the ending.</p>
+  <div class="nf"><div style="font-size:.72rem;font-weight:700;color:var(--muted)">📚 REVISE</div><span class="nchip" id="r1">📚 Present verb endings</span>
+  <div class="nl" id="r2">📚 Browse all revision notes →</div><div class="nl" id="r3">📋 Paradigm chart: every table in one place →</div><div class="nl" id="r4">⚠️ Common mistakes and how to fix them →</div></div></div>`;
+
+/* ---------- moving the pointer ---------- */
+function pos(sel){const e=view.querySelector(sel)||scr.querySelector(sel);if(!e)return null;const r=e.getBoundingClientRect(),s=scr.getBoundingClientRect();return [(r.left-s.left+r.width/2)/scale,(r.top-s.top+r.height/2)/scale,e]}
+function to(sel){const p=pos(sel);if(!p)return;finger.style.left=p[0]+'px';finger.style.top=p[1]+'px';finger.classList.add('on')}
+function tap(sel){const p=pos(sel);if(!p)return;finger.classList.add('down');setTimeout(()=>finger.classList.remove('down'),160);
+  const r=document.createElement('div');r.className='ripple';r.style.left=p[0]+'px';r.style.top=p[1]+'px';scr.appendChild(r);setTimeout(()=>r.remove(),600);
+  p[2].classList.add('press');setTimeout(()=>p[2].classList.remove('press'),160)}
+const hideF=()=>finger.classList.remove('on');
+function show(html,fade=true){view.innerHTML=html;scr.querySelectorAll('.sheet,.shade,.toast,.fin,.menu,.dlg,.ssheet,.addp,.kb').forEach(e=>e.remove());if(fade){view.classList.remove('fade');void view.offsetWidth;view.classList.add('fade')}}
+function addSheet(html){scr.insertAdjacentHTML('beforeend',html);requestAnimationFrame(()=>requestAnimationFrame(()=>{$('#sheet').classList.add('up');$('#shade').classList.add('on')}))}
+function dropSheet(){const s=$('#sheet'),d=$('#shade');if(s){s.classList.remove('up');d.classList.remove('on');setTimeout(()=>{s.remove();d.remove()},400)}}
+const glow=(sel,on=true)=>{const e=view.querySelector(sel);if(e)e.classList.toggle('glow',on)};
+const cap=(html)=>{$('#cap').innerHTML=`<span class="n">${cur?cur+' · ':''}${SC[cur].name}</span>${html}`};
+function nextBar(){$('#nx').innerHTML=`<button class="next" id="next"><span class="fill" id="fill"></span><span>Next →</span></button><div class="hint" id="hint">Tap the question or the explanation to stay on this answer</div>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const f=$('#fill');if(f){f.style.transition='width 5s linear';f.style.width='100%'}}))}
+function holdBar(){const f=$('#fill');if(!f)return;const w=f.getBoundingClientRect().width/scale;f.style.transition='none';f.style.width=w+'px';$('#hint').textContent='Staying on this answer — tap Next when ready'}
+function typeInto(sel,text,t0,step){const out=[];for(let i=1;i<=text.length;i++)out.push([t0+i*step,()=>{const e=view.querySelector(sel);e.classList.add('typing');e.textContent=text.slice(0,i)}]);return out}
+
+/* ---------- homework screens ---------- */
+const waScr=()=>`<div class="wahead"><span class="back" style="color:#fff">←</span><span class="wav">Gk</span><div><b>BTh Greek class</b><small>Thomas, Anna, Joel, Ben, +26</small></div></div>
+  <div class="wachat"><div class="wadate">Today</div>
+  <div class="wab" id="wab"><div class="wan">Thomas Mathew</div>
+   <div>📝 Greek homework: Ch 3 · first declension</div><div><b>📅 Due: Tue 5 Jan</b></div>
+   <div>1. Paradigm Builder · 1st declension, α endings · 2 tables</div><div>2. Vocab Quiz · new in Ch 3 · with endings · 15 questions</div>
+   <div>⏱ About 7 minutes</div><div>▶ Start here: <span class="walink" id="walink">tmat80.github.io/greek/?h=8Y5K.3.270105…</span></div>
+   <div>When you finish, tap 📤 Send result and post it here.</div><span class="wat">8:05 pm</span></div></div>`;
+const hwScr=(name)=>`<div class="gbar"><span class="back">←</span><span class="ttl">📝 Homework</span></div>
+  <div class="hwc"><small>FROM YOUR TEACHER</small><b>Ch 3 · first declension</b><div class="due">📅 Due Tue 5 Jan · in 7 days</div><span>2 parts. You can stop between parts and come back. No hints. About 7 minutes.</span></div>
+  <div class="hwp cur"><i>1</i><div><b>🧱 Paradigm Builder</b><span>1st declension, α endings · 2 tables</span></div></div>
+  <div class="hwp"><i>2</i><div><b>📚 Vocab Quiz</b><span>new in Ch 3 · with endings · 15 questions</span></div></div>
+  ${name?`<div class="asn">Doing it as <b>${name}</b> · <span style="color:var(--blue);font-weight:600">change</span></div>`
+    :`<div class="fld" id="fld"><small>YOUR FULL NAME</small><div class="inp" id="nm">as on the class register</div></div>`}
+  <button class="start" id="go">▶ Start part 1</button>`;
+const hwQ=()=>`<div class="gbar"><span class="back">←</span><span class="ttl">📚 Vocab Quiz <em class="tst">TEST</em></span><span class="pr">Q 1 / 15</span></div>
+  <div class="qcard"><div class="tbar"><i id="tb"></i></div><div class="ask">What does this form mean?</div><div class="big gk">ἡμεραις</div>
+  <div class="vopts">${['to/for the days','of the day','the days','of the days'].map((x,i)=>`<button id="v${i}">${x}</button>`).join('')}</div></div>`;
+const betweenScr=()=>`<div class="gbar"><span class="ttl" style="text-align:center">📝 Ch 3 · first declension</span></div>
+  <div class="score" style="padding:12px"><small>PART 1 · PARADIGM BUILDER</small><div class="pts">40 / 48</div><div>Good work 👍</div></div>
+  <div class="hwp dn" style="margin-top:10px"><i>✓</i><div><b>🧱 Paradigm Builder</b><span>40 / 48</span></div></div>
+  <div class="hwp cur"><i>2</i><div><b>📚 Vocab Quiz</b><span>Next · 15 questions</span></div></div>
+  <button class="start" id="p2">▶ Start part 2</button><button style="width:100%;margin-top:8px" id="brk">Take a break</button>`;
+const homeBan=()=>top('Greek Paradigm<br>Games','Ch 2, 3')+`<div class="ban" id="ban"><i>📝</i><div><b>Homework: Ch 3 · first declension</b><span>1 of 2 parts done · due Tue 5 Jan (in 7 days)</span></div><span class="go">›</span></div>
+  <button class="pnow"><b>▶ Practise now</b><span>10 questions picked for you · with explanations</span></button>`+tabs('practise');
+const resultScr=()=>`<div class="score"><small>BIBLICAL GREEK 1 · HOMEWORK</small><div class="nm">Anna Thomas</div><div class="gm">Ch 3 · first declension</div>
+  <div class="pts">53 / 63</div><div><b>84%</b> · Good work 👍</div>
+  <div class="hl"><div><span>1. Paradigm Builder</span><b>40 / 48</b></div><div><span>2. Vocab Quiz</span><b>13 / 15</b></div></div>
+  <div class="meta">Attempt 1 · on time · Tue, 29 Dec, 8:40 pm</div><div class="code" id="code"><small>APP · PHONE CMKY</small><b>Check: RNA-S13</b></div></div>
+  <button class="share" id="send">📤 Send result</button>
+  <div id="learn"></div>`;
+const learnBtns=`<div class="sec">NOW LEARN FROM IT</div>
+  <div class="bs2 hi" id="l1"><i>🎯</i><div><b>Practise what you missed</b><span>10 questions · Learn mode with explanations</span></div></div>
+  <div class="bs2" id="l2"><i>📖</i><div><b>Practise Paradigm Builder in Learn mode</b><span>Fresh questions, hints on</span></div></div>
+  <div class="bs2" id="l3"><i>🔁</i><div><b>Retake the whole homework</b><span>Attempt 2 · new questions · sends a new result</span></div></div>`;
+const meHw=()=>top('Me')+`<div class="sec">MY PROGRESS</div>
+  <div class="row"><i>🧭</i><div><b>My coach</b><span>Working on: stopping at the first parse</span></div><span class="go">›</span></div>
+  <div class="row" id="paste"><i>📝</i><div><b>Paste a homework link</b><span>If a homework link opened in your browser instead of this app</span></div><span class="go">›</span></div>
+  <div class="row"><i>📊</i><div><b>My weak spots</b><span>Every kind of question, weakest first</span></div><span class="go">›</span></div>`+tabs('me');
+const pasteSheet=`<div class="shade" id="shade"></div><div class="sheet" id="sheet"><h3>📝 Paste a homework link</h3><p>Copy your teacher’s homework message from WhatsApp and paste it here.</p>
+  <div class="inp" id="pbox" style="min-height:70px;align-items:flex-start">Paste the message or link here</div><button class="done" id="pgo">Open the homework</button></div>`;
+const KB=`<div class="kb" style="position:absolute;left:0;right:0;bottom:0;height:200px;background:var(--track);z-index:7;border-top:1px solid var(--line)"></div>`;
+
+/* ---------- the scenes ---------- */
+const SC=[
+ {name:'Welcome',dur:5.5,init(){hideF();show(`<div class="splash"><div class="icon gk">📝</div><h2>Doing your homework</h2><p>Biblical Greek 1 · about 2 minutes</p>
+   <div class="steps">${['The link','Your name','The parts','Breaks','Send your result','Learn from it','Link in the browser?'].map((s,i)=>`<span style="animation-delay:${.6+i*.25}s">${s}</span>`).join('')}</div></div>`)},
+  cap:'How homework works: from your teacher’s message to <b>sending your result</b>, and then <b>learning from your mistakes</b>.',steps:[]},
+ {name:'1 · The link',dur:9,init(){show(waScr())},
+  cap:'Your teacher posts the homework in the class <b>WhatsApp</b> group: what to do, the <b>due date</b> and about how long it takes.',
+  steps:[[2,()=>glow('#wab')],[4,()=>{glow('#wab',false);to('#walink');cap('Tap the link under <b>Start here</b>. It opens the homework in the app.')}],[5.4,()=>tap('#walink')],[6,()=>glow('#walink')],[7.5,hideF]]},
+ {name:'2 · Your name',dur:12,init(){show(hwScr(''))},
+  cap:'The homework screen shows the parts and the due date. The first time, type your <b>full name, exactly as on the class register</b>.',
+  steps:[[1.8,()=>to('#nm')],[2.5,()=>{tap('#nm');scr.insertAdjacentHTML('beforeend',KB);$('#nm').classList.add('typing');$('#nm').textContent=''}],...typeInto('#nm','Anna Thomas',2.8,.16),
+   [4.8,()=>{scr.querySelector('.kb')?.remove();$('#nm').classList.remove('typing');glow('#fld');cap('Your teacher matches results by name, so use the <b>same full name every time</b>. After that, the app remembers it.')}],
+   [8.6,()=>{glow('#fld',false);to('#go')}],[9.4,()=>tap('#go')],[10,hideF]]},
+ {name:'3 · The parts',dur:10,init(){show(hwQ());requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=$('#tb');if(b){b.style.transition='width '+(9/SPEED)+'s linear';b.style.width='0%'}}))},
+  cap:'Each part is a <b>test</b>: no hints. If your teacher set a timer, a bar runs down above each question; running out counts as wrong.',
+  steps:[[3.5,()=>to('#v0')],[4.4,()=>{tap('#v0');$('#v0').classList.add('ok');const b=$('#tb');if(b){b.style.transition='none';b.style.width=b.getBoundingClientRect().width/scale+'px'}}],
+   [5.4,()=>{hideF();cap('ἡμεραις = <b>to/for the days</b> (dative plural). Questions are different for each student, and every time you try.')}]]},
+ {name:'4 · Take a break',dur:10,init(){show(betweenScr())},
+  cap:'After each part you see your score for that part. Carry on, or <b>take a break</b>: your progress is saved.',
+  steps:[[3,()=>to('#brk')],[3.8,()=>tap('#brk')],[4.4,()=>{hideF();show(homeBan());glow('#ban');cap('The <b>homework banner</b> on the home screen shows what’s left and when it’s due. Tap it to carry on.')}],[8.5,()=>glow('#ban',false)]]},
+ {name:'5 · Send your result',dur:11,init(){show(resultScr())},
+  cap:'At the end you get your result: each part, your attempt, and whether it was <b>on time</b>.',
+  steps:[[2.6,()=>{glow('#code');cap('The <b>check code</b> shows your teacher the result is genuine. If anyone changes the text, it no longer checks out.')}],
+   [6,()=>{glow('#code',false);to('#send')}],[6.8,()=>{tap('#send');scr.insertAdjacentHTML('beforeend','<div class="toast">Opens WhatsApp with your result</div>');
+     cap('Tap <b>📤 Send result</b> and post it in the class group. Do this first, before anything else.')}],[9.5,hideF]]},
+ {name:'6 · Learn from it',dur:12,init(){show(resultScr(),false);$('#learn').innerHTML=learnBtns;view.scrollTop=0;setTimeout(()=>{view.querySelector('.score').style.display='none'},10)},
+  cap:'Then <b>learn from it</b>. Missed some? <b>Practise what you missed</b>: the same questions, in Learn mode, with explanations.',
+  steps:[[1.5,()=>glow('#l1')],[4.8,()=>{glow('#l1',false);glow('#l2');cap('Or practise that game in <b>Learn mode</b>, with hints and the tables to help you.')}],
+   [8,()=>{glow('#l2',false);glow('#l3');cap('Ready to try again? <b>Retake the whole homework</b>. It has new questions and is sent as <b>attempt 2</b>.')}],[11.5,()=>glow('#l3',false)]]},
+ {name:'7 · Link opened in the browser?',dur:12,init(){show(meHw())},
+  cap:'On some phones the link opens in the <b>browser</b> instead of the app. That still works. To do it in the app instead:',
+  steps:[[2.6,()=>{to('#paste');cap('Copy the homework message in WhatsApp, open the app, and go to <b>Me → Paste a homework link</b>.')}],[3.6,()=>tap('#paste')],[4.2,()=>{hideF();addSheet(pasteSheet)}],
+   [5.6,()=>{const b=$('#pbox');if(b){b.classList.add('typing');b.textContent='📝 Greek homework: Ch 3 · first declension … ▶ Start here: tmat80.github.io/greek/?h=8Y5K…'}}],
+   [7.2,()=>to('#pgo')],[8,()=>tap('#pgo')],[8.6,()=>{dropSheet();hideF();cap('Paste the message, tap <b>Open the homework</b>, and you’re in. That’s it — good luck!')}]]}
+];
+
+
+/* ---------- player ---------- */
+const EMBED=!!window.EMBED;
+const SPEED=0.7;   // below 1 = slower, more time to read
+if(EMBED)document.documentElement.classList.add('embed');
+SC.forEach(x=>x.name=x.name.replace(/^\d+ · /,''));
+if(Array.isArray(window.ONLY)){const K=SC.filter((x,i)=>window.ONLY.includes(i));SC.length=0;SC.push(...K);document.querySelector('#head h1').textContent='Quick tour';SC[0].cap='A quick tour of the main things: <b>choosing your chapters</b>, Practise now, Learn or Test, <b>your score card</b> and where to find <b>help</b>.'}
+const MINS=Math.max(1,Math.round(SC.reduce((a,x)=>a+x.dur,0)/SPEED/30)/2);
+let cur=0,t=0,ran=0,playing=true,last=performance.now();
+const bar=$('#bar');bar.innerHTML=SC.map((s,i)=>`<button data-i="${i}" aria-label="${s.name}"><i></i></button>`).join('');
+function go(i){cur=Math.max(0,Math.min(SC.length-1,i));t=0;ran=0;SC[cur].init();cap(SC[cur].cap);$('#count').textContent=`${cur+1} / ${SC.length}`;paint()}
+function paint(){bar.querySelectorAll('i').forEach((e,i)=>e.style.width=(i<cur?100:i>cur?0:Math.min(100,100*t/SC[cur].dur))+'%')}
+function setPlay(p){playing=p;$('#play').textContent=p?'❚❚ Pause':'▶ Play';last=performance.now()}
+function endShow(){setPlay(false);scr.insertAdjacentHTML('beforeend',`<div class="fin"><p>${EMBED?'All done!':'End of the video'}</p><button id="again">↺ Watch again</button>${EMBED?'<button id="fclose">✓ Close</button>':''}</div>`);$('#again').onclick=()=>{go(0);setPlay(true)};if($('#fclose'))$('#fclose').onclick=()=>parent.postMessage('gk-vid-close','*')}
+function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(playing){t+=dt*SPEED;const st=SC[cur].steps;while(ran<st.length&&st[ran][0]<=t){st[ran][1]();ran++}
+    if(t>=SC[cur].dur){if(cur<SC.length-1)go(cur+1);else endShow()}paint()}
+  requestAnimationFrame(frame)}
+bar.onclick=e=>{const b=e.target.closest('button');if(b){go(+b.dataset.i);setPlay(true)}};
+$('#prev').onclick=()=>{go(cur-1);setPlay(true)};$('#next').onclick=()=>{go(cur+1);setPlay(true)};
+$('#play').onclick=()=>{if(scr.querySelector('.fin')){go(0);setPlay(true)}else setPlay(!playing)};
+addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();$('#play').click()}else if(e.key==='ArrowRight')$('#next').click();else if(e.key==='ArrowLeft')$('#prev').click()});
+function fit(){const st=$('#stage'),w=st.clientWidth,h=st.clientHeight;scale=Math.min(w/372,h/760,1.1);phone.style.transform=`scale(${scale})`}
+new ResizeObserver(fit).observe($('#stage'));fit();
+go(0);requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

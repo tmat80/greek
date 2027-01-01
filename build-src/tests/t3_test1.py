@@ -1,0 +1,46 @@
+import asyncio,json
+from playwright.async_api import async_playwright
+PW=open('/home/claude/.tch_secret').read().strip()
+APP='file:///home/claude/app-ac-test.html'
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch()
+        tc=await b.new_context(viewport={'width':1366,'height':860}); await tc.grant_permissions(['clipboard-read','clipboard-write'])
+        T=await tc.new_page(); errs=[]
+        T.on('pageerror',lambda e:errs.append('T:'+str(e)))
+        T.on('console',lambda m:errs.append('Tc:'+m.text) if m.type=='error' else None)
+        await T.goto(APP); await T.wait_for_timeout(300)
+        await T.evaluate("localStorage.clear()"); await T.reload(); await T.wait_for_timeout(200)
+        ok=await T.evaluate(f"teacherUnlock({json.dumps(PW)})"); print('unlock',ok)
+        await T.evaluate("ST.tab='teacher';save('gk-settings',ST);home()"); await T.wait_for_timeout(300)
+        await T.screenshot(path='s3_hw_empty.png')
+        await T.click('text=＋ New homework >> nth=0'); await T.wait_for_timeout(1500)
+        fr=T.frames[1] if len(T.frames)>1 else None
+        print('frames',len(T.frames), (await fr.evaluate("document.body.innerText.slice(0,120)")) if fr else None)
+        await T.screenshot(path='s3_builder.png')
+        await T.click('[data-a="bch"][data-n="3"]'); await T.wait_for_timeout(200)
+        await T.click('[data-a="bfocus"][data-g="paradigm"]'); await T.wait_for_timeout(1200)
+        print('paradigm opts',await T.evaluate("[...document.querySelectorAll('[data-c=bver] option')].map(o=>o.textContent).slice(0,4)"))
+        await T.select_option('[data-c="bver"]',index=1); await T.wait_for_timeout(300)
+        await T.click('#binfo [data-a="btog"]'); await T.wait_for_timeout(200)
+        await T.click('[data-a="bfocus"][data-g="vocab"]'); await T.wait_for_timeout(300)
+        await T.select_option('[data-c="bver"][data-j="1"]',value='1'); await T.select_option('[data-c="bver"][data-j="2"]',value='1'); await T.wait_for_timeout(300)
+        await T.click('[data-a="bsec"][data-d="1"]'); await T.click('[data-a="bn"][data-d="-1"]'); await T.wait_for_timeout(200)
+        await T.click('#binfo [data-a="btog"]'); await T.wait_for_timeout(1200)
+        print('side:',await T.inner_text('#bside'))
+        fr=T.frames[1]; print('preview frame:',(await fr.evaluate("document.body.innerText.slice(0,160)")).replace('\n',' | '))
+        await T.screenshot(path='s3_builder2.png')
+        await T.fill('[data-c="btitle"]','Ch 3 · first declension'); await T.press('[data-c="btitle"]','Tab')
+        await T.click('[data-a="bsave"]'); await T.wait_for_timeout(300)
+        await T.screenshot(path='s3_hw_view.png')
+        await T.click('[data-a="hcopy"]'); await T.wait_for_timeout(200)
+        msg=await T.evaluate("navigator.clipboard.readText()"); print('MSG:\n'+msg)
+        link=[l for l in msg.split('\n') if 'Start here' in l][0].split('Start here: ')[1]
+        print('link len',len(link.split('?')[1]))
+        await T.click('[data-a="hstudent"]'); await T.wait_for_timeout(1500)
+        await T.screenshot(path='s3_studentprev.png')
+        await T.click('.t3ovside [data-a="tstudentx"]'); await T.wait_for_timeout(200)
+        json.dump({'link':link},open('/tmp/t3link.json','w'))
+        open('/tmp/t3ls.json','w').write(await T.evaluate("JSON.stringify(Object.assign({},localStorage))"))
+        print('ERRS',errs[:10]); await b.close()
+asyncio.run(main())
