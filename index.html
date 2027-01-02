@@ -6151,7 +6151,8 @@ function t3Homework(M){
       <div class="t3cols"><div style="display:flex;flex-direction:column;gap:10px">
           <b>What students do</b>
           <div class="t3parts">${h.p.map((p,i)=>`<div class="t3card"><span class="t3big">${GAMES[p.g].icon}</span><div><span class="t3lbl">PART ${i+1}</span><b style="display:block">${esc(GAMES[p.g].title)}</b><span class="sub">${esc(hwPartDetail(p,h.ch))} · about ${hwMins(p,h.ch)} min</span><p class="sub" style="margin:4px 0 0">${esc(HWCAT[p.g][3])}</p></div></div>`).join('')}</div>
-          <div class="t3card t3row"><b>${n}${N?` of ${N}`:''} student${n===1?' has':'s have'} sent a result</b><span class="sub">${late?late+' late':'none late'}${tHwWaiting(B,h.id)?` · <b style="color:var(--terra)">${tHwWaiting(B,h.id)} waiting for a name</b>`:''}</span><button class="link" data-a="tsec" data-s="res" style="margin-left:auto">See results →</button></div></div>
+          <div class="t3card t3row"><b>${n}${N?` of ${N}`:''} student${n===1?' has':'s have'} sent a result</b><span class="sub">${late?late+' late':'none late'}${tHwWaiting(B,h.id)?` · <b style="color:var(--terra)">${tHwWaiting(B,h.id)} waiting for a name</b>`:''}</span><button class="link" data-a="tsec" data-s="res" style="margin-left:auto">See results →</button></div>
+          ${N&&n<N?`<div class="t3card t3row"><span><b>${N-n} not received yet</b> <span class="sub">${esc(tHwMissing(B,h.id).slice(0,4).join(', '))}${N-n>4?', …':''}</span></span><button class="t3btn" data-a="hmiss" style="margin-left:auto">📋 Copy names</button></div><div id="hmissmsg" class="sub"></div>`:''}</div>
         <div style="display:flex;flex-direction:column;gap:10px"><b>Message for WhatsApp <span class="sub" style="font-weight:400">(as it will look)</span></b>
           <div class="t3wa">${tMsgLines(h).map(([t,b])=>`<div style="${b?'font-weight:700':''}">${esc(t)}</div>`).join('')}</div>
           <button class="btn primary" data-a="hcopy">${TU.copied?'✓ Copied — paste it into the WhatsApp group':'📋 Copy message'}</button><div id="hcopybox"></div></div></div>`;
@@ -6162,6 +6163,13 @@ TA.hsel=el=>{TU.hwSel=el.dataset.id;TU.confirmDel=false;TU.copied=false;tRender(
 TA.hnew=()=>{const B=tBatch(),last=tHwList(B).slice(-1)[0];TU.b={id:null,edit:false,ch:last?last.ch:Math.max(2,Math.min(7,ST.chs==='all'?7:Math.max(...ST.chs))),parts:[],draft:{},focus:'vocab',title:'',due:tIn7(),set:tSet().set};TU.mode='new';tRender()};
 TA.hedit=()=>{const B=tBatch(),h=B.hw.find(x=>x.id===TU.hwSel);if(!h||tHwCount(B,h.id))return;
   TU.b={id:h.id,edit:true,ch:h.ch,parts:h.p.map(p=>Object.assign({},p,{v:(p.v||[]).slice()})),draft:{},focus:h.p[0].g,title:h.t,due:h.d||'',set:tSet().set};TU.mode='new';tRender()};
+// students on the class list with no mark for this homework (same rule as the class card)
+function tHwMissing(B,id){return tRows(B).filter(n=>tCell(B,n,id).val===null)}
+TA.hmiss=async()=>{const B=tBatch(),h=B.hw.find(x=>x.id===TU.hwSel);if(!h)return;
+  const L=tHwMissing(B,h.id),d=hwDue(h.d),el=document.getElementById('hmissmsg');
+  const text=`*${h.t}*${d.txt?` — due ${d.txt}`:''}\nNot received yet (${L.length}):\n${L.map((n,i)=>`${i+1}. ${n}`).join('\n')}`;
+  try{await navigator.clipboard.writeText(text);if(el)el.textContent=`Copied ✓ ${L.length} name${L.length===1?'':'s'} — paste into WhatsApp or anywhere.`}
+  catch(e){if(el)el.innerHTML=`Copy this:<textarea readonly rows="${Math.min(12,L.length+3)}" style="width:100%">${esc(text)}</textarea>`}};
 TA.hdup=()=>{const B=tBatch(),h=B.hw.find(x=>x.id===TU.hwSel);if(!h)return;
   TU.b={id:null,edit:false,ch:h.ch,parts:h.p.map(p=>Object.assign({},p,{v:(p.v||[]).slice()})),draft:{},focus:h.p[0].g,title:h.t+' (copy)',due:tIn7(),set:tSet().set};TU.mode='new';tRender()};
 TA.hdel=()=>{TU.confirmDel=true;tRender()};TA.hdelno=()=>{TU.confirmDel=false;tRender()};
