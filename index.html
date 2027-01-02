@@ -393,6 +393,21 @@ ol.plan{margin:8px 0;padding-left:20px}ol.plan li{margin:6px 0}
 .coachban .cbi{font-size:1.5rem}.coachban small{display:block;color:var(--muted);font-weight:400;margin-top:2px}
 .gk2{font-family:var(--gkfont,'Gentium Book Plus',serif);font-size:1.02em}
 body.demo.try #back,body.demo.try #more{visibility:hidden}
+/* compact score cards (same look, less height) */
+.scorecard{padding:12px 14px}
+.sc-head{font-size:.7rem}
+.sc-name{font-size:1.25rem;margin:4px 0 0}
+.sc-game{font-size:.9rem}
+.sc-score{font-size:2.5rem;line-height:1.1;margin:6px 0 0}
+.sc-pct{font-size:1.05rem;display:inline-block}
+.sc-pct+.sc-msg{display:inline-block;margin:0 0 6px 4px}.sc-pct+.sc-msg::before{content:'· ';color:var(--muted)}
+.sc-msg{margin:2px 0 6px;font-size:1rem}
+.sc-meta{font-size:.78rem}
+.scorecard .sc-code{margin-top:8px;padding:6px 10px}.scorecard .sc-code span{display:inline;margin-right:8px;font-size:.62rem}.scorecard .sc-code b{font-size:1rem}
+.hwlines{margin:6px 0 2px;font-size:.88rem}.hwlines div{padding-top:3px;margin-top:3px}
+/* slimmer “Homework done” banner */
+.hwdone{padding:9px 12px}.hwd-t{margin-bottom:6px}.hwd-t b{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.hwdone .btn{padding-top:9px;padding-bottom:9px}
 /* chapter groups in option lists */
 .chgrp{margin-top:10px;border-radius:12px}.chgrp>summary{cursor:pointer;font-weight:700;padding:8px 4px;list-style:none;color:var(--ink)}
 .chgrp>summary::-webkit-details-marker{display:none}.chgrp>summary::before{content:'▸ ';color:var(--muted)}.chgrp[open]>summary::before{content:'▾ '}
@@ -5109,14 +5124,16 @@ function home(){
       <p class="sub">${answered?`${answered} answer${answered===1?'':'s'} on this device.`:'No answers yet — play a game and your progress appears here.'}</p>
       ${P.length?`<button class="tileb" data-go="mist"><span class="ic">🧭</span><span class="tt"><b>My coach</b><small>${P.length} pattern${P.length>1?'s':''} to work on · top: ${esc(P[0].m.t)}</small></span><span class="chevr">›</span></button>`
         :`<button class="tileb" data-go="mist"><span class="ic">🧭</span><span class="tt"><b>My coach</b><small>No repeated slips lately${answered<15?' (needs ~15 answers)':''}</small></span><span class="chevr">›</span></button>`}
-      ${ST.hw?(()=>{const h=ST.hw,P=hwProg(),L=P.last,n=h.p.length,k=hwDoneCount(),d=hwDue(h.d);
-        const st=P.done&&L?`${L.pct}% · ${L.sent?'sent ✓':'<b style="color:var(--terra)">not sent yet</b>'}`:`${n>1?`${k} of ${n} parts done`:'not done yet'}${d.txt?` · due ${d.txt}`:''}`;
-        return `<button class="tileb" id="myHwBtn"><span class="ic">📝</span><span class="tt"><b>My homework: ${esc(h.t)}</b><small>${st}</small></span><span class="chevr">›</span></button>`})():''}
-      <button class="tileb" id="hwPasteBtn"><span class="ic">📝</span><span class="tt"><b>Paste a homework link</b><small>If a homework link opened in your browser instead of this app</small></span><span class="chevr">›</span></button>
       <button class="tileb" id="weakBtn"><span class="ic">📊</span><span class="tt"><b>My weak spots</b><small>Every kind of question, weakest first</small></span><span class="chevr">›</span></button>
       <button class="tileb" data-go="flash"><span class="ic">📅</span><span class="tt"><b>My words</b><small>${learnedCount()} learned · ${dueWords().length} due today · ${newWords().length} still new${starredWords().length?` · ⭐ ${starredWords().length} starred`:''}</small></span><span class="chevr">›</span></button>
       ${goalRing()}
       ${weekStrip()}
+      <div class="ngrp">Homework</div>
+      ${ST.hw?(()=>{const h=ST.hw,P=hwProg(),L=P.last,n=h.p.length,k=hwDoneCount(),d=hwDue(h.d);
+        const st=P.done&&L?`${L.pct}% · ${L.sent?'sent ✓':'<b style="color:var(--terra)">not sent yet</b>'}`:`${n>1?`${k} of ${n} parts done`:'not done yet'}${d.txt?` · due ${d.txt}`:''}`;
+        return `<button class="tileb" id="myHwBtn"><span class="ic">📝</span><span class="tt"><b>My homework: ${esc(h.t)}</b><small>${st}</small></span><span class="chevr">›</span></button>`})():''}
+      <button class="tileb" id="hwPasteBtn"><span class="ic">🔗</span><span class="tt"><b>Paste a homework link</b><small>If a homework link opened in your browser instead of this app</small></span><span class="chevr">›</span></button>
+      <button class="tileb" data-vid="homework"><span class="ic">▶️</span><span class="tt"><b>How homework works</b><small>${VID_INFO.homework.d}</small></span><span class="chevr">›</span></button>
       <div class="ngrp">Settings</div>
       <section class="panel setp">
         <label class="lbl">Theme</label><div class="seg sm" data-set="theme">${[['auto','Auto'],['light','☀️ Light'],['dark','🌙 Dark']].map(([v,l])=>`<button data-v="${v}" class="${(ST.theme||'auto')===v?'on':''}">${l}</button>`).join('')}</div>
@@ -5133,7 +5150,7 @@ function home(){
       </section>
       ${installHtml()}
       <div class="ngrp">Videos</div><div class="tilesb">${vidTiles()}</div>
-      <footer class="copy"><button class="secret" id="secret" aria-label="Teacher settings">·</button>© Thomas Mathew</footer>`;
+      <footer class="copy"><button class="secret" id="secret" aria-label="Teacher settings">·</button>© Thomas Mathew · <button class="link" id="verBtn" style="font-size:inherit;padding:0" aria-label="Version ${APP_VER}: what changed">v${APP_VER}</button></footer>`;
   }
   app.innerHTML=body+(ST.tab!=='me'?'<div class="tabpad"></div>':'');
   tabbar();
@@ -5228,6 +5245,17 @@ function gameMenu(){
     else if(m==='home')$('#back').click()});
   const ma=sh.querySelector('#mAuto');if(ma)ma.onchange=()=>{auto.checked=ma.checked;auto.dispatchEvent(new Event('change'))};
 }
+
+/* ---- version (shown in Me after © Thomas Mathew; tap for what changed) ---- */
+const APP_VER='1.5.0';
+const APP_CHANGES=[
+  {v:'1.5.0',d:'2 Jan 2027',x:['Chapters 8, 9, 10: deponents, pronouns, relatives','New games: Gender Traps, Relative Pronoun','🎲 Try the games: samples, nothing saved','“New” label on newly unlocked games','Clearer game names','Newest chapter first: Paradigm Builder, notes','Answers name the verb','Chart opens at the question’s table','Me: Homework section · shorter score cards','Teacher: copy missing names · counts fixed']},
+  {v:'1.0–1.4',d:'2026',x:['Chapters 2–7 · homework links · coach · teacher screen']}
+];
+function versionSheet(){
+  openHint(`<h3>Version ${APP_VER}</h3>`+APP_CHANGES.map(c=>`<h4 style="margin:12px 0 4px">${c.v} <span class="sub" style="font-weight:400">· ${c.d}</span></h4><ul class="tips" style="margin:0">${c.x.map(t=>`<li>${t}</li>`).join('')}</ul>`).join(''));
+}
+document.addEventListener('click',e=>{if(e.target.closest('#verBtn')){e.stopPropagation();versionSheet()}},true);
 
 /* ---- hidden teacher settings (tap the faint dot left of © Thomas Mathew) ---- */
 function teacherMenu(){
@@ -5774,13 +5802,13 @@ function homeworkScreen(){
     ${h.p.map((p,i)=>`<div class="hwpart${P.res[i]?' done':i===next?' next':''}"><span class="hwn">${P.res[i]?'✓':i+1}</span><span><b>${GAMES[p.g].icon} ${esc(GAMES[p.g].title)}</b><small>${P.res[i]?`${P.res[i].pts} / ${P.res[i].poss}`:`${esc(p.ol?p.ol+' · ':'')}${p.n} ${hwUnit(p.g)}`}</small></span></div>`).join('')}
     ${P.done?'':(!ST.name.trim()?`<div class="namerow"><label class="lbl" for="name">Your full name</label><input type="text" id="name" maxlength="40" placeholder="as on the class register" value="" autocomplete="name"></div>`
       :`<p class="sub asname">Doing it as <b>${esc(ST.name)}</b> · <button class="link" id="chname">change</button></p>`)}
-    <p class="sub">${h.p.some(p=>p.c==='all')?'All chapters are':`Chapter${hwChs.length>1?'s':''} ${hwChs.join(', ')} ${hwChs.length>1?'are':'is'}`} used for this homework. Your own chapter choice comes back afterwards.</p>
-    ${!P.done?`<button class="${(ST.seen||{}).homework?'link':'btn wide'}" data-vid="homework" style="margin:4px 0 8px">▶ Watch how homework works (2 min)</button>`:''}
+    <p class="sub" style="margin-top:2px">${h.p.some(p=>p.c==='all')?'All chapters':`Chapter${hwChs.length>1?'s':''} ${hwChs.join(', ')}`} for this homework · your own choice comes back afterwards.</p>
     ${inBrowser&&!P.done?`<div class="tv-note" style="margin:8px 0">You’re in the browser, which is fine. If you use the installed app, copy the homework message, open the app and paste it under <b>Me → Paste a homework link</b>.</div>`:''}
     <div class="msg" id="hwmsg" style="display:none"></div>
     ${P.done?`<button class="btn primary wide startb" id="hwcard">See my result</button><button class="btn wide" id="hwagain2" style="margin-top:8px">↻ Retake the whole homework (attempt ${(ST.hwAtt&&ST.hwAtt[h.id]||1)+1})</button>`
       :`<button class="btn primary wide startb" id="hwgo">▶ Start ${n>1?`part ${next+1}`:'the homework'}</button>`}
-    <button class="btn ghost wide" id="hwlater" style="margin-top:8px">Not now</button>`;
+    <button class="link" id="hwlater" style="display:block;margin:12px auto 0">Not now</button>
+    ${!P.done?`<p class="center sub" style="margin:14px 0 0"><button class="link" data-vid="homework">${(ST.seen||{}).homework?'▶ How homework works (2 min)':'New to homework? ▶ Watch how it works (2 min)'}</button></p>`:''}`;
   if($('#name'))$('#name').oninput=e=>{ST.name=e.target.value;save('gk-settings',ST)};
   if($('#chname'))$('#chname').onclick=()=>{const v=prompt('Your full name, as on the class register:',ST.name);if(v!==null&&v.trim()){ST.name=v.trim();save('gk-settings',ST);homeworkScreen()}};
   $('#back').onclick=$('#hwlater').onclick=home;
