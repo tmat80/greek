@@ -392,6 +392,7 @@ ol.plan{margin:8px 0;padding-left:20px}ol.plan li{margin:6px 0}
 .coachban{display:flex;gap:10px;align-items:center;text-align:left;width:100%;margin:10px 0 0;padding:10px 12px;border-radius:14px;background:var(--softblue);border:1px solid var(--line)}
 .coachban .cbi{font-size:1.5rem}.coachban small{display:block;color:var(--muted);font-weight:400;margin-top:2px}
 .gk2{font-family:var(--gkfont,'Gentium Book Plus',serif);font-size:1.02em}
+body.demo.try #back,body.demo.try #more{visibility:hidden}
 /* chapter groups in option lists */
 .chgrp{margin-top:10px;border-radius:12px}.chgrp>summary{cursor:pointer;font-weight:700;padding:8px 4px;list-style:none;color:var(--ink)}
 .chgrp>summary::-webkit-details-marker{display:none}.chgrp>summary::before{content:'▸ ';color:var(--muted)}.chgrp[open]>summary::before{content:'▾ '}
@@ -399,7 +400,9 @@ ol.plan{margin:8px 0;padding-left:20px}ol.plan li{margin:6px 0}
 /* sideways-scrolling tables keep their first column (the case or person) in view */
 .scrollx table tr>:first-child{position:sticky;left:0;z-index:1;background:var(--card);box-shadow:2px 0 3px -2px rgba(0,0,0,.18)}
 /* try the games */
-.tryframe iframe{display:block;width:100%;height:min(60vh,520px);border:1.5px solid rgba(0,0,0,.12);border-radius:12px;background:var(--bg)}
+.tryframe{position:relative;height:min(58vh,500px);overflow:hidden;border:2px dashed rgba(0,0,0,.22);border-radius:14px;background:var(--bg)}
+.tryframe iframe{display:block;border:0;width:125%;height:125%;transform:scale(.8);transform-origin:0 0;background:var(--bg)}
+.tryframe::before{content:'Preview';position:absolute;top:6px;right:8px;z-index:2;padding:2px 9px;border-radius:9px;background:var(--terra);color:#fff;font-size:.66rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;pointer-events:none}
 .tryhow{margin-top:10px}.tryhow summary{cursor:pointer;font-weight:600;padding:6px 0}
 .newb{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:var(--terra);color:#fff;font-size:.62rem;font-weight:700;vertical-align:middle;letter-spacing:.02em}
 /* paradigm chart */
@@ -6497,7 +6500,7 @@ TA.sreset=()=>{tData().settings=JSON.parse(JSON.stringify(TSET_DEF));tSave();TU.
    A copy of the app in a frame shows a real question, or the student's homework screen. Nothing is saved. */
 function demoBoot(){
   const q=new URLSearchParams(location.search);document.body.classList.add('demo');
-  if(DEMO==='try'){const g=q.get('g'),c=q.get('chs');ST.name=ST.name&&ST.name.trim()?ST.name:'Student';ST.mode='learn';
+  if(DEMO==='try'){document.body.classList.add('try');const g=q.get('g'),c=q.get('chs');ST.name=ST.name&&ST.name.trim()?ST.name:'Student';ST.mode='learn';
     if(c)ST.chs=c==='all'?'all':c.split(',').map(Number).filter(Boolean);
     if(!GAMES[g]){app.innerHTML='<p class="sub">Sample not available.</p>';return}
     const top=Math.max(...selChs()),o={forceLearn:1};
