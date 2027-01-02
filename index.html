@@ -408,6 +408,12 @@ body.demo.try #back,body.demo.try #more{visibility:hidden}
 /* slimmer “Homework done” banner */
 .hwdone{padding:9px 12px}.hwd-t{margin-bottom:6px}.hwd-t b{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .hwdone .btn{padding-top:9px;padding-bottom:9px}
+/* feedback box: same content, tighter spacing */
+.fb{padding:8px 11px}.fb p{margin:4px 0}.fb ul{margin:4px 0;padding-left:18px}.fb .tip{padding:5px 9px;margin:5px 0}
+.fb .sub{font-size:.84rem;margin:3px 0;line-height:1.35}
+.coachline{margin-top:6px;padding:6px 9px;font-size:.88rem;line-height:1.35}
+.coachline .nchips{display:inline-flex;flex-wrap:wrap;gap:5px;margin:4px 0 0;vertical-align:middle}
+.coachline .nchip{min-height:28px;padding:2px 9px;font-size:.8rem}
 /* chapter groups in option lists */
 .chgrp{margin-top:10px;border-radius:12px}.chgrp>summary{cursor:pointer;font-weight:700;padding:8px 4px;list-style:none;color:var(--ink)}
 .chgrp>summary::-webkit-details-marker{display:none}.chgrp>summary::before{content:'▸ ';color:var(--muted)}.chgrp[open]>summary::before{content:'▾ '}
@@ -1378,7 +1384,7 @@ function showFb(root,ok,longHtml,shortHtml=''){
   fb.className='fb show '+(ok?'ok':'bad');
   // say which verb it is, if the explanation doesn't already (Time Machine, slanted questions, sentences…)
   const vq=SES&&SES.curQ&&(SES.curQ.words||[]).map(w=>VBY[w]).find(Boolean);
-  if(vq&&SES.mode==='learn'&&!String(longHtml).includes(vq.lex))longHtml+=`<p class="sub">Verb: <span class="gk">${vq.lex}</span> — ${esc(GL[vq.lex]||'I '+vq.en[0])}</p>`;
+  if(vq&&SES.mode==='learn'&&!String(longHtml).includes(vq.lex)&&!(root&&(root.textContent||'').includes(vq.lex)))longHtml+=`<p class="sub">Verb: <span class="gk">${vq.lex}</span> — ${esc(GL[vq.lex]||'I '+vq.en[0])}</p>`;
   fb.innerHTML=`<div class="fb-title">${ok?'✓ Correct!':'✗ Not quite'}</div>`+(SES.mode==='learn'?longHtml:(ok?'':shortHtml));
   if(SES)SES.lastLong=longHtml;
 }
@@ -5247,7 +5253,7 @@ function gameMenu(){
 }
 
 /* ---- version (shown in Me after © Thomas Mathew; tap for what changed) ---- */
-const APP_VER='1.5.1';
+const APP_VER='1.5.2';
 // one short line (about 40 characters) per 1.x version, newest first; small 1.x.y fixes get no line
 const APP_CHANGES=[
   ['1.5','Ch 8–10, new games, try-outs, tidier UI'],

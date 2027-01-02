@@ -9,7 +9,7 @@ def R(a,b,n=1):
     s=s.replace(a,b)
 R("""/* ---- hidden teacher settings (tap the faint dot left of © Thomas Mathew) ---- */""",
   """/* ---- version (shown in Me after © Thomas Mathew; tap for what changed) ---- */
-const APP_VER='1.5.1';
+const APP_VER='1.5.2';
 // one short line (about 40 characters) per 1.x version, newest first; small 1.x.y fixes get no line
 const APP_CHANGES=[
   ['1.5','Ch 8–10, new games, try-outs, tidier UI'],
