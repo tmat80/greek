@@ -5247,13 +5247,14 @@ function gameMenu(){
 }
 
 /* ---- version (shown in Me after © Thomas Mathew; tap for what changed) ---- */
-const APP_VER='1.5.0';
+const APP_VER='1.5.1';
+// one short line (about 40 characters) per 1.x version, newest first; small 1.x.y fixes get no line
 const APP_CHANGES=[
-  {v:'1.5.0',d:'2 Jan 2027',x:['Chapters 8, 9, 10: deponents, pronouns, relatives','New games: Gender Traps, Relative Pronoun','🎲 Try the games: samples, nothing saved','“New” label on newly unlocked games','Clearer game names','Newest chapter first: Paradigm Builder, notes','Answers name the verb','Chart opens at the question’s table','Me: Homework section · shorter score cards','Teacher: copy missing names · counts fixed']},
-  {v:'1.0–1.4',d:'2026',x:['Chapters 2–7 · homework links · coach · teacher screen']}
+  ['1.5','Ch 8–10, new games, try-outs, tidier UI'],
+  ['1.0–1.4','Ch 2–7, homework, coach, teacher screen']
 ];
 function versionSheet(){
-  openHint(`<h3>Version ${APP_VER}</h3>`+APP_CHANGES.map(c=>`<h4 style="margin:12px 0 4px">${c.v} <span class="sub" style="font-weight:400">· ${c.d}</span></h4><ul class="tips" style="margin:0">${c.x.map(t=>`<li>${t}</li>`).join('')}</ul>`).join(''));
+  openHint(`<h3>Version ${APP_VER}</h3><table class="pt" style="text-align:left">${APP_CHANGES.map(([v,t])=>`<tr><th style="white-space:nowrap">${v}</th><td>${t}</td></tr>`).join('')}</table>`);
 }
 document.addEventListener('click',e=>{if(e.target.closest('#verBtn')){e.stopPropagation();versionSheet()}},true);
 

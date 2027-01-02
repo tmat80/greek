@@ -27,4 +27,4 @@ propose before big builds · upload to GitHub only with the teacher's OK.
 
 
 ## Version numbers
-Shown in Me after © Thomas Mathew (tap it for the change list). Set in `hw3/s44.py` (`APP_VER`, `APP_CHANGES`). Format A.b.c: a very small fix adds 0.0.1, a normal change adds 0.1, a major change moves to the next whole number. At each release, raise `APP_VER` and add a short entry at the top of `APP_CHANGES`. Started at 1.5.0 on 2 Jan 2027.
+Shown in Me after © Thomas Mathew (tap it for the change list). Set in `hw3/s44.py` (`APP_VER`, `APP_CHANGES`). Format A.b.c: a very small fix adds 0.0.1, a normal change adds 0.1, a major change moves to the next whole number. At each release, raise `APP_VER`. The change list has one line (about 40 characters) per 1.x version only: add a line at the top of `APP_CHANGES` when the middle number goes up (1.6, 1.7…); small 1.x.y fixes get no line. Started at 1.5.0 on 2 Jan 2027.
