@@ -293,13 +293,13 @@ const pbScr=()=>`<div class="gbar"><span class="back">←</span><span class="ttl
   <div class="ptab"><span></span><span class="h">Masc</span><span class="h">Fem</span><span class="h">Neut</span>
   ${['Nom','Acc','Gen','Dat'].map((r,i)=>`<span class="l">${r}</span>${[0,1,2].map(j=>`<div class="c gk${i===0&&j===0?' cur':''}" id="p${i}${j}">—</div>`).join('')}`).join('')}</div></div>
   <div class="tray"><div class="now" id="pnow2">Now: <b>Nominative singular masculine</b> → __</div><div class="tl">${['αἱ','ἡ','ὁ','οἱ','τα','ταις','τας','τῃ','την','της','το','τοις','τον','του','τους','τῳ','των'].map(x=>`<button class="gk" data-t="${x}">${x}</button>`).join('')}</div></div>`;
-const sorterScr=()=>`<div class="gbar"><span class="back">←</span><span class="ttl">🗂️ Ending Sorter</span><button style="min-height:34px;padding:2px 10px">⋯</button></div>
+const sorterScr=()=>`<div class="gbar"><span class="back">←</span><span class="ttl">🗂️ Noun Endings</span><button style="min-height:34px;padding:2px 10px">⋯</button></div>
   <div class="qcard"><div style="font-size:.88rem">Tap <b>every</b> box this form could be. Sometimes there are two!</div>
   <div class="big gk">ἡμερας</div><div class="from">from <span class="gk">ἡμερα</span> (feminine)</div>
   <div class="sgrid"><span class="hd">Singular</span><span class="hd">Plural</span>
   ${['Nominative','Accusative','Genitive','Dative'].map(c=>`<button id="s-${c}-s">${c}</button><button id="s-${c}-p">${c}</button>`).join('')}</div>
   <button class="chk" id="chk">Check</button><div id="fb"></div></div>`;
-const coachQ=()=>gbar('🙋','Who’s Doing It?','4 / 10')+`<div class="qcard"><div class="ask">Who is doing the action?</div>
+const coachQ=()=>gbar('🙋','Verb Endings','4 / 10')+`<div class="qcard"><div class="ask">Who is doing the action?</div>
   <div class="big gk">λυεις</div><div class="from">from <span class="gk">λυω</span></div>
   <div class="opts">${persons.map(([a,b])=>`<button data-o="${a}">${a}<small>${b}</small></button>`).join('')}</div><div id="fb"></div></div>`;
 const coachScr=()=>`<div class="gbar"><span class="back">←</span><span class="ttl">⚠️ Common mistakes</span></div>
@@ -307,7 +307,7 @@ const coachScr=()=>`<div class="gbar"><span class="back">←</span><span class="
   <div class="plan" id="plan"><div class="pt">Mixing up the person endings<em>3× lately</em></div>
    <div style="color:var(--muted);font-size:.76rem">Your slips: <span class="gk">λυεις · βλεπετε</span></div>
    <ol><li>Read <span class="nchip" id="c1">📚 Present verb endings</span></li>
-   <li>Practise in Learn mode: <span class="nchip" id="c2">🎮 Who’s Doing It?</span></li>
+   <li>Practise in Learn mode: <span class="nchip" id="c2">🎮 Verb Endings</span></li>
    <li>Get <b>6 right in a row</b> on these questions: <span class="pbar"><i id="pb"></i></span> <span id="pn">0</span> / 6</li></ol>
    <div style="font-size:.78rem"><b>Fix:</b> read the very last letters: ς → you, μεν → we, τε → you (pl).</div></div>
   <div id="fixed"></div></div>`;
@@ -325,15 +325,15 @@ function drop(id,word,left,hot){const rb=$('#rb');if(!rb)return;rb.insertAdjacen
 function popDrop(id){const d=$('#'+id);if(d){d.style.top=d.getBoundingClientRect().top-$('#rb').getBoundingClientRect().top+'px';d.classList.add('pop')}}
 const ok=(sel,next)=>{tap(sel);view.querySelector(sel).classList.add('ok');if(next)setTimeout(next,350)};
 
-const hintGame=()=>`<div class="gbar"><span class="back">←</span><span class="ttl">🙋 Who’s Doing It?</span><span class="pr">2 / ∞</span><button id="gm" style="min-height:34px;padding:2px 10px">⋯</button></div>
+const hintGame=()=>`<div class="gbar"><span class="back">←</span><span class="ttl">🙋 Verb Endings</span><span class="pr">2 / ∞</span><button id="gm" style="min-height:34px;padding:2px 10px">⋯</button></div>
   <div class="qcard"><div class="ask">Who is doing the action?</div><div class="big gk">ἀκουετε</div><div class="from">from <span class="gk">ἀκουω</span></div>
   <div class="opts">${persons.map(([a,b])=>`<button>${a}<small>${b}</small></button>`).join('')}</div></div>`;
-const gameMenuSheet=`<div class="shade" id="shade"></div><div class="sheet" id="sheet"><h3>🙋 Who’s Doing It?</h3><div class="mlist">
+const gameMenuSheet=`<div class="shade" id="shade"></div><div class="sheet" id="sheet"><h3>🙋 Verb Endings</h3><div class="mlist">
   <div id="mhow">❓ How to play</div><div id="mtable">📖 Show the table</div><div>⏩ Auto-next after a right answer <span style="float:right">☑</span></div><div>📚 Notes for this game</div><div>📋 Paradigm chart</div><div style="color:var(--red)">⏏ Leave the game</div></div></div>`;
 const tableSheet=`<div class="shade" id="shade"></div><div class="sheet" id="sheet"><h3>📖 Present active indicative</h3><p>Look at the ending of <span class="gk">ἀκουετε</span>.</p>
   <table class="ptb"><tr><th></th><th>Singular</th><th>Plural</th></tr><tr><td>1st</td><td><span class="gk">-ω</span> I</td><td><span class="gk">-ομεν</span> we</td></tr>
   <tr id="trow"><td>2nd</td><td><span class="gk">-εις</span> you (sg)</td><td><b><span class="gk">-ετε</span> you (pl)</b></td></tr><tr><td>3rd</td><td><span class="gk">-ει</span> he/she/it</td><td><span class="gk">-ουσι(ν)</span> they</td></tr></table></div>`;
-const howSheet=`<div class="shade" id="shade"></div><div class="sheet" id="sheet"><h3>❓ Who’s Doing It?</h3><p style="color:var(--ink)">A verb form appears. Tap <b>who</b> is doing the action: look at the ending.</p>
+const howSheet=`<div class="shade" id="shade"></div><div class="sheet" id="sheet"><h3>❓ Verb Endings</h3><p style="color:var(--ink)">A verb form appears. Tap <b>who</b> is doing the action: look at the ending.</p>
   <div class="nf"><div style="font-size:.72rem;font-weight:700;color:var(--muted)">📚 REVISE</div><span class="nchip" id="r1">📚 Present verb endings</span>
   <div class="nl" id="r2">📚 Browse all revision notes →</div><div class="nl" id="r3">📋 Paradigm chart: every table in one place →</div><div class="nl" id="r4">⚠️ Common mistakes and how to fix them →</div></div></div>`;
 
@@ -414,8 +414,8 @@ const SC=[
    [4.8,()=>to('[data-t="το"]')],[5.5,()=>{tap('[data-t="το"]');const c=$('#p02');c.textContent='το';c.className='c gk ok';$('#p10').classList.add('cur');$('#pnow2').innerHTML='Now: <b>Accusative singular masculine</b> → __'}],
    [6.6,()=>{to('[data-t="τον"]');cap('Fill every box, then try it in <b>Test</b> mode, where the tables come in random order.')}],[7.3,()=>{tap('[data-t="τον"]');const c=$('#p10');c.textContent='τον';c.className='c gk ok';$('#p11').classList.add('cur');$('#pnow2').innerHTML='Now: <b>Accusative singular feminine</b> → __'}],
    [8.5,()=>to('[data-t="την"]')],[9.2,()=>{tap('[data-t="την"]');const c=$('#p11');c.textContent='την';c.className='c gk ok';$('#p12').classList.add('cur')}],[9.8,hideF]]},
- {name:'9 · Game: Ending Sorter',dur:13,init(){show(sorterScr())},
-  cap:'<b>Ending Sorter</b>: tap <b>every</b> box the form could be. Some endings have two answers!',
+ {name:'9 · Game: Noun Endings',dur:13,init(){show(sorterScr())},
+  cap:'<b>Noun Endings</b>: tap <b>every</b> box the form could be. Some endings have two answers!',
   steps:[[1.2,()=>to('#s-Genitive-s')],[1.9,()=>{tap('#s-Genitive-s');$('#s-Genitive-s').classList.add('on')}],
    [3.2,()=>{to('#s-Accusative-p');cap('<span class="gk">ἡμερας</span> could be genitive singular <b>or</b> accusative plural, so tap both.')}],[3.9,()=>{tap('#s-Accusative-p');$('#s-Accusative-p').classList.add('on')}],
    [5.5,()=>to('#chk')],[6.2,()=>{tap('#chk');['#s-Genitive-s','#s-Accusative-p'].forEach(x=>{$(x).classList.remove('on');$(x).classList.add('ok')});

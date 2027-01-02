@@ -288,7 +288,7 @@ function pgHw(sel=2){const h=HW[sel];
       <div class="wamsg" id="wamsg">📝 Greek homework: ${h.t}<br>📅 Due: ${h.due}<br>1. Prepositions · 12 questions<br>2. Vocab Quiz · new in Ch 4 · with endings · 8 s each · 15 questions<br>⏱ About 9 minutes<br>▶ Start here: <u>tmat80.github.io/greek/?h=25GY.4…</u><br>When you finish, tap 📤 Send result and post it here.</div>
       <span class="btn pri wide" id="copymsg">📋 Copy message</span></div></div></div></div>`}
 
-const GL=[['Words',[['Vocab Quiz','N+V','gvq'],['Gender Blitz','N','ggb']]],['Endings and forms',[['Who’s Doing It?','V'],['Ending Sorter','N'],['Ending Rain','N+V'],['Paradigm Builder','N+V','gpb'],['Parsing Dials','N+V'],['Prepositions','N','gpr']]],['Reading sentences',[['Who Did What to Whom?','N+V'],['Why Is It That?','N+V']]],['Revision',[['Mixed Test','N+V']]]];
+const GL=[['Words',[['Vocab Quiz','N+V','gvq'],['Gender Blitz','N','ggb']]],['Endings and forms',[['Verb Endings','V'],['Noun Endings','N'],['Ending Rain','N+V'],['Paradigm Builder','N+V','gpb'],['Parsing Dials','N+V'],['Prepositions','N','gpr']]],['Reading sentences',[['Who Did What to Whom?','N+V'],['Why This Form?','N+V']]],['Revision',[['Mixed Test','N+V']]]];
 function pgBuild(){return `<div class="bld"><div class="btop"><span class="inp" id="btitle" style="width:260px;color:#aaa">Title, e.g. Ch 4 · prepositions</span>
     <span class="inp" id="bdue">📅 dd/mm/yyyy</span><div><div class="kick">UP TO CHAPTER</div><div class="chs" id="bchs">${[2,3,4,5,6,7].map(c=>`<span id="ch${c}" class="${c===3?'on':''}">${c}</span>`).join('')}</div></div>
     <span class="sp"></span><span class="btn">Cancel</span><span class="btn pri dis" id="bsave">Save homework</span></div>
@@ -369,7 +369,7 @@ function pgSet(){return `<div class="pad" style="max-width:920px"><h2>Settings</
    <div class="srow"><div class="l">Warn when homework is longer than<small>A gentle note in New homework; you can still save</small></div><span class="num"><span class="stp">–</span><b>20</b><span class="stp">+</span> min</span></div>
    <div class="srow"><div class="l">Most parts in one homework</div><span class="num"><span class="stp">–</span><b>4</b><span class="stp">+</span></span></div></div>
   <div class="card" style="margin-top:12px" id="sCore"><h3>Students’ main games</h3><p class="subt" style="margin:0 0 8px">What students see first in Games. The rest sit under “More games”.</p>
-   <div class="row" style="flex-wrap:wrap;gap:6px">${['Vocab Quiz','Gender Blitz','Who’s Doing It?','Ending Sorter','Ending Rain','Paradigm Builder','Parsing Dials','Prepositions','Tense Spotter','Mixed Test'].map(g=>`<span class="chip">${g}</span>`).join('')}</div>
+   <div class="row" style="flex-wrap:wrap;gap:6px">${['Vocab Quiz','Gender Blitz','Verb Endings','Noun Endings','Ending Rain','Paradigm Builder','Parsing Dials','Prepositions','Tense Spotter','Mixed Test'].map(g=>`<span class="chip">${g}</span>`).join('')}</div>
    <span class="btn" style="margin-top:10px">📋 Copy the core list for Claude</span></div>
   <span class="lk" style="display:inline-block;margin-top:12px">Back to the starting settings</span></div>`}
 const bkPop=`<div class="pop" id="bkpop"><div class="row"><b style="font-size:17px">Backup and restore</b><span class="sp"></span>✕</div><p class="subt">Everything in the teacher screen (all batches, homework, results, notes, settings) lives only in this browser. Save a backup now and then, for example to Google Drive.</p>

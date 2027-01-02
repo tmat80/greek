@@ -316,13 +316,13 @@ const pbScr=()=>`<div class="gbar"><span class="back">←</span><span class="ttl
   <div class="ptab"><span></span><span class="h">Masc</span><span class="h">Fem</span><span class="h">Neut</span>
   ${['Nom','Acc','Gen','Dat'].map((r,i)=>`<span class="l">${r}</span>${[0,1,2].map(j=>`<div class="c gk${i===0&&j===0?' cur':''}" id="p${i}${j}">—</div>`).join('')}`).join('')}</div></div>
   <div class="tray"><div class="now" id="pnow2">Now: <b>Nominative singular masculine</b> → __</div><div class="tl">${['αἱ','ἡ','ὁ','οἱ','τα','ταις','τας','τῃ','την','της','το','τοις','τον','του','τους','τῳ','των'].map(x=>`<button class="gk" data-t="${x}">${x}</button>`).join('')}</div></div>`;
-const sorterScr=()=>`<div class="gbar"><span class="back">←</span><span class="ttl">🗂️ Ending Sorter</span><button style="min-height:34px;padding:2px 10px">⋯</button></div>
+const sorterScr=()=>`<div class="gbar"><span class="back">←</span><span class="ttl">🗂️ Noun Endings</span><button style="min-height:34px;padding:2px 10px">⋯</button></div>
   <div class="qcard"><div style="font-size:.88rem">Tap <b>every</b> box this form could be. Sometimes there are two!</div>
   <div class="big gk">ἡμερας</div><div class="from">from <span class="gk">ἡμερα</span> (feminine)</div>
   <div class="sgrid"><span class="hd">Singular</span><span class="hd">Plural</span>
   ${['Nominative','Accusative','Genitive','Dative'].map(c=>`<button id="s-${c}-s">${c}</button><button id="s-${c}-p">${c}</button>`).join('')}</div>
   <button class="chk" id="chk">Check</button><div id="fb"></div></div>`;
-const coachQ=()=>gbar('🙋','Who’s Doing It?','4 / 10')+`<div class="qcard"><div class="ask">Who is doing the action?</div>
+const coachQ=()=>gbar('🙋','Verb Endings','4 / 10')+`<div class="qcard"><div class="ask">Who is doing the action?</div>
   <div class="big gk">λυεις</div><div class="from">from <span class="gk">λυω</span></div>
   <div class="opts">${persons.map(([a,b])=>`<button data-o="${a}">${a}<small>${b}</small></button>`).join('')}</div><div id="fb"></div></div>`;
 const coachScr=()=>`<div class="gbar"><span class="back">←</span><span class="ttl">⚠️ Common mistakes</span></div>
@@ -330,7 +330,7 @@ const coachScr=()=>`<div class="gbar"><span class="back">←</span><span class="
   <div class="plan" id="plan"><div class="pt">Mixing up the person endings<em>3× lately</em></div>
    <div style="color:var(--muted);font-size:.76rem">Your slips: <span class="gk">λυεις · βλεπετε</span></div>
    <ol><li>Read <span class="nchip" id="c1">📚 Present verb endings</span></li>
-   <li>Practise in Learn mode: <span class="nchip" id="c2">🎮 Who’s Doing It?</span></li>
+   <li>Practise in Learn mode: <span class="nchip" id="c2">🎮 Verb Endings</span></li>
    <li>Get <b>6 right in a row</b> on these questions: <span class="pbar"><i id="pb"></i></span> <span id="pn">0</span> / 6</li></ol>
    <div style="font-size:.78rem"><b>Fix:</b> read the very last letters: ς → you, μεν → we, τε → you (pl).</div></div>
   <div id="fixed"></div></div>`;
@@ -361,7 +361,7 @@ const safariScr=()=>`<div class="full"><div class="sbar"><span>9:41</span><span>
 const meName=(chs=[2,3,4])=>top('Me',chs.length>5?'All':'Ch 2, 3, 4')+`<div class="field" id="fld"><label>YOUR NAME</label><div class="in" id="nm">for test score cards</div></div>
   <div class="sec">CHAPTERS</div><div class="chs" id="chs">${[2,3,4,5,6,7].map(c=>`<button data-c="${c}" class="${chs.includes(c)?'sel':''}">${c}</button>`).join('')}<button style="width:auto" class="${chs.length>5?'sel':''}" id="all">All</button></div>
   <div class="sec">MY PROGRESS</div><div class="row"><i>🧭</i><div><b>My coach</b><span>Needs about 15 answers</span></div></div>`+tabs('me');
-const testStart=(name)=>`<div class="gbar"><span class="back">←</span><span class="ttl">🙋 Who’s Doing It?</span><div class="q">?</div></div>
+const testStart=(name)=>`<div class="gbar"><span class="back">←</span><span class="ttl">🙋 Verb Endings</span><div class="q">?</div></div>
   <div class="desc" style="min-height:0">Read verb endings · who is doing it?</div>
   <div class="mode"><button>📖 Learn</button><button class="sel">📝 Test</button></div>
   <div class="desc" style="min-height:0">A fixed number of questions, no hints, and a score card at the end.</div>
@@ -402,7 +402,7 @@ const SC=[
      cap('Tap <b>Your name</b> and type your <b>full name, exactly as on the class register</b>. Your teacher matches homework results by name.')}],
    ...typeInto('#nm','Anna Thomas',3.6,.17),
    [6.2,()=>{scr.querySelector('.kb')?.remove();$('#nm').classList.remove('typing');glow('#fld');hideF()}],
-   [7.4,()=>{show(scoreScr().replace('Prepositions','Who’s Doing It?').replace('class="nm">Anna<','class="nm">Anna Thomas<'));glow('#code');cap('Your name goes on every <b>score card</b>, and the <b>check code</b> is tied to it.')}],
+   [7.4,()=>{show(scoreScr().replace('Prepositions','Verb Endings').replace('class="nm">Anna<','class="nm">Anna Thomas<'));glow('#code');cap('Your name goes on every <b>score card</b>, and the <b>check code</b> is tied to it.')}],
    [11.5,()=>{glow('#code',false);cap('So use the <b>same spelling every time</b>. A card with a different name, or a changed name, won’t check out.')}]]},
  {name:'6 · Choose your chapters',dur:14,init(){show(meName([2,3,4,5,6,7]))},
   cap:'<b>Important:</b> at first, <b>all chapters</b> are switched on. Leave it like that and you’ll get questions on grammar you haven’t learned yet.',
