@@ -50,7 +50,7 @@ const TEACHER={
     negq:     true,   // 🚫 οὐ or μη? (Ch 7)
     mixed:    true    // 🏆 Mixed Challenge (uses only the games switched on)
   },
-  testLength:{article:12, mixed:15, moodspot:12, whileafter:10, negq:12, agree:12, attrpred:10, adjnoun:10, tense:15, tmean:12, tmachine:12, chain:8, subjobj:12, why:10, sound:15, preps:12, vocab:20, gender:20, verbs:10, sorter:10, partner:3, dials:10, paradigm:3, sentence:8},
+  testLength:{relative:12, article:12, mixed:15, moodspot:12, whileafter:10, negq:12, agree:12, attrpred:10, adjnoun:10, tense:15, tmean:12, tmachine:12, chain:8, subjobj:12, why:10, sound:15, preps:12, vocab:20, gender:20, verbs:10, sorter:10, partner:3, dials:10, paradigm:3, sentence:8},
   sprintSeconds: 60,          // Vocab Quiz & Gender Blitz sprint length
   genderSecondsPerWord: 3,    // Gender Blitz time per word in Test mode
   dialsSecondsPerWord: 15,    // Parsing Dials “beat the clock” time per word
@@ -392,6 +392,10 @@ ol.plan{margin:8px 0;padding-left:20px}ol.plan li{margin:6px 0}
 .coachban{display:flex;gap:10px;align-items:center;text-align:left;width:100%;margin:10px 0 0;padding:10px 12px;border-radius:14px;background:var(--softblue);border:1px solid var(--line)}
 .coachban .cbi{font-size:1.5rem}.coachban small{display:block;color:var(--muted);font-weight:400;margin-top:2px}
 .gk2{font-family:var(--gkfont,'Gentium Book Plus',serif);font-size:1.02em}
+/* try the games */
+.tryframe iframe{display:block;width:100%;height:min(60vh,520px);border:1.5px solid rgba(0,0,0,.12);border-radius:12px;background:var(--bg)}
+.tryhow{margin-top:10px}.tryhow summary{cursor:pointer;font-weight:600;padding:6px 0}
+.newb{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:var(--terra);color:#fff;font-size:.62rem;font-weight:700;vertical-align:middle;letter-spacing:.02em}
 /* paradigm chart */
 .cfocus{background:color-mix(in srgb,var(--gold) 16%,transparent);border-left:4px solid var(--gold);padding:4px 8px;border-radius:6px}
 .cfchip{font-size:.72rem;vertical-align:middle}
@@ -910,7 +914,10 @@ NOUNS.push(
   N('ἀρνιον','ἀρνι','o_n','n',9,1,['lamb','lambs']),
   N('δενδρον','δενδρ','o_n','n',9,0,['tree','trees']),
   N('μυστηριον','μυστηρι','o_n','n',9,0,['mystery','mysteries']),
-  N('ποτηριον','ποτηρι','o_n','n',9,1,['cup','cups'])
+  N('ποτηριον','ποτηρι','o_n','n',9,1,['cup','cups']),
+  // Chapter 10
+  N('ἀληθεια','ἀληθει','alpha','f',10,1,['truth'],{sgOnly:1,enNoThe:1}),
+  N('Πιλατος','Πιλατ','o_m','m',10,1,['Pilate'],{who:'h',sgOnly:1,noThe:1})
 );
 const NBY=Object.fromEntries(NOUNS.map(n=>[n.lex,n]));
 // what kind of thing each noun is — used to build sensible preposition phrases
@@ -952,6 +959,11 @@ const PREPS=[
 ];
 PREPS.push(Object.assign(PR('ὀπισω','gen','behind, after','behind','behind',['place','person'],1),{ch:7}));
 PREPS.forEach(p=>{if(p.pic==='')p.pic=null});
+// Chapter 10: four prepositions that take only the genitive
+PREPS.push(Object.assign(PR('ἐμπροσθεν','gen','in front of','in front of','front',['person','place'],1),{ch:10}),
+  Object.assign(PR('ἑνεκα','gen','for the sake of','for the sake of',null,['idea','person'],0),{ch:10}),
+  Object.assign(PR('περαν','gen','on the other side of','on the other side of',null,['place'],0),{ch:10}),
+  Object.assign(PR('χωρις','gen','separate, apart from','apart from',null,['person','idea'],1),{ch:10}));
 const prepsOn=()=>PREPS.filter(p=>chUpTo(p.ch));
 const CI={gen:1,dat:2,acc:3};
 const PRON={m:{lex:'αὐτος',stem:'αὐτ',d:'o_m',g:'m'},f:{lex:'αὐτη',stem:'αὐτ',d:'eta',g:'f'},n:{lex:'αὐτο',stem:'αὐτ',d:'pron_n',g:'n'}};
@@ -965,6 +977,9 @@ const PERS_F={'ἐγω':{sg:['ἐγω','ἐμου','ἐμοι','ἐμε'],pl:['�
     en:{sg:['I','of me, my','to / for me','me'],pl:['we','of us, our','to / for us','us']}},
   'συ':{sg:['συ','σου','σοι','σε'],pl:['ὑμεις','ὑμων','ὑμιν','ὑμας'],en:{sg:['you','of you, your','to / for you','you'],pl:['you (pl)','of you, your (pl)','to / for you (pl)','you (pl)']}}};
 // a form of οὑτος, ἐκεινος, αὐτος or ὁλος
+const REL={m:{sg:['ὁς','οὑ','ᾡ','ὁν'],pl:['οἵ','ὡν','οἱς','οὑς']},f:{sg:['ἥ','ἡς','ᾑ','ἡν'],pl:['αἵ','ὡν','αἱς','ἁς']},n:{sg:['ὅ','οὑ','ᾡ','ὅ'],pl:['ἁ','ὡν','οἱς','ἁ']}};
+const relParses=f=>{const r=[];for(const g of 'mfn')for(const num of ['sg','pl'])for(const c of CO)if(REL[g][num][c]===f)r.push({c,num,g});return r};
+const relTable=()=>`<table class="pt"><tr><th></th><th>Masc</th><th>Fem</th><th>Neut</th></tr>${['sg','pl'].map(num=>CO.map(c=>`<tr${c===0&&num==='pl'?' class="sep"':''}><th>${CASES[c]}${num==='pl'?' pl':''}</th>${[...'mfn'].map(g=>`<td class="gk">${REL[g][num][c]} <span class="sub">${ART[g][num][c]}</span></td>`).join('')}</tr>`).join('')).join('')}</table><p class="sub">Grey: the article, for comparison. A short word with a rough breathing is almost always the relative: put τ in place of the breathing and you have the article. ἥ, ὅ, οἵ, αἵ carry an accent to tell them from the article ἡ, ὁ, οἱ, αἱ.</p>`;
 const demForm=(w,g,c,num)=>w==='οὑτος'?DEM_OUTOS[g][num][c]:w==='ἐκεινος'?EKEIN[g].stem+DECL[EKEIN[g].d][num][c]
   :w==='αὐτος'?PRON[g].stem+DECL[PRON[g].d][num][c]:w==='ὁλος'?'ὁλ'+DECL[g==='m'?'o_m':g==='n'?'o_n':'eta'][num][c]:'';
 const DEM_WHO={m:['man','men'],f:['woman','women'],n:['thing','things']};
@@ -1095,7 +1110,13 @@ VERBS.push(
   V('λογιζομαι','λογιζ','m',8,['consider','considers','considered','considering'],[],{star:0,fut:'λογισ',impf:'ἐλογιζ',aor:'ἐλογισ'}),
   V('προσευχομαι','προσευχ','m',8,['pray','prays','prayed','praying'],[],{pre:'προς',fut:'προσευξ',impf:'προσηυχ',aor:'προσηυξ'}),
   V('προσκαλεομαι','προσκαλ','em',8,['summon','summons','summoned','summoning'],['H'],{star:0,pre:'προς',fut:'προσκαλεσ',impf:'προσεκαλ',aor:'προσεκαλεσ'}),
-  V('ῥυομαι','ῥυ','m',8,['rescue','rescues','rescued','rescuing'],['H'],{fut:'ῥυσ',impf:'ἐρυ',aor:'ἐρυσ',augEnd:1})
+  V('ῥυομαι','ῥυ','m',8,['rescue','rescues','rescued','rescuing'],['H'],{fut:'ῥυσ',impf:'ἐρυ',aor:'ἐρυσ',augEnd:1}),
+  // Chapter 10 (ἡγεομαι: present and future only — its augment doesn't show, η stays η)
+  V('ἐγγιζω','ἐγγιζ','w',10,['approach','approaches','approached','approaching'],['H'],{dat:1,fut:'ἐγγισ',impf:'ἠγγιζ',aor:'ἠγγισ'}),
+  V('ἡγεομαι','ἡγ','em',10,['lead','leads','led','leading'],[],{star:0,fut:'ἡγησ'}),
+  V('θαυμαζω','θαυμαζ','w',10,['marvel','marvels','marvelled','marvelling'],[],{fut:'θαυμασ',impf:'ἐθαυμαζ',aor:'ἐθαυμασ'}),
+  V('θεραπευω','θεραπευ','w',10,['heal','heals','healed','healing'],['H'],{fut:'θεραπευσ',impf:'ἐθεραπευ',aor:'ἐθεραπευσ'}),
+  V('καθευδω','καθευδ','w',10,['sleep','sleeps','slept','sleeping'],[],{impf:'ἐκαθευδ'})
 );
 const VBY=Object.fromEntries(VERBS.map(v=>[v.lex,v]));
 [['βλεπω',['ἀρνιον','δενδρον']],['ἐχω',['ποτηριον','ἀρνιον']],['λαμβανω',['ποτηριον']],['δεχομαι',['ποτηριον']],['λαλεω',['μυστηριον']],['ἀποκαλυπτω',['μυστηριον']]]
@@ -1210,6 +1231,7 @@ function contractTip(v,tid,i){
 function tenseNotes(v,tid){
   const N=[],aug=tid==='impf'||tid==='aor',sig=tid==='fut'||tid==='aor';
   if(aug){
+    if(v.lex==='ἡγεομαι')N.push('ἡγεομαι already starts with η, so an augment would not show.');
     if(v.euIn)N.push(`A compound of εὐ + ἀγγελιζομαι: the augment goes inside, after εὐ → <span class="gk">${vstem(v,tid)}…</span>`);
     else if(v.euNo)N.push(`Verbs beginning εὐ- usually take <b>no</b> augment: <span class="gk">${vstem(v,tid)}…</span>`);
     else if(v.lex==='ῥυομαι')N.push('ἐ + ῥυ- → <span class="gk">ἐρυ-</span> (the ῥ loses its breathing inside the word).');
@@ -1554,6 +1576,13 @@ function genDialsNoun(){
         (parses.length>1?`<p class="tip">💡 An adjective has all three genders, so the same form can fit more than one. In a sentence, the noun it agrees with decides.</p>`:'')+
         (a.two&&g==='f'?'<p class="tip">αἰωνιος uses the masculine endings for feminine nouns too.</p>':'')});
   }
+  if(chOK(10)&&Math.random()<0.3){
+    const g=pick(['m','f','n']),num=pick(['sg','pl']),c=rand(4),form=REL[g][num][c],parses=relParses(form);
+    return dialsQ({word:'ὁς:'+form,display:form,parses:parses.map(toP),rows:NOUN_ROWS,key:'Relatives · forms',sub:'a form of the relative <span class="gk">ὁς ἥ ὅ</span> (who, which)',
+      hint:()=>'<h3>ὁς ἥ ὅ</h3>'+relTable(),
+      explain:()=>`<ul>${parses.map(p=>`<li>${plabel(p.c,p.num,p.g)} — like the article <span class="gk">${ART[p.g][p.num][p.c]}</span></li>`).join('')}</ul>`+(parses.length>1?'<p class="tip">💡 More than one answer is possible — the noun it refers to decides.</p>':'')+
+        (/[ἥὅ]|οἵ|αἵ/.test(form)?`<p class="tip">The accent shows this is the relative, not the article ${ART[g][num][c]}.</p>`:'<p class="sub">Rough breathing in place of τ → the relative.</p>')});
+  }
   if(chOK(9)&&Math.random()<0.3){
     const w=pick(['οὑτος','ἐκεινος']),g=pick(['m','f','n']),num=pick(['sg','pl']),c=rand(4),form=demForm(w,g,c,num);
     const parses=[];for(const g2 of 'mfn')for(const n2 of ['sg','pl'])for(const c2 of CO)if(demForm(w,g2,c2,n2)===form)parses.push({c:c2,num:n2,g:g2});
@@ -1691,6 +1720,109 @@ function genWhichArt(){
 }
 // the case/number readings an ending has in a noun pattern (used for the trap article)
 const parsesOfEnding=(d,e)=>{const r=[];for(const num of ['sg','pl'])for(const c of CO)if(DECL[d][num]&&DECL[d][num][c]===e)r.push({c,num});return r};
+
+/* ================= GAME: WHO, WHICH, WHAT? (Chapter 10) =================
+   A sentence with the relative missing. Gender and number come from the noun it points back to; case from its own clause (Duff 10.1.3). */
+const REL_PREP=[{p:'εἰς',c:3,gk:'ἐρχονται',en:'they are coming',pe:'into',kind:'place'},{p:'ἐξ',c:1,gk:'ἐξερχονται',en:'they are going',pe:'out of',kind:'place'},
+  {p:'ἐν',c:2,gk:'διδασκει',en:'he is teaching',pe:'in',kind:'place'},{p:'περι',c:1,gk:'λαλει',en:'he is speaking',pe:'about',kind:'idea'}];
+function genRelative(){
+  const VV=VERBS.filter(v=>chUpTo(v.ch)&&!v.dat&&!v.gen&&v.obj.length),NN=NOUNS.filter(n=>chUpTo(n.ch)&&!n.noThe&&n.d!=='iesous');
+  const fits=(v,n)=>v.obj.some(o=>o==='P'?!!n.who:o==='H'?n.who==='h':o===n.lex);
+  const pres=(v,i)=>verbForm(v,i,'pres').replace('(ν)','ν');
+  for(let t=0;t<300;t++){
+    const role=pick(['subj','subj','obj','obj','prep']);let A,relC,clauseGk,clauseEn,pre='',V2=null,RP=null;
+    if(role==='prep'){RP=pick(REL_PREP);const L=NN.filter(n=>NKIND[RP.kind].includes(n.lex));if(!L.length)continue;A=pick(L);relC=RP.c;pre=RP.p+' ';clauseGk=RP.gk;clauseEn=RP.en}
+    else if(role==='subj'){const L=NN.filter(n=>n.who);if(!L.length)continue;A=pick(L);V2=pick(VV);const O=pick(NN.filter(n=>n!==A&&fits(V2,n)));if(!O)continue;
+      relC=0;var on=pick(O.sgOnly||GROUPS.includes(O.lex)?['sg']:['sg','pl']);var numA=pick(nums(A));clauseGk=`${pres(V2,numA==='sg'?2:5)} ${ART[O.g][on][3]} ${nform(O,3,on)}`;clauseEn=`${numA==='sg'?V2.en[1]:V2.en[0]} ${np(O,on)}`}
+    else{V2=pick(VV);const L=NN.filter(n=>fits(V2,n));if(!L.length)continue;A=pick(L);relC=3;clauseGk=pres(V2,2);clauseEn=`he ${V2.en[1]}`}
+    const num=role==='subj'?numA:pick(nums(A));
+    // main clause: “This is the …” (antecedent nominative) or “The … sees the …” (antecedent accusative)
+    let mainC,mainGk,mainEn;
+    const V1s=VV.filter(v=>fits(v,A)),S=pick(NN.filter(n=>n.who==='h'&&n!==A));
+    if((Math.random()<0.5||!V1s.length||!S)&&!(A.g==='n'&&num==='pl')){mainC=0;mainGk=`${demForm('οὑτος',A.g,0,num)} ${num==='sg'?'ἐστιν':'εἰσιν'} ${ART[A.g][num][0]} ${nform(A,0,num)}`;mainEn=`${num==='sg'?'This is':'These are'} ${np(A,num)}`}
+    else if(V1s.length&&S){const V1=pick(V1s);mainC=3;mainGk=`${ART[S.g].sg[0]} ${nform(S,0,'sg')} ${pres(V1,2)} ${ART[A.g][num][3]} ${nform(A,3,num)}`;mainEn=`${cap(np(S,'sg'))} ${V1.en[1]} ${np(A,num)}`}
+    else continue;
+    const right=REL[A.g][num][relC],who=!!A.who&&!GROUPS.includes(A.lex);
+    const relEn=role==='prep'?`${RP.pe} which`:role==='subj'?(who?'who':'which'):(who?'whom':'which');
+    const enLine=`${mainEn} <u>${relEn}</u> ${clauseEn}.`;
+    const gkLine=`${mainGk} ${pre}<span class="blank">＿</span> ${clauseGk}.`;
+    const og=[...'mfn'].filter(g=>g!==A.g).map(g=>REL[g][num][relC]).filter(f=>f!==right);
+    const trapCase=REL[A.g][num][mainC],trapNum=REL[A.g][num==='sg'?'pl':'sg'][relC],trapArt=ART[A.g][num][relC];
+    const opts=shuffle(uniq([right,...[trapCase,pick(og.length?og:[trapNum]),trapNum,trapArt].filter(f=>f&&f!==right)]).slice(0,4));
+    if(opts.length<3)continue;
+    const job=role==='subj'?`the <b>subject</b> of <span class="gk">${clauseGk.split(' ')[0]}</span> → nominative`:role==='obj'?`the <b>object</b> of <span class="gk">${clauseGk}</span> → accusative`:`after <span class="gk">${RP.p}</span> → ${CASEN[relC].toLowerCase()}`;
+    return {forms:['rl:'+gkLine],words:['rel:'+A.lex],key:'Relatives · '+(role==='prep'?'after a preposition':role==='subj'?'subject':'object'),render(root,api){
+      api.setHint(()=>'<h3>Two steps</h3><ol><li>Find the noun it points back to → its <b>gender</b> and <b>number</b>.</li><li>Find its job in its own clause → its <b>case</b>.</li></ol>'+relTable());
+      root.innerHTML=`<p class="prompt">Which relative fills the gap?</p><div class="gk" style="font-size:1.35rem;line-height:1.6;text-align:center">${gkLine}</div><p class="sub center">${enLine}</p>
+        <div class="choices g2">${opts.map(o=>`<button class="choice gk" style="font-size:1.5rem" data-o="${o}">${o}</button>`).join('')}</div><div class="fb"></div>`;
+      root.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
+        const o=b.dataset.o,ok=o===right;
+        root.querySelectorAll('.choice').forEach(x=>{x.disabled=true;if(!ok&&x.dataset.o===right)x.classList.add('missed')});
+        b.classList.add(ok?'ok':'bad');
+        const exp=`<p>1. It points back to <span class="gk">${nform(A,mainC,num)}</span> → <b>${GEN[A.g]} ${NUMN[num]}</b>.</p><p>2. In its own clause it is ${job}.</p><p>So: <span class="gk">${pre}${right}</span> (${plabel(relC,num,A.g).toLowerCase()})</p>`+
+          (ok?'':o===trapCase?'<p class="tip">💡 That copies the case of the noun it points back to. The relative takes its case from its <b>own</b> clause.</p>'
+            :o===trapArt?'<p class="tip">💡 That is the article. The relative has a rough breathing where the article has τ.</p>'
+            :`<p class="tip">💡 Match the gender and number of <span class="gk">${A.lex}</span> (${GEN[A.g]}).</p>`);
+        showFb(root,ok,exp,`<p>Answer: <span class="gk">${right}</span></p>`);
+        if(!ok)slip(root,o===trapCase?'rel-case':'rel-agree',`${pre}${right}, not ${o}`);
+        api.finish(ok?1:0,1,ok?null:`${mainGk} ${pre}${right} ${clauseGk} (you chose ${o})`);
+      });
+    }};
+  }
+  return genDialsNoun();
+}
+
+/* ---- οὐ or μη?: slanted questions (Duff 10.2) ---- */
+function genSlant(){
+  for(let t=0;t<100;t++){
+    const v=pick(VERBS.filter(x=>chUpTo(x.ch)&&x.obj.length&&!x.dat&&!x.gen)),NN=NOUNS.filter(n=>chUpTo(n.ch)&&n.d!=='iesous');
+    const S=pick(NN.filter(n=>n.who==='h'&&!GROUPS.includes(n.lex))),O=pick(NN.filter(n=>n!==S&&!n.noThe&&v.obj.some(o=>o==='P'?!!n.who:o==='H'?n.who==='h':o===n.lex)));if(!S||!O)continue;
+    const on=pick(O.sgOnly||GROUPS.includes(O.lex)?['sg']:['sg','pl']),vf=verbForm(v,2,'pres').replace('(ν)','ν'),yes=Math.random()<0.5;
+    const first=bare(vf[0]),rough=vf.normalize('NFD').includes('\u0314');
+    const neg=yes?(Math.random()<0.3?'οὐχι':'αεηιουω'.includes(first)?(rough?'οὐχ':'οὐκ'):'οὐ'):(Math.random()<0.3?'μητι':'μη');
+    const gk=`${neg} ${vf} ${ART[S.g].sg[0]} ${nform(S,0,'sg')} ${ART[O.g][on][3]} ${nform(O,3,on)};`;
+    const he=S.g==='f'?'she':'he',sE=cap(np(S,'sg')),oE=np(O,on);
+    const en=yes?`${sE} ${v.en[1]} ${oE}, doesn’t ${he}?`:`${sE} doesn’t ${v.en[0]} ${oE}, does ${he}?`;
+    const en2=yes?`Surely ${np(S,'sg')} ${v.en[1]} ${oE}?`:`Surely ${np(S,'sg')} doesn’t ${v.en[0]} ${oE}?`;
+    return {forms:['sq:'+gk],words:[v.lex],key:'Moods · slanted questions',render(root,api){
+      api.setHint(()=>'<h3>Slanted questions</h3><table class="pt"><tr><th class="gk">μη … ; μητι … ;</th><td>expects “no”: Surely … not …? / … doesn’t …, does he?</td></tr><tr><th class="gk">οὐ … ; οὐχι … ;</th><td>expects “yes”: … isn’t it? / … doesn’t he?</td></tr></table><p class="sub">As question words they come first in the sentence.</p>');
+      root.innerHTML=`<p class="prompt">Which answer does the question expect?</p><div class="gk big" style="font-size:1.6rem">${gk}</div>
+        <div class="choices g2"><button class="choice" data-y="1">Yes<small>“…, doesn’t ${he}?”</small></button><button class="choice" data-y="0">No<small>“Surely … not?”</small></button></div><div class="fb"></div>`;
+      root.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
+        const ok=(b.dataset.y==='1')===yes;
+        root.querySelectorAll('.choice').forEach(x=>{x.disabled=true;if(!ok&&(x.dataset.y==='1')===yes)x.classList.add('missed')});
+        b.classList.add(ok?'ok':'bad');
+        showFb(root,ok,`<p>“${esc(en)}” or “${esc(en2)}”</p><p class="tip"><span class="gk">${neg}</span> at the start of a question expects <b>${yes?'yes':'no'}</b>.${yes?'':' (As a plain negative μη would not go with an indicative — so here it must be the question word.)'}</p>`,`<p>Answer: <b>${yes?'Yes':'No'}</b></p>`);
+        if(!ok)slip(root,'slant',`${neg} … ; expects “${yes?'yes':'no'}”`);
+        api.finish(ok?1:0,1,ok?null:`${gk} expects “${yes?'yes':'no'}”`);
+      });
+    }};
+  }
+  return null;
+}
+
+/* ---- Why Is It That?: time expressions (Duff 10.4) ---- */
+const TIME_X=[{gk:'δυο ἡμερας',c:3,en:'For two days',n:'ἡμερας',note:'ἡμερας could be genitive singular, but δυο (two) shows it is plural.'},{gk:'πολλας ἡμερας',c:3,en:'For many days',n:'ἡμερας'},{gk:'ὁλην την ἡμεραν',c:3,en:'The whole day',n:'ἡμεραν'},
+  {gk:'της ἡμερας',c:1,en:'During the day (by day)',n:'ἡμερας',note:'ἡμερας could be accusative plural, but της shows it is genitive singular.'},{gk:'του σαββατου',c:1,en:'During the Sabbath',n:'σαββατου'},{gk:'ἐκεινης της ὡρας',c:1,en:'During that hour',n:'ὡρας'},
+  {gk:'τῃ ἡμερᾳ ἐκεινῃ',c:2,en:'On that day',n:'ἡμερᾳ'},{gk:'τῳ σαββατῳ',c:2,en:'On the Sabbath',n:'σαββατῳ'},{gk:'ἐκεινῃ τῃ ὡρᾳ',c:2,en:'At that hour',n:'ὡρᾳ'}];
+const TIME_T=[['ἀκουουσιν του κυριου','they listen to the Lord'],['προσευχεται','he prays'],['διδασκει τους μαθητας','he teaches the disciples'],['ἐρχονται εἰς το ἱερον','they come into the temple']];
+const TIME_OPT={3:'How long (“for …”)',1:'During which time (“during”, “by”)',2:'At which time (“on”, “at”)'};
+function genTimeExp(){
+  const X=pick(TIME_X),T=pick(TIME_T),gk=`${X.gk} ${T[0]}.`,right=TIME_OPT[X.c];
+  return {forms:['tx:'+gk],words:['ἡμερα'],key:'Why · time expressions',render(root,api){
+    api.setHint(()=>'<h3>Time without a preposition</h3><table class="pt"><tr><th>Accusative</th><td>how long — “for two days”</td></tr><tr><th>Genitive</th><td>during — “by day”</td></tr><tr><th>Dative</th><td>at which — “on the day”</td></tr></table>');
+    root.innerHTML=`<p class="prompt">Why is <span class="gk">${X.n}</span> ${CASEN[X.c].toLowerCase()}?</p><div class="gk big" style="font-size:1.5rem">${gk}</div>
+      <div class="choices">${[3,1,2].map(c=>`<button class="choice" data-c="${c}">${TIME_OPT[c]}</button>`).join('')}</div><div class="fb"></div>`;
+    root.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
+      const ok=+b.dataset.c===X.c;
+      root.querySelectorAll('.choice').forEach(x=>{x.disabled=true;if(!ok&&+x.dataset.c===X.c)x.classList.add('missed')});
+      b.classList.add(ok?'ok':'bad');
+      showFb(root,ok,`<p>“${X.en} ${T[1]}.”</p><p class="tip">A time phrase with no preposition: ${CASEN[X.c].toLowerCase()} = ${TIME_OPT[X.c].toLowerCase()}.</p>${X.note?`<p class="sub">${X.note}</p>`:''}`,`<p>Answer: ${right}</p>`);
+      if(!ok)slip(root,'time-case',`${X.gk}: ${CASEN[X.c].toLowerCase()} = ${right}`);
+      api.finish(ok?1:0,1,ok?null:`${X.gk} (${CASEN[X.c].toLowerCase()}) = ${right}`);
+    });
+  }};
+}
 
 /* ================= GAME 5: WHO DID WHAT TO WHOM? ================= */
 function np(n,num){const w=num==='pl'?n.en[1]:n.en[0];return n.noThe||n.enNoThe?w:'the '+w}   // enNoThe: abstract nouns (“death”, “joy”) take no “the” in English
@@ -1845,6 +1977,7 @@ const GL={
   'ἀρχομαι':'I begin','ἀσπαζομαι':'I greet','δεχομαι':'I receive','ἐργαζομαι':'I work','εὐαγγελιζομαι':'I proclaim good news','λογιζομαι':'I calculate, consider',
   'προσευχομαι':'I pray','προσκαλεομαι':'I summon','ῥυομαι':'I rescue',
   'Ἡρῳδης':'Herod','Ἰωαννης':'John','μαθητης':'disciple','προφητης':'prophet','στρατιωτης':'soldier','ὑπηρετης':'servant',
+  'ἀληθεια':'truth','Πιλατος':'Pilate','ἐγγιζω':'I approach, come near','ἡγεομαι':'I lead','θαυμαζω':'I am amazed','θεραπευω':'I heal','καθευδω':'I sleep',
   'ἀρνιον':'lamb, sheep','δενδρον':'tree','μυστηριον':'mystery, secret','ποτηριον':'cup',
   'Βαρναβας':'Barnabas','Ἰουδας':'Judah, Judas','Σατανας':'Satan','Ἠλιας':'Elijah','Αἰγυπτος':'Egypt','ἐρημος':'wilderness, desolate land','ὁδος':'way, road'
 };
@@ -1904,6 +2037,20 @@ VOCAB.push(...[
   ['οὐν','οὐν','therefore, consequently',1,'x','conjunction · “timid”: never first in its clause'],
   ['τε','τε','and',1,'x','conjunction · “timid” · τε … και = both … and']
 ].map(([lex,g,gl,star,cat,info])=>({lex,g,gl,ch:9,star,cat,info})));
+// Chapter 10 (Duff p. 120)
+VOCAB.push(...[
+  ['ἀληθινος','ἀληθινος ἀληθινη ἀληθινον','true, genuine, real',0,'a','adjective · like ἀγαθος'],
+  ['ἐγγυς','ἐγγυς','near',0,'x','adverb'],['ἐκει','ἐκει','there (in that place)',1,'x','adverb'],['ἐκειθεν','ἐκειθεν','from there',0,'x','adverb'],
+  ['εὐθυς','εὐθυς','immediately',1,'x','adverb'],['καθως','καθως','just as',1,'x','adverb'],['καλως','καλως','appropriately, well',0,'x','adverb'],
+  ['ναι','ναι','yes, of course',0,'x','particle'],['ὁμοιος','ὁμοιος ὁμοια ὁμοιον','similar, like',0,'a','adjective · like ἁγιος (α after ι) · usually + dative: ὁμοιος αὐτῳ = like him'],
+  ['ὁμοιως','ὁμοιως','likewise',1,'x','adverb'],['ὁπου','ὁπου','where',1,'x','adverb'],
+  ['ὁς','ὁς ἥ ὅ','who, which, what',1,'x','relative pronoun · gender and number from the noun it refers to, case from its own clause · ἥ, ὅ, οἵ, αἵ are accented to tell them from the article'],
+  ['ὁτι','ὁτι','that, because, or “ (marking the beginning of speech)',1,'x','conjunction · three uses: speech marks, “that”, “because”'],
+  ['οὑ','οὑ','where',0,'x','adverb · looks like the relative οὑ (of whom, of which)'],['οὐδε','οὐδε','and not',1,'x','conjunction'],
+  ['οὐτε','οὐτε','neither',1,'x','conjunction · οὐτε … οὐτε = neither … nor'],['οὑτως','οὑτως','in this manner, thus',1,'x','adverb'],
+  ['οὐχι','οὐχι','not, no',1,'x','a stronger οὐ · in a question it expects “yes”'],['πλην','πλην','however, yet',0,'x','conjunction'],
+  ['ποθεν','ποθεν;','from where?',0,'x','question word'],['ὡδε','ὡδε','here',1,'x','adverb']
+].map(([lex,g,gl,star,cat,info])=>({lex,g,gl,ch:10,star,cat,info})));
 {const j=VOCAB.find(w=>w.lex==='Ἰωαννης');if(j)j.info='<span class="gk">ὁ Ἰωαννης</span> (also spelled Ἰωανης) · masculine, like προφητης'}
 const STOPW=new Set(['i','the','a','an','in','of','as','later','being','have','he','she','it','they']);
 const toks=s=>new Set(s.toLowerCase().replace(/[^a-z ]/g,' ').split(/\s+/).filter(w=>w&&!STOPW.has(w)));
@@ -2131,7 +2278,9 @@ const PARAS=[
   {id:'ekeinos',label:'ἐκεινος (that)',sub:'ἐκεινος ἐκεινη ἐκεινο',ch:9,dem:'ἐκεινος'},
   {id:'ego',label:'ἐγω, ἡμεις (I, we)',sub:'ἐγω · ἐμε or με…',ch:9,pers:'ἐγω'},
   {id:'su',label:'συ, ὑμεις (you)',sub:'συ · σε · σου…',ch:9,pers:'συ'},
-  {id:'heauton',label:'ἑαυτον (himself, herself, itself)',sub:'no nominative',ch:9,refl:1}
+  {id:'heauton',label:'ἑαυτον (himself, herself, itself)',sub:'no nominative',ch:9,refl:1},
+  // ---- Chapter 10
+  {id:'rel',label:'The relative: who, which',sub:'ὁς ἥ ὅ',ch:10,rel:1}
 ];
 // which verbs a table takes: 'any' = any normal verb, 'dep' = any deponent verb
 const vtOK=(P,x)=>P.vt==='any'?!isDep(x):P.vt==='dep'?isDep(x):x.type===P.vt;
@@ -2187,6 +2336,13 @@ function genPara(){
     const ans=uniq(cells.map(x=>x.ans));
     tiles=[...ans,...shuffle(NOUN_ENDS.filter(e=>!ans.includes(e))).slice(0,2)];
     hint=()=>`<h3>${adjTitle(a)}</h3>`+adjTable(a)+(a.fd==='alpha'?'<p class="sub">After ε, ι or ρ the feminine singular has α, not η (like ἡμερα).</p>':'');
+  }else if(P.rel){
+    word='ὁς';dash=false;
+    title='<span class="gk">ὁς ἥ ὅ</span> <span class="sub">· who, which, what</span>';
+    tables=['Singular','Plural'].map(t=>({title:t,cols:['Masc','Fem','Neut'],rows:CO.map(c=>CASES[c])}));
+    ['sg','pl'].forEach((num,t)=>[...'mfn'].forEach((g,k)=>CO.forEach((c,r)=>cells.push({t,r,k,art:'',pre:'',ans:REL[g][num][c],key:'Relatives · forms',lbl:`${CASEN[c]} ${NUMN[num]} ${GEN[g]}`,c,num,g}))));
+    tiles=[...uniq(cells.map(x=>x.ans)),'τον','την','ἡ'];
+    hint=()=>'<h3>ὁς ἥ ὅ — the relative</h3>'+relTable();
   }else if(P.dem){
     const w=P.dem,full=w==='οὑτος';word=w;dash=!full;
     title=`<span class="gk">${demTitle(w)}</span> <span class="sub">· ${full?'this, these':'that, those'}</span>`;
@@ -2315,6 +2471,8 @@ function genPara(){
 
 /* ================= GAME: FLASHCARDS (most frequent first) ================= */
 // How often each word occurs in the NT (the numbers in brackets in Duff's vocab lists)
+const FREQ10={'ἀληθεια':109,'ἀληθινος':28,'ἐγγυς':31,'ἐκει':105,'ἐκειθεν':37,'εὐθυς':51,'καθως':182,'καλως':37,'ναι':33,'ὁμοιος':45,'ὁμοιως':30,'ὁπου':82,'ὁς':1398,'ὁτι':1296,
+  'οὑ':24,'οὐδε':143,'οὐτε':87,'οὑτως':208,'οὐχι':54,'πλην':31,'ποθεν':29,'ὡδε':61,'ἐμπροσθεν':48,'ἑνεκα':26,'περαν':23,'χωρις':41,'Πιλατος':55,'ἐγγιζω':42,'ἡγεομαι':28,'θαυμαζω':43,'θεραπευω':43,'καθευδω':22};
 const FREQ9={'ἀλληλος':100,'ἀλλος':155,'ἑαυτος':319,'ἐγω':2666,'ἐκεινος':265,'ἐμαυτος':37,'ἐμος':76,'κἀγω':84,'ὁλος':109,'οὑτος':1387,'ποιος':33,'ποσος':27,'σεαυτος':43,'σος':27,'συ':2907,'τοιουτος':57,
   'ἀρα':49,'γαρ':1041,'γε':25,'δε':2792,'διο':53,'διοτι':23,'εἰτε':65,'ἐπει':26,'μεν':179,'μηποτε':25,'οὐν':499,'τε':215,'ἀρνιον':30,'δενδρον':25,'μυστηριον':28,'ποτηριον':31};
 const FREQ8={'ἐρχομαι':634,'ἀπερχομαι':117,'διερχομαι':43,'εἰσερχομαι':194,'ἐξερχομαι':218,'παρερχομαι':29,'προσερχομαι':86,'συνερχομαι':30,'ἁπτομαι':39,
@@ -2341,7 +2499,7 @@ const FREQ={'ἀγω':67,'ἀκουω':428,'βαλλω':122,'βλεπω':133,'δ
   'δικαιοσυνη':92,'ἐντολη':67,'ἐξουσια':102,'παραβολη':50,'παρρησια':31,'χαρα':59,'ἀποστολος':80,'θανατος':120,'ὀφθαλμος':100,'Φαρισαιος':98,
   'θηριον':46,'ἱματιον':60,'μνημειον':40,'προβατον':39,'μη':1042,'μηδε':56,'μηκετι':22,'μητε':34,'ἀκολουθεω':90,'ἀναγω':23,'δεω':43,'δοκεω':62,
   'ἐλεεω':29,'θελω':208,'θεωρεω':58,'καταργεω':27,'μαρτυρεω':76,'μελλω':109,'μετανοεω':34,'δει':101,'ἐξεστι':31,'ὀπισω':35};
-Object.assign(FREQ,FREQ8,FREQ9);
+Object.assign(FREQ,FREQ8,FREQ9,FREQ10);
 function flashDeck(kind){
   const isK=w=>kind==='all'||(kind==='noun'?(w.cat==='n'||w.cat==='name'):kind==='prep'?w.cat==='prep':kind==='adj'?w.cat==='a':kind==='other'?w.cat==='x':w.cat==='v');
   let d=vocabPool().filter(isK);
@@ -3123,6 +3281,7 @@ const whyVerbRows=()=>verbRowsInfo();
 const TMEAN={pres:'it is happening now',fut:'“will …” — it will happen',impf:'“was / were …ing” — a process in the past',aor:'a simple past action — it happened'};
 const NOUN_ROWS_CGN=NOUN_ROWS;   // case, gender, number
 function genWhy(){
+  if(hasCh(10)&&Math.random()<0.25)return genTimeExp();
   for(let t=0;t<200;t++){
     const s=makeSentence({gensO:Math.random()<0.5?1:0,gensS:Math.random()<0.3?1:0,allowNeutPl:Math.random()<0.3,tense:hasCh(6)});
     if(!s)continue;
@@ -3622,6 +3781,7 @@ function genWhileAfter(){
 
 /* --- οὐ or μη? (Duff 7.1) --- */
 function genNeg(){
+  if(hasCh(10)&&Math.random()<0.35){const q=genSlant();if(q)return q}
   for(let t=0;t<100;t++){
     const v=pick(verbPool().filter(x=>x.obj.length&&!x.dat&&!x.gen));if(!v)break;
     const objs=nounPool().filter(n=>v.obj.some(o=>o==='P'?!!n.who:o==='H'?n.who==='h':o===n.lex)&&!n.noThe);if(!objs.length)continue;
@@ -3927,6 +4087,18 @@ const NOTES=[
   nut:['“Timid” words never come first in their clause: <span class="gk">ἀρα, γαρ, δε, μεν, οὐν, τε</span> (and γε, ποτε). In English, move them one word earlier.','<span class="gk">μεν … δε</span> = on the one hand … on the other · <span class="gk">οἱ μεν … οἱ δε</span> = some … others.'],
   body:()=>`<ul class="tips"><li><span class="gk">πολλους γαρ ἐθεραπευσεν</span> — because he healed many.</li><li><span class="gk">δε</span> is a weak “but”, often left untranslated; <span class="gk">ἀλλα</span> is the strong “but”. <span class="gk">ὁ δε</span> = and he (a change of subject).</li><li><span class="gk">και</span> = “and”; when “and” isn’t needed, “also” or “even”. <span class="gk">τε … και</span> = both … and.</li></ul>`,
   more:()=>`<p>Greek links almost every sentence to the one before, usually with δε. English doesn’t need that, so δε is often not translated at all.</p>`},
+ {id:'rel',ch:10,icon:'🪢',title:'The relative: who, which',game:'relative',
+  nut:['<span class="gk">ὁς ἥ ὅ</span> = who, which, what. It looks like the article with a rough breathing in place of τ.','<b>Number and gender</b> from the noun it points back to; <b>case</b> from its job in its own clause.'],
+  body:()=>relTable()+`<p><span class="gk">τηρουσιν τον νομον ὁν διδασκει</span> = they keep the law which he teaches (νομον: masculine singular; “which” is the object → ὁν).</p>`,
+  more:()=>`<p>The relative clause often comes in the middle: <span class="gk">τα τεκνα ἁ ἐδιδασκον κραζει</span> = the children whom I was teaching are crying out. The noun it points back to is often left out: <span class="gk">ἁ βλεπω φιλω</span> = I like what I see.</p>`},
+ {id:'slant',ch:10,icon:'❔',title:'Slanted questions, ὁτι',game:'negq',
+  nut:['A question starting with <span class="gk">μη</span> (μητι) expects “no”: <span class="gk">μη και ὑμεις θελετε ὑπαγειν;</span> — you don’t want to go away too, do you?','One starting with <span class="gk">οὐ</span> (οὐχι) expects “yes”: … isn’t it?'],
+  body:()=>`<h4>ὁτι has three uses</h4><ul class="tips"><li>Speech marks: <span class="gk">λεγει ὁτι …</span> = he says, “…”</li><li>“That” after saying or thinking: <span class="gk">θεωρω ὁτι προφητης εἰ συ</span> = I see that you are a prophet.</li><li>“Because”.</li></ul>`,
+  more:()=>`<p>In reported speech Greek keeps the tense of the original words: <span class="gk">ἠκουσεν ὁτι Ἰησους ἐρχεται</span> = she heard that Jesus <b>was</b> coming (the original words: “Jesus is coming”).</p>`},
+ {id:'timeexp',ch:10,icon:'⏰',title:'Time expressions',game:'why',
+  nut:['No preposition, just the case: accusative = how long, genitive = during, dative = at which time.','<span class="gk">δυο ἡμερας</span> = for two days · <span class="gk">της ἡμερας</span> = by day · <span class="gk">τῃ ἡμερᾳ</span> = on the day.'],
+  body:()=>`<table class="pt"><tr><th>Accusative</th><td class="gk">δυο ἡμερας ἀκουουσιν</td><td>For two days they listen</td></tr><tr><th>Genitive</th><td class="gk">της ἡμερας ἀκουουσιν</td><td>During the day they listen</td></tr><tr><th>Dative</th><td class="gk">τῃ ἡμερᾳ ἀκουουσιν</td><td>On the day they listen</td></tr></table><p class="sub">Sometimes ἐν is added to the dative (ἐν τῃ ἡμερᾳ) — same meaning.</p>`,
+  more:()=>`<p>ἡμερας alone could be genitive singular or accusative plural. A word next to it decides: <span class="gk">δυο</span> (two) → plural; <span class="gk">της</span> → genitive singular.</p>`},
  {id:'sound',ch:2,icon:'🗣️',title:'Reading aloud (Erasmian)',game:'sound',
   nut:['Each Greek letter has one sound — read every letter.','Two vowels together (αι, ει, οι, ου …) make one sound.'],
   body:()=>soundKeyHtml(),
@@ -3995,7 +4167,8 @@ function chartArticle(){
   return `<h4 data-k="art">The article ὁ ἡ το</h4>${articleTable([])}${hasCh(3)?`<h4 data-k="pron">αὐτος αὐτη αὐτο — he, she, it</h4>${pronTable([])}`:''}`+
     (hasCh(9)?`<h4 data-k="outos">οὑτος αὑτη τουτο — this</h4>${demTable('οὑτος')}<h4 data-k="ekeinos">ἐκεινος ἐκεινη ἐκεινο — that</h4>${demTable('ἐκεινος')}
       <h4 data-k="ego">ἐγω, ἡμεις — I, we</h4>${persTable('ἐγω')}<h4 data-k="su">συ, ὑμεις — you</h4>${persTable('συ')}<h4 data-k="heauton">ἑαυτον — himself, herself, itself</h4>${reflTable()}
-      <p class="sub">οὑτος and ἐκεινος go outside the article: οὑτος ὁ λογος (this word). ὁ αὐτος λογος = the same word; αὐτος ὁ λογος = the word itself.</p>`:'');
+      <p class="sub">οὑτος and ἐκεινος go outside the article: οὑτος ὁ λογος (this word). ὁ αὐτος λογος = the same word; αὐτος ὁ λογος = the word itself.</p>`:'')+
+    (hasCh(10)?`<h4 data-k="rel">ὁς ἥ ὅ — who, which, what</h4>${relTable()}`:'');
 }
 function chartAdj(){
   return `<h4 data-k="adj_ἀγαθος">${adjTitle(ABY['ἀγαθος'])} — like most adjectives</h4>${adjTable(ABY['ἀγαθος'])}
@@ -4023,7 +4196,7 @@ function chartVerbs(){
 }
 const PARA_K={art:['art','art'],pron:['art','pron'],w:['verbs','w'],fut:['verbs','w'],impf_w:['verbs','w'],aor:['verbs','w'],ew:['verbs','ew'],impf_ew:['verbs','ew'],
   eimi:['verbs','eimi'],om_w:['verbs','om'],om_ew:['verbs','om_ew'],dep:['verbs','dep'],dep_fut:['verbs','dep'],dep_impf:['verbs','dep'],dep_aor:['verbs','dep'],om_dep:['verbs','om_dep'],
-  outos:['art','outos'],ekeinos:['art','ekeinos'],ego:['art','ego'],su:['art','su'],heauton:['art','heauton'],eimi_fut:['verbs','eimi8'],eimi_impf:['verbs','eimi8'],adj_eta:['adj','adj_ἀγαθος'],adj_alpha:['adj','adj_ἁγιος'],adj_polus:['adj','adj_πολυς'],adj_megas:['adj','adj_μεγας']};
+  rel:['art','rel'],outos:['art','outos'],ekeinos:['art','ekeinos'],ego:['art','ego'],su:['art','su'],heauton:['art','heauton'],eimi_fut:['verbs','eimi8'],eimi_impf:['verbs','eimi8'],adj_eta:['adj','adj_ἀγαθος'],adj_alpha:['adj','adj_ἁγιος'],adj_polus:['adj','adj_πολυς'],adj_megas:['adj','adj_μεγας']};
 const DECL_COL={o_m:'λογος',o_n:'ἐργον',eta:'ἀρχη',alpha:'ἡμερα',mixed:'δοξα',ma_eta:'προφητης',o_f:'ὁδος',ma_alpha:'Ἰουδας',ma_ou:'Ἠλιας',iesous:'Ἰησους'};
 function chartFocus(){
   if(!SES||SES.mode!=='learn'||!SES.curQ)return null;
@@ -4032,6 +4205,7 @@ function chartFocus(){
     if(PARA_K[P.id])return {tab:PARA_K[P.id][0],k:PARA_K[P.id][1]};if(P.d)return {tab:'nouns',k:'nouns',col:DECL_COL[P.d]};return null}
   if(g==='article'||g==='partner'||key.startsWith('Sentences')||key.startsWith('Reading'))return {tab:'art',k:'art'};
   if(w.startsWith('αὐτος:'))return {tab:'art',k:'pron'};
+  if((w.startsWith('ὁς:')||w.startsWith('rel:'))&&hasCh(10))return {tab:'art',k:'rel'};
   if(w.startsWith('οὑτος:')&&hasCh(9))return {tab:'art',k:'outos'};if(w.startsWith('ἐκεινος:')&&hasCh(9))return {tab:'art',k:'ekeinos'};
   if(key==='Adjectives · position'&&hasCh(9))return {tab:'art',k:'pron'};
   if(key.startsWith('Adjectives')&&hasCh(5)){const a=(q.words||[]).map(x=>ABY[x]).find(Boolean);if(a)return {tab:'adj',k:'adj_'+(a.lex==='πολυς'||a.lex==='μεγας'?a.lex:a.fd==='alpha'?'ἁγιος':'ἀγαθος')}}
@@ -4105,6 +4279,10 @@ const MISTAKES=[
 MISTAKES.find(m=>m.id==='prepcase').tags.push('prepcase');
 MISTAKES.push(
  {id:'depend',ch:8,t:'Misreading the deponent endings',bad:'ἐρχεσθε → “he comes”',good:'“you (pl) come” — deponent: -ομαι I · -ῃ you · -εται he · -ομεθα we · -εσθε you (pl) · -ονται they',fix:'Learn ῥυομαι’s table. The 2nd singular is the odd one: -ῃ, -ου, -ω.',notes:['dep'],games:['verbs','paradigm'],tags:['dep-person'],stat:'Verbs ·'},
+ {id:'relcase',ch:10,t:'Giving the relative the case of its noun',bad:'τον ἀγγελον ὁν ἐβλεψεν την θαλασσαν',good:'τον ἀγγελον ὁς ἐβλεψεν … — “who” is the subject of ἐβλεψεν',fix:'Gender and number from the noun; case from the relative’s own clause.',notes:['rel'],games:['relative'],tags:['rel-case'],stat:'Relatives ·'},
+ {id:'relagree',ch:10,t:'Relative in the wrong gender or number',bad:'την συναγωγην εἰς ὁν ἐρχονται',good:'εἰς ἡν — συναγωγη is feminine singular',fix:'Check the noun it points back to: its gender and number.',notes:['rel'],games:['relative','dials'],tags:['rel-agree'],stat:'Relatives ·'},
+ {id:'slanted',ch:10,t:'Reading slanted questions the wrong way round',bad:'μη … ; → expects “yes”',good:'μη expects “no”; οὐ expects “yes”',fix:'μη (μητι) → “Surely not?” · οὐ (οὐχι) → “…, isn’t it?”',notes:['slant'],games:['negq'],tags:['slant'],stat:'Moods · slanted'},
+ {id:'timecase',ch:10,t:'Mixing up the time cases',bad:'δυο ἡμερας → “on two days”',good:'“for two days” — accusative = how long',fix:'Accusative how long · genitive during · dative at which time.',notes:['timeexp'],games:['why'],tags:['time-case'],stat:'Why · time'},
  {id:'posautos',ch:9,t:'Mixing up “the same” and “himself”',bad:'ὁ αὐτος κυριος → “the Lord himself”',good:'“the same Lord” — αὐτος between the article and the noun',fix:'αὐτος inside (ὁ αὐτος κυριος) = same. αὐτος outside (αὐτος ὁ κυριος) = himself.',notes:['dem'],games:['attrpred'],tags:['pos-autos'],stat:'Adjectives · position'},
  {id:'artending',ch:8,t:'Choosing the article from the ending, not the gender',bad:'τον ὁδον · την προφητην',good:'την ὁδον (ὁδος is feminine) · τον προφητην (προφητης is masculine)',fix:'The article follows the gender of the noun. Learn these nouns with ὁ / ἡ.',notes:['confgender'],games:['article','gender'],tags:['art-ending'],stat:'Articles ·'});
 MISTAKES.push(
@@ -4564,6 +4742,8 @@ const HELP={
     <ul><li><b>Nouns:</b> case · gender · number. Who does it → nominative; what it is done to → accusative; “of …” → genitive.</li><li><b>Verbs:</b> tense · voice · mood · person · number.</li></ul>`},
   agree:{t:'Make It Agree',b:`<p>An article and a noun with a gap for the adjective. Tap the form that <b>agrees</b> with the noun: same <b>case</b>, <b>number</b> and <b>gender</b>.</p>
     <p>Careful — agreeing doesn't always mean the same ending: <span class="gk">τῃ δοξῃ τῃ ἁγιᾳ</span>, <span class="gk">ἡ αἰωνιος ζωη</span>.</p><p class="sub">The adjective can come before the noun (<span class="gk">ὁ ἀγαθος λογος</span>) or after it with the article repeated (<span class="gk">ὁ λογος ὁ ἀγαθος</span>).</p>`},
+  relative:{t:'Who, Which, What?',b:`<p>A sentence has the relative (who, which) missing. Tap the right form.</p><ol><li>Find the noun it points back to → <b>gender</b> and <b>number</b>.</li><li>Find its job in its own clause → <b>case</b> (subject → nominative, object → accusative, after a preposition → that preposition’s case).</li></ol>
+    <p><span class="gk">ὁ κυριος ἐπεμψεν τον ἀγγελον ὁς ἐβλεψεν την θαλασσαν</span> — ἀγγελον is masculine singular; “who” is the subject of ἐβλεψεν → <span class="gk">ὁς</span>.</p><p class="sub">The English line shows the meaning. The underlined word is the one to find.</p>`},
   article:{t:'Which Article?',b:`<p>A noun form appears with its article missing. Tap the article that goes with it.</p><ul><li>First decide the noun’s <b>gender</b> — from the word you learnt, not from the look of the ending.</li><li>Then the <b>case</b> and <b>number</b> from the ending.</li></ul>
     <p>Watch the Chapter 8 nouns: <span class="gk">ὁ προφητης</span> looks feminine but is masculine (<span class="gk">τον προφητην</span>); <span class="gk">ἡ ὁδος</span> looks masculine but is feminine (<span class="gk">της ὁδου</span>).</p><p class="sub">Some forms fit two articles (ἡμερας: της or τας). Either one counts.</p>`},
   attrpred:{t:'Attributive or Predicative?',b:`<p>Choose the right English.</p><ul><li><b>Article right before the adjective</b> → it describes: <span class="gk">ὁ ἀγαθος λογος</span> = the good word.</li>
@@ -4590,8 +4770,9 @@ const HELP_X={
   verbs:[[8,`<p><b>Chapter 8 — deponent verbs</b> have their own endings but mean the same as normal verbs:</p><table class="pt"><tr><td class="gk">-ομαι</td><td>I</td><td class="gk">-ομεθα</td><td>we</td></tr><tr><td class="gk">-ῃ</td><td>you (sg)</td><td class="gk">-εσθε</td><td>you (pl)</td></tr><tr><td class="gk">-εται</td><td>he / she / it</td><td class="gk">-ονται</td><td>they</td></tr></table><p class="sub">Imperfect -ομην, -ου, -ετο… · aorist -αμην, -ω, -ατο… · εἰμι also appears in the future (ἐσομαι) and imperfect (ἠμην).</p>`]],
   dials:[[6,`<p>From Chapter 6 verbs also have a <b>Tense</b> row: look for ἐ at the front and σ after the stem.</p>`],
     [8,`<p><b>Chapter 8:</b> verbs get a <b>Voice</b> row. Normal endings (-ω, -ον, -α) → <b>Active</b>; deponent endings (-ομαι, -ομην, -αμην) → <b>Middle (deponent)</b>.</p>`],
+    [10,`<p><b>Chapter 10:</b> some forms are from the relative <span class="gk">ὁς ἥ ὅ</span>. Often more than one parse fits (οὑ, ᾡ, ὡν); any right one counts.</p>`],
     [9,`<p><b>Chapter 9:</b> some forms are from <span class="gk">οὑτος</span> (this) or <span class="gk">ἐκεινος</span> (that). Parse them like nouns. Watch the forms without τ: οὑτος, αὑτη, οὑτοι, αὑται — and αὑτη (this) is not αὐτη (she).</p>`]],
-  paradigm:[[8,`<p><b>Chapter 8:</b> tables for deponent verbs (like ῥυομαι), εἰμι’s future and imperfect (whole words), προφητης and ὁδος.</p>`],
+  paradigm:[[10,`<p><b>Chapter 10:</b> the relative table (ὁς ἥ ὅ) is built from whole words. Compare the article: the relative has a rough breathing where the article has τ.</p>`],[8,`<p><b>Chapter 8:</b> tables for deponent verbs (like ῥυομαι), εἰμι’s future and imperfect (whole words), προφητης and ὁδος.</p>`],
     [9,`<p><b>Chapter 9:</b> the οὑτος, ἐγω and συ tables are built from whole words. Where Duff gives two forms (ἐμου or μου), either is right. ἑαυτον has no nominative row — “himself” can’t be the subject.</p>`]],
   attrpred:[[9,`<p><b>Chapter 9 — what the position means.</b> οὑτος, ἐκεινος and ὁλος stand outside the article but just mean this, that, whole: <span class="gk">οὑτος ὁ λογος</span> = this word. Only αὐτος changes with its position: <span class="gk">ὁ αὐτος λογος</span> = the same word; <span class="gk">αὐτος ὁ λογος</span> = the word itself.</p>`]],
   gender:[[8,`<p><b>Chapter 8 — watch out:</b> προφητης, μαθητης, Ἰουδας are masculine; ὁδος, ἐρημος, Αἰγυπτος are feminine.</p>`]],
@@ -4599,6 +4780,9 @@ const HELP_X={
   tmachine:[[8,`<p><b>Chapter 8:</b> deponent verbs work the same way with their own endings: ῥυομαι → ῥυσομαι, ἐρυομην, ἐρυσαμην.</p>`]],
   moodspot:[[8,`<p><b>Chapter 8 — deponents:</b> <span class="gk">-ου, -εσθε, -σαι, -σασθε</span> → imperative · <span class="gk">-εσθαι, -σασθαι</span> → infinitive · <span class="gk">-ομενος, -σαμενος</span> → participle. For a deponent, <span class="gk">-σαι</span> is a command, not “to …”.</p>`]],
   sorter:[[8,`<p><b>Chapter 8:</b> προφητης-type nouns have -ης, -ην, -ου, -ῃ in the singular; Ἰουδας-type -ας, -αν, -α, -ᾳ.</p>`]],
+  negq:[[10,`<p><b>Chapter 10 — slanted questions:</b> some questions start with <span class="gk">μη</span> or <span class="gk">οὐ</span>. μη (μητι) expects “no”; οὐ (οὐχι) expects “yes”.</p>`]],
+  why:[[10,`<p><b>Chapter 10 — time:</b> with no preposition, accusative = how long, genitive = during, dative = at which time.</p>`]],
+  preps:[[10,`<p><b>Chapter 10:</b> ἐμπροσθεν, ἑνεκα, περαν, χωρις take only the genitive.</p>`]],
   vocab:[[9,`<p><b>Chapter 9:</b> many new words are “timid” conjunctions (γαρ, δε, οὐν, μεν, τε…): they never come first in their clause.</p>`]]
 };
 const helpExtra=id=>(HELP_X[id]||[]).filter(([c])=>hasCh(c)).map(([,x])=>x).join('');
@@ -4633,7 +4817,7 @@ const teacherOn=id=>TEACHER.games[id]!==false;
 // on = switched on by the teacher AND its chapter is among / before the chapters chosen
 const gameOn=id=>teacherOn(id)&&(!GAMES[id]||!GAMES[id].ch||hasCh(GAMES[id].ch));
 /* the main games every student sees; the others wait under "More games" unless the student picks All games in Me */
-const APP_CORE=['flash','vocab','gender','verbs','sorter','rain','partner','paradigm','dials','preps','agree','tense','tmachine','moodspot','sentence','why','tmean','mixed','article'];
+const APP_CORE=['flash','vocab','gender','verbs','sorter','rain','partner','paradigm','dials','preps','agree','tense','tmachine','moodspot','sentence','why','tmean','mixed','article','relative'];
 const shownOn=id=>gameOn(id)&&(ST.games==='all'||APP_CORE.includes(id));
 let MORE_OPEN=false;
 function mixList(){
@@ -4713,6 +4897,7 @@ const GAMES={
   agree:{title:'Make It Agree',icon:'🎨',ch:5,desc:'Chapter 5 · pick the adjective form that agrees with the noun',gen:genAgree},
   attrpred:{title:'Attributive or Predicative?',icon:'🔎',ch:5,desc:'Chapter 5 · “the good word” or “the word is good”?',gen:genAttrPred},
   adjnoun:{title:'Adjectives as Nouns',icon:'👤',ch:5,desc:'Chapter 5 · οἱ ἀγαθοι = the good people · the gender tells you who',gen:genAdjNoun},
+  relative:{title:'Who, Which, What?',icon:'🪢',ch:10,desc:'Chapter 10 · the relative: gender and number from the noun, case from its own clause',gen:genRelative},
   article:{title:'Which Article?',icon:'🏷️',ch:8,desc:'Chapter 8 · pick the article: go by the gender, not the look of the ending',gen:genWhichArt},
   tense:{title:'Tense Spotter',icon:'⏳',ch:6,desc:'Chapter 6 · present, future, imperfect or aorist? Look for ἐ and σ',gen:genTenseSpot},
   tmean:{title:'What Does It Mean?',icon:'💬',ch:6,desc:'Chapter 6 · “we untie”, “we were untying”, “we untied”, “we will untie”',gen:genTenseMean},
@@ -4735,14 +4920,14 @@ const SECTIONS=[
   {id:'endings',icon:'🧩',title:'Endings & parsing',sub:'Learn the endings, then recognise them',games:['paradigm','sorter','verbs','partner','dials','article']},
   {id:'adj',icon:'🎨',title:'Adjectives',sub:'Chapter 5 · agreement and word order',games:['agree','attrpred','adjnoun']},
   {id:'tenses',icon:'⏳',title:'Tenses',sub:'Chapter 6 · future, imperfect, aorist',games:['tense','tmean','tmachine']},
-  {id:'reading',icon:'📖',title:'Reading sentences',sub:'Use the endings to read Greek',games:['sentence','subjobj','chain','why','preps']},
+  {id:'reading',icon:'📖',title:'Reading sentences',sub:'Use the endings to read Greek',games:['sentence','subjobj','chain','why','preps','relative']},
   {id:'speed',icon:'⚡',title:'Speed & fun',sub:'Get quicker once you know it',games:['gender','rain']},
   {id:'sound',icon:'🗣️',title:'Pronunciation',sub:'Read Greek aloud',games:['sound']}
 ];
 // Steps follow the newest chapter chosen: its own game slots in after “Recognise them”.
 function startSteps(){
   const top=Math.max(...selChs());
-  const newest=top>=9?['dials','Parse the pronouns']:top>=8?['article','Pick the article']:top>=6?['tense','Spot the tense']:top>=5?['agree','Make adjectives agree']:top>=4?['preps','Prepositions']:null;
+  const newest=top>=10?['relative','Who, which, what?']:top>=9?['dials','Parse the pronouns']:top>=8?['article','Pick the article']:top>=6?['tense','Spot the tense']:top>=5?['agree','Make adjectives agree']:top>=4?['preps','Prepositions']:null;
   return [['notes','Read the notes'],['flash','Learn the words'],['paradigm','Learn the endings'],['sorter','Recognise them'],...(newest?[newest]:[]),
     [top>=6&&shownOn('why')?'why':'sentence','Read sentences'],['mixed','Check yourself']];
 }
@@ -4767,7 +4952,7 @@ const hubOn=h=>HUBS[h].subs.some(shownOn);
 const GROUPS_B=[
   {t:'Words',items:['flash','vocab']},
   {t:'Endings',items:['paradigm','sorter','hub:parse','article']},
-  {t:'Reading',items:['hub:read','preps']},
+  {t:'Reading',items:['hub:read','preps','relative']},
   {t:'Chapters 5–7',items:['hub:adj','hub:tenses','hub:moods']},
   {t:'Speed & fun',items:['gender','rain','mixed']},
   {t:'Pronunciation',items:['sound']}
@@ -4775,9 +4960,10 @@ const GROUPS_B=[
 const itemOn=x=>x.startsWith('hub:')?hubOn(x.slice(4)):!!GAMES[x]&&shownOn(x);
 const itemInfo=x=>x.startsWith('hub:')?HUBS[x.slice(4)]:GAMES[x];
 const SHORT={flash:'Learn the words, most common first',vocab:'Pick the English for each word',paradigm:'Build whole paradigm tables',sorter:'Case and number from the ending',
-  preps:'Prepositions and their cases',article:'Chapter 8 · the article goes by the gender',gender:'Masculine, feminine or neuter? Fast',rain:'Arcade: sort endings against the clock',mixed:'Practise now as a test · 15 questions · score card',sound:'Read Greek aloud (Erasmian)'};
+  preps:'Prepositions and their cases',article:'Chapter 8 · the article goes by the gender',relative:'Chapter 10 · who, which, what',gender:'Masculine, feminine or neuter? Fast',rain:'Arcade: sort endings against the clock',mixed:'Practise now as a test · 15 questions · score card',sound:'Read Greek aloud (Erasmian)'};
 const tileB=x=>{const g=itemInfo(x),hub=x.startsWith('hub:');const n=hub?HUBS[x.slice(4)].subs.filter(shownOn).length:0;
-  return `<button class="tileb" data-item="${x}"><span class="ic">${g.icon}</span><span class="tt"><b>${g.title}</b><small>${hub?g.desc:(SHORT[x]||g.desc)}</small></span>${hub?`<span class="hubn">${n} game${n===1?'':'s'} ›</span>`:'<span class="chevr">›</span>'}</button>`};
+  const nw=hub?HUBS[x.slice(4)].subs.some(isNewG):isNewG(x);
+  return `<button class="tileb" data-item="${x}"><span class="ic">${g.icon}</span><span class="tt"><b>${g.title}${nw?'<span class="newb">New</span>':''}</b><small>${hub?g.desc:(SHORT[x]||g.desc)}</small></span>${hub?`<span class="hubn">${n} game${n===1?'':'s'} ›</span>`:'<span class="chevr">›</span>'}</button>`};
 
 /* ---- remembered games (one-tap “jump back in”) ---- */
 function rememberGame(game,opt,mode){
@@ -4786,10 +4972,11 @@ function rememberGame(game,opt,mode){
 }
 
 /* ---- ▶ Practise now: 10 questions picked for this student ---- */
-const KEYGEN=[['Articles ·',()=>genWhichArt],['Moods · participles',()=>genWhileAfter],['Moods · οὐ',()=>genNeg],['Moods · meaning',()=>genMoodMean],['Moods · forming',()=>genMoodMachine],['Moods ·',()=>genMoodSpot],['Verbs ·',()=>genVerb],['Nouns ·',()=>genSorter],['Gender ·',()=>genGender],['Vocab',()=>genVocab],['Tenses · meaning',()=>genTenseMean],
+Object.assign(GAME_NOTES,{relative:['rel']});GAME_NOTES.negq=(GAME_NOTES.negq||[]).concat('slant');GAME_NOTES.why=(GAME_NOTES.why||[]).concat('timeexp');
+const KEYGEN=[['Relatives ·',()=>genRelative],['Moods · slanted',()=>genSlant],['Why · time',()=>genTimeExp],['Articles ·',()=>genWhichArt],['Moods · participles',()=>genWhileAfter],['Moods · οὐ',()=>genNeg],['Moods · meaning',()=>genMoodMean],['Moods · forming',()=>genMoodMachine],['Moods ·',()=>genMoodSpot],['Verbs ·',()=>genVerb],['Nouns ·',()=>genSorter],['Gender ·',()=>genGender],['Vocab',()=>genVocab],['Tenses · meaning',()=>genTenseMean],
   ['Tenses · forming',()=>genTimeMachine],['Tenses ·',()=>genTenseSpot],['Adjectives · agreement',()=>genAgree],['Adjectives · used',()=>genAdjNoun],['Adjectives ·',()=>genAttrPred],
   ['Sentences',()=>genSentence],['Reading · neuter',()=>genSubjObj],['Reading · genitive',()=>genChainQ],['Prepositions',()=>genPrep]];
-const GAMEGEN={article:'genWhichArt',verbs:'genVerb',sorter:'genSorter',gender:'genGender',vocab:'genVocab',sentence:'genSentence',subjobj:'genSubjObj',chain:'genChainQ',
+const GAMEGEN={relative:'genRelative',article:'genWhichArt',verbs:'genVerb',sorter:'genSorter',gender:'genGender',vocab:'genVocab',sentence:'genSentence',subjobj:'genSubjObj',chain:'genChainQ',
   moodspot:'genMoodSpot',whileafter:'genWhileAfter',negq:'genNeg',agree:'genAgree',attrpred:'genAttrPred',adjnoun:'genAdjNoun',tense:'genTenseSpot',tmean:'genTenseMean',tmachine:'genTimeMachine',dials:'genDialsMix',preps:'genPrep',partner:'genArticle',why:'genWhy'};
 function genDialsMix(){return Math.random()<0.5?genDialsNoun():genDialsVerb()}
 const genOf=game=>{const n=GAMEGEN[game];return n&&shownOn(game)?window[n]||eval(n):null};
@@ -4802,7 +4989,8 @@ function practisePlan(){
   for(const [k] of weakK){const m=KEYGEN.find(([p])=>k.startsWith(p)),g=m&&m[1]();if(g&&works(g)){L.push([g,3]);if(why.length<4)why.push('📊 '+k.replace(/\s*\(.*\)$/,''))}}
   // 3. the newest chapter chosen
   const top=Math.max(...selChs());
-  if(top>=9&&gameOn('paradigm')){L.push([genPosMean,3],[genDialsNoun,2],[genPara,2],[genWhichArt,1]);why.push('🆕 Chapter 9 pronouns')}
+  if(top>=10&&gameOn('relative')){L.push([genRelative,4],[genTimeExp,1],[genDialsNoun,1]);if(gameOn('negq'))L.push([genSlant,2]);why.push('🆕 Chapter 10 relatives, questions, time')}
+  else if(top>=9&&gameOn('paradigm')){L.push([genPosMean,3],[genDialsNoun,2],[genPara,2],[genWhichArt,1]);why.push('🆕 Chapter 9 pronouns')}
   else if(top>=8&&gameOn('article')){L.push([genVerbDep,3],[genWhichArt,3],[genDialsVerb,2],[genMoodSpot,1]);why.push('🆕 Chapter 8 deponents and nouns')}
   else if(top>=7&&gameOn('moodspot')){L.push([genMoodSpot,3],[genWhileAfter,2],[genNeg,2],[genMoodMean,2]);why.push('🆕 Chapter 7 moods')}
   else if(top>=6&&gameOn('tense')){L.push([genTenseSpot,3],[genTenseMean,2],[genTimeMachine,2]);why.push('🆕 Chapter 6 tenses')}
@@ -4888,10 +5076,11 @@ function home(){
         <div class="path"><button data-go="notes">Read the notes</button>›<button data-go="flash">Flashcards</button>›<button data-go="paradigm">Paradigm Builder</button>›<button data-go="pnow">Practise now</button></div></div>`:''}
       <div class="quick"><button data-go="chart">📋 Paradigm chart</button><button data-go="mist">⚠️ Common mistakes</button></div>`;
   }else if(ST.tab==='games'){
-    body=head('Games')+GROUPS_B.map(G=>{const L=G.items.filter(itemOn);return L.length?`<div class="ngrp">${G.t}</div><div class="tilesb">${L.map(tileB).join('')}</div>`:''}).join('');
+    knownInit();body=head('Games')+GROUPS_B.map(G=>{const L=G.items.filter(itemOn);return L.length?`<div class="ngrp">${G.t}</div><div class="tilesb">${L.map(tileB).join('')}</div>`:''}).join('');
     const hid=Object.keys(GAMES).filter(id=>gameOn(id)&&!shownOn(id)&&!['retry','practise'].includes(id));
     if(hid.length)body+=MORE_OPEN?`<div class="ngrp">More games</div><div class="tilesb">${hid.map(tileB).join('')}</div><button class="btn ghost wide" id="lessG" style="margin-top:8px">Show fewer games</button>`
       :`<div class="tilesb" style="margin-top:14px"><button class="tileb" id="moreG"><span class="ic">➕</span><span class="tt"><b>More games (${hid.length})</b><small>Extra practice. To always show them: Me → Settings → Games</small></span><span class="chevr">›</span></button></div>`;
+    if(!DEMO)body+=`<div class="tilesb" style="margin-top:10px">${tryTile()}</div>`;
   }else if(ST.tab==='study'){
     const L=notesOn(),chs=uniq(L.map(n=>n.ch));
     body=head('Study')+`<div class="lkbox"><input type="search" id="lk" placeholder="Look up a word: logos, λογος or “word”" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="lkr"></div></div>
@@ -4973,7 +5162,7 @@ function hubScreen(h){
   const H=HUBS[h],L=H.subs.filter(shownOn);
   app.innerHTML=`<div class="topbar"><button class="link back" id="back" aria-label="Back">←</button><div class="ttl">${H.icon} ${H.title}</div><div></div></div>
     <p class="prompt">${esc(H.desc)}. Choose a game:</p>
-    <div class="tilesb">${L.map(id=>{const g=GAMES[id];return `<button class="tileb" data-g="${id}"><span class="ic">${g.icon}</span><span class="tt"><b>${g.title}</b><small>${g.desc.replace(/^Chapter \d · /,'')}</small></span><span class="chevr">›</span></button>`}).join('')}</div>`;
+    <div class="tilesb">${L.map(id=>{const g=GAMES[id];return `<button class="tileb" data-g="${id}"><span class="ic">${g.icon}</span><span class="tt"><b>${g.title}${newBadge(id)}</b><small>${g.desc.replace(/^Chapter \d · /,'')}</small></span><span class="chevr">›</span></button>`}).join('')}</div>`;
   $('#back').onclick=home;
   app.querySelectorAll('.tileb').forEach(b=>b.onclick=()=>launch(b.dataset.g,h));
   window.scrollTo(0,0);
@@ -5044,7 +5233,7 @@ function teacherMenu(){
 function chooser(game){return launch(game)}
 
 function start(game,opt){
-  document.body.classList.remove('tview');
+  document.body.classList.remove('tview');if(!DEMO&&opt!==undefined)markSeenG(game);
   const G0=GAMES[game];
   if(opt===undefined)return launch(game);
   const mode=opt.forceLearn?'learn':(opt.forceTest||game==='mixed')?'test':ST.mode;
@@ -5372,12 +5561,13 @@ const HWCAT={
   tmean:['wm','r',6,'Pick the right English for a verb in any tense.','tense meanings','verbs',12,'questions',15],
   whileafter:['wa','r',7,'Translate a participle phrase as “while …” or “after …”.','present and aorist participles','verbs',10,'questions',20],
   negq:['ng','r',7,'Choose the right negative for the mood.','negatives with each mood','verbs',12,'questions',12],
+  relative:['rl','s',10,'A sentence with the relative missing. Pick it: gender and number from the noun it points back to, case from its own clause.','the relative pronoun','sentences',12,'questions',10],
   article:['ar','e',8,'See a noun form and pick its article. Some nouns look like one gender but are another (προφητης, ὁδος).','choosing the article by gender','nouns',12,'questions',8],
   mixed:['mt','m',2,'A mix of everything up to the chapter, weighted to the newest.','revision of everything so far','nouns + verbs',15,'questions',18]
 };
 const HW_GROUPS=[['w','Words'],['e','Endings and forms'],['r','Reading sentences'],['m','Revision']];
 const HW_CODE=Object.fromEntries(Object.entries(HWCAT).map(([g,c])=>[c[0],g]));
-const HW_CORE_DEF=['vocab','gender','verbs','sorter','rain','partner','paradigm','dials','preps','agree','tense','tmachine','moodspot','sentence','why','tmean','mixed','article'];
+const HW_CORE_DEF=['vocab','gender','verbs','sorter','rain','partner','paradigm','dials','preps','agree','tense','tmachine','moodspot','sentence','why','tmean','mixed','article','relative'];
 const HW_STEP={questions:[5,30,5],boards:[1,6,1],tables:[1,4,1],drops:[20,60,10]};
 const HW_SEC={vocab:8,gender:4,dials:20};
 const chUpToList=ch=>CHAPTERS.filter(c=>c<=ch);
@@ -5437,6 +5627,7 @@ const hwLink=h=>appBase()+'?h='+hwLinkCode(h);
 
 /* ---- short names for the coach's slips (used in results and coach reports) ---- */
 const SLIP_SHORT={wordorder:'word order instead of endings',person:'person endings',question:'missed a question',implied:'looking for a separate “I/you/they”',contract:'contract verbs',gender:'gender from the ending',mixed:'α for η in δοξα nouns',firstparse:'stopped at the first parse',neutfirst:'neuter first taken as subject',neutpl:'neuter plural subject',genitive:'genitive on the wrong noun',autou:'αὐτου as “him”',prepcase:'one meaning for every case',agreecopy:'adjective copies the noun',agreegc:'adjective gender or case',predicate:'“the good word” vs “the word is good”',complement:'subject and complement after εἰμι',adjnoun:'gender of adjective as noun',augforgot:'forgot the augment',aughidden:'missed a hidden augment',augplace:'augment in a compound',sigma:'σ blending',impfaor:'imperfect vs aorist',futimp:'aorist command read as future',moodaug:'augment outside the indicative',whileafter:'“while” vs “after”',negmood:'οὐ with a command or participle',ewimpf:'ε left in a contract verb'};
+Object.assign(SLIP_SHORT,{relcase:'relative: case from its own clause',relagree:'relative: gender and number',slanted:'slanted questions',timecase:'time cases'});
 Object.assign(SLIP_SHORT,{posautos:'“same” vs “himself” (αὐτος)'});
 Object.assign(SLIP_SHORT,{depend:'deponent endings',artending:'article from the ending, not the gender'});
 Object.assign(SLIP_SHORT,{pgendat:'genitive / dative endings',pnomacc:'nominative / accusative endings',pnum:'singular / plural endings',pgender:'ending from the wrong gender',pneut:'masculine endings on a neuter',palpha:'η for α in ἡμερα nouns',prepconf:'two prepositions mixed up',prepform:'wrong case after a preposition',ptense:'endings of another tense'});
@@ -5698,6 +5889,7 @@ function tLoad(){let T=null;try{T=JSON.parse(localStorage.getItem('gk-teacher')|
   if(!T||!T.batches||!Object.keys(T.batches).length)T={v:3,cur:'b1',batches:{b1:{name:'My class'}},backupAt:0};
   for(const id in T.batches)tBatchFix(T.batches[id]);
   T.settings=Object.assign({},TSET_DEF,T.settings||{});if(!Array.isArray(T.settings.core))T.settings.core=HW_CORE_DEF.slice();
+  if(!T.settings.core10){if(!T.settings.core.includes('relative'))T.settings.core.push('relative');T.settings.core10=1}
   if(!T.settings.core8){if(!T.settings.core.includes('article'))T.settings.core.push('article');T.settings.core8=1}
   if(!T.batches[T.cur])T.cur=Object.keys(T.batches)[0];T.v=3;return T}
 let TD=null;const tData=()=>TD||(TD=tLoad());
@@ -5801,7 +5993,9 @@ function tCell(B,name,hwId,U){
   return {k,all,ok,bad,pick,val,man,ov,removed,marks,late:f?f.late:0,empty:val===null&&!bad.length};
 }
 function tHwList(B){return B.hw.slice().sort((a,b)=>(a.created||0)-(b.created||0))}
-function tHwCount(B,id){return new Set(B.results.filter(r=>r.kind==='hw'&&r.hw===id).map(r=>normName(r.name))).size}
+function tHwCount(B,id){return tRows(B).filter(n=>tCell(B,n,id).val!==null).length}
+// results for one homework that still wait for a name (not matched to the class list, not set aside)
+const tHwWaiting=(B,id)=>new Set(tUnmatched(B).filter(r=>r.hw===id).map(r=>normName(r.name))).size;
 /* results that need a name */
 function tUnmatched(B){
   if(!B.students.length)return [];
@@ -5939,7 +6133,7 @@ function t3Homework(M){
       <div class="t3cols"><div style="display:flex;flex-direction:column;gap:10px">
           <b>What students do</b>
           <div class="t3parts">${h.p.map((p,i)=>`<div class="t3card"><span class="t3big">${GAMES[p.g].icon}</span><div><span class="t3lbl">PART ${i+1}</span><b style="display:block">${esc(GAMES[p.g].title)}</b><span class="sub">${esc(hwPartDetail(p,h.ch))} · about ${hwMins(p,h.ch)} min</span><p class="sub" style="margin:4px 0 0">${esc(HWCAT[p.g][3])}</p></div></div>`).join('')}</div>
-          <div class="t3card t3row"><b>${n}${N?` of ${N}`:''} student${n===1?' has':'s have'} sent a result</b><span class="sub">${late?late+' late':'none late'}</span><button class="link" data-a="tsec" data-s="res" style="margin-left:auto">See results →</button></div></div>
+          <div class="t3card t3row"><b>${n}${N?` of ${N}`:''} student${n===1?' has':'s have'} sent a result</b><span class="sub">${late?late+' late':'none late'}${tHwWaiting(B,h.id)?` · <b style="color:var(--terra)">${tHwWaiting(B,h.id)} waiting for a name</b>`:''}</span><button class="link" data-a="tsec" data-s="res" style="margin-left:auto">See results →</button></div></div>
         <div style="display:flex;flex-direction:column;gap:10px"><b>Message for WhatsApp <span class="sub" style="font-weight:400">(as it will look)</span></b>
           <div class="t3wa">${tMsgLines(h).map(([t,b])=>`<div style="${b?'font-weight:700':''}">${esc(t)}</div>`).join('')}</div>
           <button class="btn primary" data-a="hcopy">${TU.copied?'✓ Copied — paste it into the WhatsApp group':'📋 Copy message'}</button><div id="hcopybox"></div></div></div>`;
@@ -6277,6 +6471,12 @@ TA.sreset=()=>{tData().settings=JSON.parse(JSON.stringify(TSET_DEF));tSave();TU.
    A copy of the app in a frame shows a real question, or the student's homework screen. Nothing is saved. */
 function demoBoot(){
   const q=new URLSearchParams(location.search);document.body.classList.add('demo');
+  if(DEMO==='try'){const g=q.get('g'),c=q.get('chs');ST.name=ST.name&&ST.name.trim()?ST.name:'Student';ST.mode='learn';
+    if(c)ST.chs=c==='all'?'all':c.split(',').map(Number).filter(Boolean);
+    if(!GAMES[g]){app.innerHTML='<p class="sub">Sample not available.</p>';return}
+    const top=Math.max(...selChs()),o={forceLearn:1};
+    if(g==='flash')o.kind='all';if(g==='rain'){const K=rainKinds(top);o.kind=K[rand(K.length)]}
+    return start(g,o)}
   ST.name=ST.name&&ST.name.trim()?ST.name:'Student';ST.mode='test';
   if(DEMO==='hw'){const h=hwFromLink(q.get('h')||'');if(!h){app.innerHTML='<p class="sub">Preview not available.</p>';return}hwSet(h);ST.hwPreviewDemo=1;return homeworkScreen()}
   let p=null;try{p=JSON.parse(q.get('p')||'null')}catch(e){}
@@ -6398,7 +6598,44 @@ document.addEventListener('click',()=>{if(!BACK_ARMED)backGuard()},true);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('vidov'))closeVideo()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-vid]');if(!b)return;e.stopPropagation();
   const m=b.closest('.modal');if(m)m.remove();playVideo(b.dataset.vid)},true);
-const vidTiles=()=>['setup','quick','homework','tour'].map(k=>`<button class="tileb" data-vid="${k}"><span class="ic">${k==='setup'?'📲':k==='homework'?'📝':'▶️'}</span><span class="tt"><b>${VID_INFO[k].t}</b><small>${VID_INFO[k].d}</small></span><span class="chevr">›</span></button>`).join('');
+/* ---- Try the games: a real sample in a frame. The frame's copy of the app saves nothing, so sample answers
+   never reach progress, weak spots, the coach or homework. ---- */
+const TRY_SKIP=['mixed','practise','retry'];
+const tryGames=()=>Object.keys(GAMES).filter(id=>!TRY_SKIP.includes(id)&&gameOn(id));
+// “New”: a game unlocked since the student last looked (games from Chapter 8 on count as new the first time)
+function knownInit(){if(!Array.isArray(ST.knownG)){ST.knownG=Object.keys(GAMES).filter(id=>gameOn(id)&&!(GAMES[id].ch>=8));save('gk-settings',ST)}}
+const isNewG=id=>Array.isArray(ST.knownG)&&!!GAMES[id]&&gameOn(id)&&!TRY_SKIP.includes(id)&&!ST.knownG.includes(id);
+function markSeenG(id){if(isNewG(id)){ST.knownG.push(id);save('gk-settings',ST)}}
+const newBadge=id=>isNewG(id)?'<span class="newb">New</span>':'';
+const tryTile=()=>`<button class="tileb" data-try="1"><span class="ic">🎲</span><span class="tt"><b>Try the games</b><small>See a sample of each game · nothing is counted</small></span><span class="chevr">›</span></button>`;
+function tryList(){
+  document.querySelectorAll('.modal').forEach(m=>m.remove());
+  const L=tryGames(),core=L.filter(shownOn),more=L.filter(id=>!shownOn(id));
+  const row=id=>{const g=GAMES[id];return `<button class="tileb" data-tryg="${id}"><span class="ic">${g.icon}</span><span class="tt"><b>${g.title}${newBadge(id)}</b><small>${SHORT[id]||g.desc}</small></span><span class="chevr">›</span></button>`};
+  const o=openHint(`<h3>🎲 Try the games</h3><p class="sub">Tap a game to try a few sample questions. Nothing is counted or saved.</p><div class="tilesb">${core.map(row).join('')}</div>${more.length?`<div class="ngrp">More games</div><div class="tilesb">${more.map(row).join('')}</div>`:''}`);
+  o.querySelectorAll('[data-tryg]').forEach(b=>b.onclick=()=>tryGame(b.dataset.tryg));
+}
+function tryGame(id){
+  const G=GAMES[id];if(!G)return;
+  document.querySelectorAll('.modal').forEach(m=>m.remove());markSeenG(id);
+  const chs=ST.chs==='all'?'all':ST.chs.join(','),url=`${appBase()}?demo=try&g=${id}&chs=${chs}`;
+  const o=openHint(`<h3>${G.icon} ${G.title}</h3><p class="sub">${SHORT[id]||G.desc}</p>
+    <div class="tryframe"><iframe src="${url}" title="Sample questions"></iframe></div>
+    <p class="sub center" style="margin:6px 0 8px">Sample questions in Learn mode · nothing is counted or saved</p>
+    <div class="row2"><button class="btn" data-a="tagain">↻ Another sample</button><button class="btn primary" data-a="tplay">▶ Play this game</button></div>
+    ${HELP[id]?`<details class="tryhow"><summary>How to play</summary><div class="help">${HELP[id].b}${helpExtra(id)}</div></details>`:''}
+    <button class="link nall" data-a="tall" style="margin-top:8px">← All the games</button>`);
+  const f=o.querySelector('iframe');
+  // if this view can't run the sample (some previews block inner pages), say so instead of showing an empty box
+  const check=()=>setTimeout(()=>{let ok=false;try{const d=f.contentDocument;ok=!!(d&&d.querySelector('#app')&&d.querySelector('#app').children.length)}catch(e){}
+    if(!ok&&f.isConnected&&!f.dataset.fb){f.dataset.fb=1;f.parentNode.insertAdjacentHTML('beforeend','<p class="sub center" style="padding:20px">The sample can’t open in this view. It works in the app itself (tmat80.github.io/greek). You can still tap <b>▶ Play this game</b>.</p>');f.style.display='none'}},2500);
+  f.addEventListener('load',check);check();
+  o.querySelector('[data-a="tagain"]').onclick=()=>{f.src=url+'&r='+Date.now()};
+  o.querySelector('[data-a="tplay"]').onclick=()=>{o.remove();launch(id)};
+  o.querySelector('[data-a="tall"]').onclick=tryList;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-try]');if(!b)return;e.stopPropagation();tryList()},true);
+const vidTiles=()=>tryTile()+['setup','quick','homework','tour'].map(k=>`<button class="tileb" data-vid="${k}"><span class="ic">${k==='setup'?'📲':k==='homework'?'📝':'▶️'}</span><span class="tt"><b>${VID_INFO[k].t}</b><small>${VID_INFO[k].d}</small></span><span class="chevr">›</span></button>`).join('');
 // first use: anyone who has played before, or has a name saved, is not new
 if(ST.welcomed===undefined){ST.welcomed=(HIST.length||String(ST.name||'').trim())?1:0;save('gk-settings',ST)}
 function welcomeCard(){
